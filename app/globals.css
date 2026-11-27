@@ -171,6 +171,16 @@
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-switching]::view-transition-new(root) {
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* server-rendered content paints at once (under the intro overlay on first visits) so LCP doesn't wait on the intro; only later routes start hidden */
   :root[data-booted] [data-enter]:not([data-entered]),
