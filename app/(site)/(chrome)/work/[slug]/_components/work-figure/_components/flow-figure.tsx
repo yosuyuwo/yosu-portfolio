@@ -1,6 +1,7 @@
 import { RepeatIcon } from "lucide-react"
 
 import type { FlowFigure as FlowFigureData } from "@/app/_lib/work-item"
+import { cn } from "@/lib/utils"
 
 import { FigureFrame } from "./figure-frame"
 
@@ -8,7 +9,7 @@ export function FlowFigure({ figure }: { figure: FlowFigureData }) {
   return (
     <FigureFrame title={figure.title}>
       <ol
-        className="grid gap-6 md:grid-cols-(--flow-cols) md:gap-4"
+        className="grid md:grid-cols-(--flow-cols) md:gap-4"
         style={
           {
             "--flow-cols": `repeat(${figure.steps.length}, minmax(0, 1fr))`,
@@ -36,8 +37,13 @@ export function FlowFigure({ figure }: { figure: FlowFigureData }) {
                   />
                 )}
               </div>
-              <div className="flex flex-col gap-1 pb-2 md:pr-4">
-                <p className="leading-snug font-medium text-balance">
+              <div
+                className={cn(
+                  "flex flex-col gap-1 md:pr-4 md:pb-2",
+                  isLast ? "pb-0" : "pb-8"
+                )}
+              >
+                <p className="flex min-h-8 items-center leading-snug font-medium text-balance md:block md:min-h-0">
                   {step.title}
                 </p>
                 {step.detail ? (

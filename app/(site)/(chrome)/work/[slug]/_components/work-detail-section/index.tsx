@@ -11,7 +11,7 @@ type SectionProps = {
 }
 
 const BODY_TEXT =
-  "max-w-[60ch] text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-[1.6] tracking-[-0.015em] text-pretty text-foreground/90"
+  "max-w-[60ch] text-base leading-[1.6] md:text-[clamp(1.0625rem,1.4vw,1.25rem)] tracking-[-0.015em] text-pretty text-foreground/90"
 
 function SplitSection({ section }: SectionProps) {
   const hero =
@@ -53,7 +53,7 @@ function StatementSection({ section }: SectionProps) {
         {section.heading}
       </h2>
       {section.body ? (
-        <p className="max-w-[48ch] text-[clamp(1.25rem,1.9vw,1.625rem)] leading-[1.45] tracking-[-0.02em] text-pretty text-foreground md:col-span-10">
+        <p className="max-w-[48ch] text-lg leading-[1.5] tracking-[-0.02em] text-pretty text-foreground md:col-span-10 md:text-[clamp(1.25rem,1.9vw,1.625rem)] md:leading-[1.45]">
           {section.body}
         </p>
       ) : null}

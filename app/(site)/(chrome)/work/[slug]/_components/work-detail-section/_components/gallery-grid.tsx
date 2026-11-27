@@ -10,7 +10,7 @@ type ImagePriority = NonNullable<GalleryImage["priority"]>
 const PRIORITY_LAYOUT: Record<ImagePriority, { span: string; sizes: string }> =
   {
     primary: {
-      span: "md:col-span-6",
+      span: "md:col-span-6 md:squircle-xl",
       sizes: "(max-width: 768px) 100vw, 1152px",
     },
     secondary: {

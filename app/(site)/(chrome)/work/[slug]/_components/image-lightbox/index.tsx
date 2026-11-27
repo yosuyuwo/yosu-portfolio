@@ -181,7 +181,7 @@ export function ImageLightbox({
               data-lightbox-frame
               style={frameStyle}
               className={cn(
-                "relative shrink-0 overflow-hidden rounded-2xl bg-muted",
+                "relative shrink-0 overflow-hidden squircle-lg bg-muted md:squircle-xl",
                 aspectRatio
                   ? "aspect-(--lightbox-aspect) w-[min(96vw,calc((92dvh-var(--lightbox-strip))*var(--lightbox-aspect)))]"
                   : "h-[calc(92dvh-var(--lightbox-strip))] w-[96vw] bg-transparent",

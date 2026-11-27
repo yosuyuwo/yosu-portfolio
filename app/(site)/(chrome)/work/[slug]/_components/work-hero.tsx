@@ -33,7 +33,7 @@ export function WorkHero({
         </Title>
         <p
           {...heroAttr}
-          className="max-w-[48ch] text-[clamp(1.25rem,2vw,1.5rem)] leading-[1.3] tracking-[-0.02em] text-pretty text-foreground/80 md:col-span-9 md:col-start-4"
+          className="max-w-[48ch] text-lg leading-[1.35] tracking-[-0.02em] text-pretty text-foreground/80 md:col-span-9 md:col-start-4 md:text-[clamp(1.25rem,2vw,1.5rem)] md:leading-[1.3]"
         >
           {work.summary}
         </p>
@@ -41,7 +41,7 @@ export function WorkHero({
 
       <div
         {...heroAttr}
-        className="relative mt-12 aspect-video overflow-hidden rounded-md bg-muted ring-1 ring-border md:mt-16"
+        className="relative mt-12 aspect-video overflow-hidden squircle-lg bg-muted ring-1 ring-border md:mt-16 md:squircle-xl"
       >
         <WorkCoverMedia
           work={work}

@@ -33,7 +33,10 @@ export function SectionMedia({
 
       {images.length ? (
         <ZoomableImageGroup images={images}>
-          <ZoomableImage index={0} className={spans.hero} />
+          <ZoomableImage
+            index={0}
+            className={cn(spans.hero, "md:squircle-xl")}
+          />
 
           {restImages.length ? (
             <div className={cn("grid gap-4 sm:grid-cols-2", spans.rest)}>

@@ -80,6 +80,22 @@
   }
 }
 
+@utility squircle-lg {
+  border-radius: 1rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 1.75rem;
+    corner-shape: squircle;
+  }
+}
+
+@utility squircle-xl {
+  border-radius: 1.5rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 2.75rem;
+    corner-shape: squircle;
+  }
+}
+
 @utility duration-fast {
   transition-duration: 150ms;
 }
