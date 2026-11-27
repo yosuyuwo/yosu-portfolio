@@ -35,7 +35,7 @@ export function Sidebar({ works }: { works: readonly WorkLink[] }) {
         className="flex min-h-0 flex-1 flex-col px-7 py-7"
       >
         <Brand isHome={isHome} />
-        <nav aria-label="Main" className="mt-20">
+        <nav aria-label="Main" className="my-auto py-12">
           <NavSerif
             active={active}
             isHome={isHome}

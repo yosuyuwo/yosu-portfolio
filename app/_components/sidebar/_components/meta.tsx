@@ -2,6 +2,7 @@
 
 import { loadChatPanel } from "@/app/_components/chat/_lib/load-chat-panel"
 import { useChatPanel } from "@/app/_hooks/use-chat-panel"
+import { ThemeToggle } from "@/app/_components/theme-toggle"
 import { useContactDialog } from "@/app/_hooks/use-contact-dialog"
 import { INTRO } from "@/app/_lib/copy"
 import { RESUME_FILE, SITE_SOCIALS } from "@/lib/site-content"
@@ -16,11 +17,10 @@ export function Meta() {
   return (
     <div
       data-enter
-      className={cn(
-        "mt-auto flex flex-col gap-5 text-muted-foreground",
-        META_CLASS
-      )}
+      className={cn("flex flex-col gap-5 text-muted-foreground", META_CLASS)}
     >
+      <ThemeToggle className={LINK_CLASS} />
+
       <button
         type="button"
         onClick={() => setOpen(true)}
