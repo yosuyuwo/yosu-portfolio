@@ -24,7 +24,7 @@ export default function ChromeLayout({
           <div className={RAIL_GRID}>
             <Sidebar works={WORK_LINKS} />
             <div>
-              <TopBar />
+              <TopBar works={WORK_LINKS} />
               {children}
             </div>
           </div>

@@ -6,14 +6,16 @@ import { loadChatPanel } from "@/app/_components/chat/_lib/load-chat-panel"
 import { LogoMark } from "@/app/_components/logo-mark"
 import { TransitionLink } from "@/app/_components/transition-link"
 import { useChatPanel } from "@/app/_hooks/use-chat-panel"
-import { NAV_ITEMS, navHref } from "@/app/_lib/nav"
+import type { WorkLink } from "@/app/_lib/work-link"
 import { RESUME_FILE, SITE_NAME } from "@/lib/site-content"
 import { cn } from "@/lib/utils"
+
+import { MobileMenu } from "./_components/mobile-menu"
 
 const LINK_CLASS =
   "transition-colors duration-fast hover:text-brand focus-visible:text-brand focus-visible:outline-none"
 
-export function TopBar() {
+export function TopBar({ works }: { works: readonly WorkLink[] }) {
   const isHome = usePathname() === "/"
   const { setOpen: setChatOpen } = useChatPanel()
 
@@ -28,19 +30,10 @@ export function TopBar() {
           className={cn("flex items-center gap-2.5", LINK_CLASS)}
         >
           <LogoMark className="h-4 text-current" />
-          {SITE_NAME}
+          <span className="max-[374px]:sr-only">{SITE_NAME}</span>
         </TransitionLink>
 
         <nav aria-label="Main" className="flex items-center gap-5">
-          {NAV_ITEMS.filter((item) => item.id !== "contact").map((item) => (
-            <TransitionLink
-              key={item.id}
-              href={navHref(item.id, isHome)}
-              className={LINK_CLASS}
-            >
-              {item.label}
-            </TransitionLink>
-          ))}
           <a
             href={RESUME_FILE.href}
             target="_blank"
@@ -58,6 +51,7 @@ export function TopBar() {
           >
             Ask
           </button>
+          <MobileMenu works={works} triggerClassName={LINK_CLASS} />
         </nav>
       </div>
     </header>
