@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
 import {
@@ -12,6 +12,7 @@ import {
 import { useTRPC } from "@/lib/trpc/client"
 
 import { usePresenterRefresh } from "./use-presenter-action"
+import { usePresenterTabs } from "./use-presenter-tabs"
 
 const NAV_SETTLE_MS = 220
 
@@ -29,8 +30,21 @@ export function useDeckStepper({
   canStepByKey = true,
 }: Options) {
   const trpc = useTRPC()
+  const queryClient = useQueryClient()
+  const { onError } = usePresenterRefresh()
+  const tabs = usePresenterTabs()
   const setSlide = useMutation(
-    trpc.ciputra.presenter.setSlide.mutationOptions(usePresenterRefresh())
+    trpc.ciputra.presenter.setSlide.mutationOptions({
+      onSuccess: (state) =>
+        queryClient.setQueryData(
+          trpc.ciputra.presenter.overview.queryKey(),
+          (overview) => overview && { ...overview, state }
+        ),
+      onError: (error) => {
+        tabs.resync()
+        onError(error)
+      },
+    })
   )
   const [target, setTarget] = useState<DeckPosition | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -48,6 +62,7 @@ export function useDeckStepper({
 
   const moveTo = (next: DeckPosition) => {
     setTarget(next)
+    tabs.shareMove({ ...next, maxSlideReached: next.slideIndex })
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
       mutate(

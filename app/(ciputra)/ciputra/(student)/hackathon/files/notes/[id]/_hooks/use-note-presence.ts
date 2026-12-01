@@ -40,7 +40,7 @@ export function useNotePresence(noteId: string, self: Self | null) {
 
     const presence = { studentId: selfId, name: selfName, color: selfColor }
     const channel = supabase.channel(noteChannel(noteId), {
-      config: { presence: { key: selfId } },
+      config: { private: true, presence: { key: selfId } },
     })
     channelRef.current = channel
     channel

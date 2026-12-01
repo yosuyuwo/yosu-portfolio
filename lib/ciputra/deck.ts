@@ -418,6 +418,28 @@ export function moveToSlide(
 
 export type DeckPosition = { slideIndex: number; slideStep: number }
 
+export type SlideProgress = DeckPosition & { maxSlideReached: number }
+
+type LiveProgress = Pick<
+  SessionState,
+  "phase" | "screen" | "slideIndex" | "slideStep" | "maxSlideReached"
+>
+
+/** Applies a presenter's slide move the way `presenter.setSlide` stores it. */
+export function withSlideProgress<State extends LiveProgress>(
+  state: State,
+  progress: SlideProgress
+): State {
+  return {
+    ...state,
+    phase: "slides",
+    screen: "slide",
+    slideIndex: progress.slideIndex,
+    slideStep: progress.slideStep,
+    maxSlideReached: Math.max(state.maxSlideReached, progress.maxSlideReached),
+  }
+}
+
 export function stepDeck(
   slides: readonly Stepped[],
   position: DeckPosition,

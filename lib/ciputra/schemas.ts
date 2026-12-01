@@ -144,6 +144,11 @@ export const setSlideInput = z.object({
   index: z.number().int().min(0),
   step: z.number().int().min(0).optional(),
 })
+export const slideProgressSchema = z.object({
+  slideIndex: z.number().int().min(0),
+  slideStep: z.number().int().min(0),
+  maxSlideReached: z.number().int().min(0),
+})
 export const setScreenInput = z.object({ screen: z.enum(SCREENS) })
 export const setPollInput = z.object({
   slideId: z.string().min(1).max(60),

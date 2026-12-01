@@ -13,3 +13,7 @@ Students must see the presenter's slide, polls, timers and teammates' edits with
 - A failed signal only delays an update: live queries also refetch every 15 s (`LIVE_QUERY_OPTIONS`), on window focus and on reconnect.
 - When a channel resubscribes, the client refetches everything, because signals sent while offline are lost.
 - Team-scoped events go on a per-team channel; session-wide events on one shared channel.
+- One exception carries data: a plain slide move sends `slide` with the presenter's position (`slideIndex`, `slideStep`, `maxSlideReached`). Clients apply it at once, then refetch only the deck and state to confirm. The position isn't private, and slide content still arrives only through tRPC, so a slide that hasn't been unlocked yet still waits for that refetch.
+- Channels are private (`supabase/ciputra-realtime-private.sql`): browsers may only listen, so a student can't move the class's slides; only the server, with the service role, sends.
+- The presenter's own tabs share each move through the browser's `BroadcastChannel` before the server call, so the projector doesn't wait on the round trip.
+- Each signal costs a few serial database calls, so the functions run in `sin1` beside the Singapore database (`vercel.json`).

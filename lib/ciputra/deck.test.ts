@@ -14,6 +14,7 @@ import {
   slideLayout,
   toStudentDeck,
   steppedNote,
+  withSlideProgress,
   type ChatFrame,
   type SteppedBlock,
   type LevelsPoll,
@@ -104,6 +105,52 @@ test("going back keeps the furthest slide reached", () => {
     slideIndex: 2,
     maxSlideReached: 2,
   })
+})
+
+test("a slide move lands on the slide screen and keeps the furthest slide", () => {
+  const state = {
+    phase: "slides",
+    screen: "timer",
+    slideIndex: 4,
+    slideStep: 1,
+    maxSlideReached: 6,
+    pitchingTeamId: null,
+  } as const
+
+  const moved = withSlideProgress(state, {
+    slideIndex: 2,
+    slideStep: 0,
+    maxSlideReached: 2,
+  })
+
+  assert.deepEqual(moved, {
+    phase: "slides",
+    screen: "slide",
+    slideIndex: 2,
+    slideStep: 0,
+    maxSlideReached: 6,
+    pitchingTeamId: null,
+  })
+  assert.equal(state.slideIndex, 4)
+})
+
+test("a slide move past the furthest slide opens it", () => {
+  const state = {
+    phase: "slides",
+    screen: "slide",
+    slideIndex: 3,
+    slideStep: 0,
+    maxSlideReached: 3,
+  } as const
+
+  assert.equal(
+    withSlideProgress(state, {
+      slideIndex: 4,
+      slideStep: 0,
+      maxSlideReached: 4,
+    }).maxSlideReached,
+    4
+  )
 })
 
 test("slide moves are clamped to the deck", () => {

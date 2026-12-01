@@ -3,7 +3,9 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback } from "react"
 
+import { withSlideProgress, type SlideProgress } from "@/lib/ciputra/deck"
 import type { CiputraSite } from "@/lib/ciputra/host"
+import { slideProgressSchema } from "@/lib/ciputra/schemas"
 import { liveChannel, teamChannel } from "@/lib/ciputra/session"
 import { useTRPC } from "@/lib/trpc/client"
 
@@ -25,8 +27,28 @@ export function LiveSync({ site, teamId, isPresenter = false }: Props) {
     [queryClient]
   )
 
+  const applySlideProgress = useCallback(
+    (progress: SlideProgress) => {
+      queryClient.setQueryData(
+        trpc.ciputra.session.state.queryKey(),
+        (state) =>
+          state?.isActiveSession ? withSlideProgress(state, progress) : state
+      )
+      if (!isPresenter) return
+      queryClient.setQueryData(
+        trpc.ciputra.presenter.overview.queryKey(),
+        (overview) =>
+          overview && {
+            ...overview,
+            state: withSlideProgress(overview.state, progress),
+          }
+      )
+    },
+    [isPresenter, queryClient, trpc]
+  )
+
   const handleLiveEvent = useCallback(
-    (event: string) => {
+    (event: string, payload: unknown) => {
       if (event === RECONNECTED) {
         void invalidate(trpc.ciputra.pathKey())
         return
@@ -36,6 +58,14 @@ export function LiveSync({ site, teamId, isPresenter = false }: Props) {
         void invalidate(trpc.ciputra.pitch.pathKey())
         void invalidate(trpc.ciputra.submission.pathKey())
         if (isPresenter) void invalidate(trpc.ciputra.presenter.pathKey())
+      }
+      if (event === "slide") {
+        const progress = slideProgressSchema.safeParse(payload)
+        if (progress.success) applySlideProgress(progress.data)
+        void invalidate(trpc.ciputra.session.state.queryKey())
+        void invalidate(trpc.ciputra.session.deck.queryKey())
+        if (isPresenter)
+          void invalidate(trpc.ciputra.presenter.overview.queryKey())
       }
       if (event === "poll") {
         void invalidate(trpc.ciputra.poll.pathKey())
@@ -51,7 +81,7 @@ export function LiveSync({ site, teamId, isPresenter = false }: Props) {
         void invalidate(trpc.ciputra.presenter.voteProgress.queryKey())
       }
     },
-    [invalidate, isPresenter, trpc]
+    [applySlideProgress, invalidate, isPresenter, trpc]
   )
 
   const handleTeamEvent = useCallback(

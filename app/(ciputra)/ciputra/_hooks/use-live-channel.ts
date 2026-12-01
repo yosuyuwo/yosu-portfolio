@@ -6,9 +6,12 @@ import { getBrowserSupabase } from "../_lib/browser-supabase"
 
 export const RECONNECTED = "reconnected"
 
+export type LiveHandler = (event: string, payload: unknown) => void
+
+// see docs/adr/0003-ciputra-realtime-signals-only.md
 export function useLiveChannel(
   channelName: string | null,
-  onEvent: (event: string) => void
+  onEvent: LiveHandler
 ): void {
   const handlerRef = useRef(onEvent)
 
@@ -22,11 +25,13 @@ export function useLiveChannel(
 
     let hasSubscribedBefore = false
     const channel = supabase
-      .channel(channelName)
-      .on("broadcast", { event: "*" }, ({ event }) => handlerRef.current(event))
+      .channel(channelName, { config: { private: true } })
+      .on("broadcast", { event: "*" }, ({ event, payload }) =>
+        handlerRef.current(event, payload)
+      )
       .subscribe((status) => {
         if (status !== "SUBSCRIBED") return
-        if (hasSubscribedBefore) handlerRef.current(RECONNECTED)
+        if (hasSubscribedBefore) handlerRef.current(RECONNECTED, null)
         hasSubscribedBefore = true
       })
 

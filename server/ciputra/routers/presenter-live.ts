@@ -28,7 +28,7 @@ import {
   markQuizOpened,
   readQuizRound,
 } from "../quiz"
-import { notifyLive } from "../realtime"
+import { notifyLive, notifySlide } from "../realtime"
 import { getSlides } from "../decks"
 import { openSession, readState, updateProgress, updateState } from "../state"
 
@@ -178,7 +178,15 @@ export const presenterLiveRouter = createTRPCRouter({
       if (target?.poll?.kind === "quiz") {
         await markQuizOpened(ctx.db, state.sessionCode, target.id)
       }
-      await notifyLive("state")
+      if (state.phase === "slides") {
+        await notifySlide({
+          slideIndex: next.slideIndex,
+          slideStep: next.slideStep,
+          maxSlideReached: next.maxSlideReached,
+        })
+      } else {
+        await notifyLive("state")
+      }
       return next
     }),
 

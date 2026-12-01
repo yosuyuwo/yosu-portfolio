@@ -47,9 +47,10 @@ function withoutSessionCode(
 export const sessionRouter = createTRPCRouter({
   state: ciputraProcedure.query(async ({ ctx }) => {
     const visitor = await getVisitor()
-    const state = withoutSessionCode(
-      await readState(ctx.db, visitor?.sessionCode ?? undefined)
-    )
+    const fullState = await readState(ctx.db, visitor?.sessionCode ?? undefined)
+    const isActiveSession =
+      !visitor?.sessionCode || visitor.sessionCode === fullState.sessionCode
+    const state = withoutSessionCode(fullState)
     const pitchingTeam = state.pitchingTeamId
       ? unwrapMaybe(
           "load pitching team",
@@ -62,6 +63,7 @@ export const sessionRouter = createTRPCRouter({
       : null
     return {
       ...state,
+      isActiveSession,
       pitchingTeam,
       serverNow: new Date().toISOString(),
     }
