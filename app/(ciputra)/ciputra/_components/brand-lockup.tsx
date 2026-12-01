@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 
 import { LogoMark } from "@/app/_components/logo-mark"
 import { cn } from "@/lib/utils"
-import ucLogo from "@/public/uc-logo.png"
+import ucSeal from "@/public/ciputra/uc-seal.png"
 
 export const BRAND_LOCKUP_LABEL = "Yosua Yuwono × Universitas Ciputra"
 
@@ -14,7 +14,7 @@ export function BrandLockup({ className }: { className?: string }) {
       <span
         aria-hidden
         className="size-8 bg-current [mask-size:contain] [mask-position:center] [mask-repeat:no-repeat]"
-        style={{ maskImage: `url(${ucLogo.src})` }}
+        style={{ maskImage: `url(${ucSeal.src})` }}
       />
     </span>
   )
