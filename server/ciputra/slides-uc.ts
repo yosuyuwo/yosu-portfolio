@@ -115,7 +115,7 @@ const BUILD_ASK: ChatMessage = {
       mark: DIDAPAT,
     },
     {
-      text: "Hangat, buatan tangan, tenang. Terracotta, krem dan hijau sage. Judul serif, banyak ruang kosong, foto tangan berlumur tanah liat.",
+      text: "Hangat, buatan tangan, tenang. Abu tanah liat, hijau seladon dan putih glasir. Judul sans yang bulat, banyak ruang kosong, foto tangan berlumur tanah liat.",
       mark: FEEL,
     },
     { text: "Satu halaman, rapi di HP dulu." },
@@ -815,12 +815,12 @@ export const UC_SLIDES: readonly Slide[] = [
           {
             label: "Warna",
             text: "Diambil dari dunia bisnisnya, beda dari pesaing.",
-            example: "Terracotta, krem, hijau sage.",
+            example: "Abu tanah liat, hijau seladon, putih glasir.",
           },
           {
             label: "Huruf",
             text: "Satu buat judul, satu buat teks.",
-            example: "Judul serif yang lembut, teks sans yang bersih.",
+            example: "Judul sans yang bulat dan ramah, teks yang mudah dibaca.",
           },
           {
             label: "Referensi",
@@ -836,7 +836,7 @@ export const UC_SLIDES: readonly Slide[] = [
       },
     ],
     notes:
-      "Langkah ketiga, dan yang paling sering dilewati. Tanpa pembeli dan referensi, AI pilih tampilan paling umum: gradasi ungu, kartu-kartu, tombol bulat. Tenang karena Nadia cari Sabtu tanpa HP; terracotta dari tanah liat dan glasir. Skill Pedoman desain menulisnya jadi aturan: warna dengan tugasnya, huruf, yang boleh dan yang jangan. Sekitar 2 menit.",
+      "Langkah ketiga, dan yang paling sering dilewati. Tanpa pembeli dan referensi, AI pilih tampilan yang lagi umum: tahun lalu gradasi ungu, sekarang krem, judul serif dan aksen terracotta, plus kartu-kartu yang sama. Makanya Kala sengaja tidak pakai terracotta. Tenang karena Nadia cari Sabtu tanpa HP; abu dan seladon dari tanah liat mentah dan glasirnya. Skill Pedoman desain menulisnya jadi aturan: warna dengan tugasnya, huruf, yang boleh dan yang jangan. Sekitar 2 menit.",
   },
   {
     id: "build-prompt",
@@ -915,7 +915,53 @@ export const UC_SLIDES: readonly Slide[] = [
       },
     },
     notes:
-      "Demo live. Sebelum kelas, jalankan dua prompt ini di Claude Design dan simpan hasilnya di dua tab. Tunjukkan A lalu B, lalu buka voting. Kalau ada yang pilih A, tanya kenapa; jawaban jujurnya sering 'lebih rame', bagus untuk bahas bedanya ramai dan jelas. Lalu tunjukkan satu edit kecil: 'Pindahkan jadwal dan harga ke atas, ganti tombol jadi terracotta.' Edit spesifik lebih hemat kuota daripada 'bikin lebih bagus'. Sekitar 4 menit.",
+      "Demo live. Sebelum kelas, jalankan dua prompt ini di Claude Design dan simpan hasilnya di dua tab. Tunjukkan A lalu B, lalu buka voting. Kalau ada yang pilih A, tanya kenapa; jawaban jujurnya sering 'lebih rame', bagus untuk bahas bedanya ramai dan jelas. Jangan jelaskan dulu kenapa A pasaran: biar mereka yang menyebut bedanya, penjelasannya di slide berikutnya. Lalu tunjukkan satu edit kecil: 'Pindahkan jadwal dan harga ke atas, ganti tombol jadi hijau seladon.' Edit spesifik lebih hemat kuota daripada 'bikin lebih bagus'. Sekitar 4 menit.",
+  },
+  {
+    id: "why-generic",
+    title: "Kenapa hasilnya pasaran?",
+    blocks: [
+      {
+        kind: "lead",
+        text: "Tanpa arahan, AI mengisi tiap celah dengan pilihan yang paling umum.",
+      },
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Posisi",
+            accent: "blue",
+            text: "Tanpa pembeli dan bedanya, judulnya cocok buat studio mana saja.",
+            example: "“Welcome to Our Pottery Studio”.",
+          },
+          {
+            label: "Yang didapat",
+            accent: "violet",
+            text: "Tanpa teks asli, AI mengisinya dengan isi template.",
+            example: "Tiga kartu layanan, galeri, harga karangan.",
+          },
+          {
+            label: "Feel",
+            accent: "amber",
+            text: "Tanpa pembeli dan referensi, AI pakai tampilan yang lagi umum.",
+            example: "Dulu gradasi ungu, sekarang krem dan terracotta.",
+          },
+          {
+            label: "Cek hasil",
+            accent: "rose",
+            text: "Tanpa dicek, yang umum dan yang dikarang ikut jadi.",
+            example:
+              "Teks yang susah dibaca dicek pakai mata, bukan ditanya ke AI.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Tiap langkah menutup satu celah. Ganti alat nggak menolong: AI yang berbeda cenderung kasih jawaban yang mirip.",
+      },
+    ],
+    notes:
+      "Ini penjelasan untuk demo tadi, jadi tampilkan setelah mereka sendiri menyebut bedanya A dan B. Bilang 'paling umum', jangan 'rata-rata': AI tidak mencampur semua pilihan, dia ambil yang paling sering dia lihat. Anthropic sendiri menulis bahwa tanpa arahan, Claude mengambil dari pilihan desain yang paling aman di data latihannya. Jangan salahkan Tailwind atau satu penyebab; cukup efeknya. Daftar tampilan pasaran berubah tiap tahun, jadi melarang satu pola saja tidak cukup: AI pindah ke pola umum berikutnya. Kontras teks itu angka yang dihitung, jadi cek pakai mata atau DevTools, bukan tanya AI. Ini Discernment di cheatsheet: kalau cocok buat semua brand, nggak ada gunanya. Sumber: docs/research/why-ai-output-slops.md. Sekitar 1,5 menit.",
   },
   {
     id: "recap",

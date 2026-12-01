@@ -147,7 +147,7 @@ Tugas: jawab 8 pertanyaan ini dengan ya atau tidak, plus satu kalimat bukti dari
 7. Semua harga, angka, testimoni dan janji ada di konteks kami? Sebutkan yang dikarang.
 8. Semua teks kebaca jelas di atas latarnya, termasuk teks di tombol?
 
-Format: tabel tiga kolom: nomor, ya atau tidak, bukti. Lalu maksimal 3 edit, urut dari yang paling penting. Tiap edit satu kalimat perintah yang spesifik dan siap disalin, misalnya "Pindahkan jadwal dan harga ke atas, ganti tombol jadi terracotta." Jangan tulis "bikin lebih bagus" atau "lebih modern".`,
+Format: tabel tiga kolom: nomor, ya atau tidak, bukti. Lalu maksimal 3 edit, urut dari yang paling penting. Tiap edit satu kalimat perintah yang spesifik dan siap disalin, misalnya "Pindahkan jadwal dan harga ke atas, ganti tombol jadi hijau seladon." Jangan tulis "bikin lebih bagus" atau "lebih modern".`,
   },
 ]
 

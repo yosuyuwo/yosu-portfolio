@@ -100,7 +100,7 @@ const SUBMISSION_COPY: Record<CiputraSite, SubmissionCopy> = {
       problem: {
         label: "Theme & feel, and why",
         placeholder:
-          "e.g. Warm, handmade, calm. Terracotta and cream like clay and glaze, because our guests come to slow down.",
+          "e.g. Warm, handmade, calm. Raw-clay grey and celadon green like the glaze, because our guests come to slow down.",
       },
       pricing: {
         label: "Prototype link",
