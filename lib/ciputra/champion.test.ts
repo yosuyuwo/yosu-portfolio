@@ -40,12 +40,12 @@ const judge = (
   prompt: number
 ): JudgeScore => ({ teamId, judgeId, ...ratings(aspects, prompt) })
 
-test("positioning pays the most rank points, then idea, pitch and prompt", () => {
-  assert.equal(rankPoints("moodboard", 1), 50)
-  assert.equal(rankPoints("idea", 1), 40)
-  assert.equal(rankPoints("pitch", 1), 30)
-  assert.equal(rankPoints("prompt", 1), 20)
-  assert.equal(rankPoints("moodboard", 3), 15)
+test("structure pays the most rank points, then page, why and prompt", () => {
+  assert.equal(rankPoints("moodboard", 1), 40)
+  assert.equal(rankPoints("idea", 1), 30)
+  assert.equal(rankPoints("pitch", 1), 20)
+  assert.equal(rankPoints("prompt", 1), 10)
+  assert.equal(rankPoints("moodboard", 3), 12)
 })
 
 test("only the top three in a section earn its points", () => {
@@ -119,10 +119,10 @@ test("the total adds every section's rank points and the raw quiz points", () =>
   const alpha = ranking.find((entry) => entry.team.id === "a")
   const bravo = ranking.find((entry) => entry.team.id === "b")
 
-  assert.equal(alpha?.score, 50 + 40 + 30 + 20)
-  assert.equal(bravo?.score, 35 + 28 + 21 + 14 + 12)
+  assert.equal(alpha?.score, 40 + 30 + 20 + 10)
+  assert.equal(bravo?.score, 28 + 21 + 14 + 7 + 12)
   assert.equal(bravo?.quiz, 12)
-  assert.equal(bravo?.points.moodboard, 35)
+  assert.equal(bravo?.points.moodboard, 28)
 })
 
 test("a team with only quiz points is still ranked", () => {

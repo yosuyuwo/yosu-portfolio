@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useCallback } from "react"
 
 import { withSlideProgress, type SlideProgress } from "@/lib/ciputra/deck"
-import type { CiputraSite } from "@/lib/ciputra/host"
 import { slideProgressSchema } from "@/lib/ciputra/schemas"
 import { liveChannel, teamChannel } from "@/lib/ciputra/session"
 import { useTRPC } from "@/lib/trpc/client"
@@ -12,12 +11,11 @@ import { useTRPC } from "@/lib/trpc/client"
 import { RECONNECTED, useLiveChannel } from "../_hooks/use-live-channel"
 
 type Props = {
-  site: CiputraSite
   teamId?: string
   isPresenter?: boolean
 }
 
-export function LiveSync({ site, teamId, isPresenter = false }: Props) {
+export function LiveSync({ teamId, isPresenter = false }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
 
@@ -96,7 +94,7 @@ export function LiveSync({ site, teamId, isPresenter = false }: Props) {
     [invalidate, trpc]
   )
 
-  useLiveChannel(liveChannel(site), handleLiveEvent)
+  useLiveChannel(liveChannel(), handleLiveEvent)
   useLiveChannel(teamId ? teamChannel(teamId) : null, handleTeamEvent)
 
   return null

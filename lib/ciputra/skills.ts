@@ -1,4 +1,4 @@
-export type SkillStep = "position" | "offer" | "feel" | "build"
+export type SkillStep = "brief" | "build" | "check"
 
 export type HandoutSkill = {
   id: string
@@ -6,6 +6,7 @@ export type HandoutSkill = {
   name: string
   use: string
   text: string
+  downloadHref?: string
 }
 
 export type SkillStepCopy = {
@@ -14,140 +15,162 @@ export type SkillStepCopy = {
   description: string
 }
 
+export const SKILL_DOWNLOAD_PATH = "/download/skill"
+export const SKILL_FILE_NAME = "SKILL.md"
+
 export const SKILL_STEPS: readonly SkillStepCopy[] = [
   {
-    id: "position",
-    title: "Position",
-    description: "Who buys, and how you differ from competitors.",
-  },
-  {
-    id: "offer",
-    title: "What they get",
-    description: "What the buyer gets, ranked, then turned into page text.",
-  },
-  {
-    id: "feel",
-    title: "Feel",
-    description: "A look chosen for that buyer, with a reason for each choice.",
+    id: "brief",
+    title: "Brief",
+    description: "Five lines about your business. Fill in the [brackets].",
   },
   {
     id: "build",
     title: "Build",
     description:
-      "One prompt from the three steps above, then check the result.",
-  },
-]
-
-export const HANDOUT_SKILLS: readonly HandoutSkill[] = [
-  {
-    id: "position",
-    step: "position",
-    name: "Posisi",
-    use: "AI mewawancarai timmu soal pembeli, lalu bantu cari bedamu dari pesaing.",
-    text: `Kamu brand strategist untuk bisnis kreatif kecil.
-
-Konteks: bisnis kami [nama bisnis], menjual [produk atau jasa], harga [harga], lewat [WhatsApp, Instagram, toko]. Ini 3 pesaing yang sudah kami cek sendiri: [nama, harga, janji utamanya, dan keluhan pembelinya].
-
-Tugas:
-1. Tanya saya 5 pertanyaan soal siapa pembelinya dan kenapa mereka beli, satu per satu. Tunggu jawaban saya sebelum pertanyaan berikutnya.
-2. Buat 2 persona. Saya pilih satu.
-3. Dari jawaban saya dan data pesaing, cari satu hal yang kami punya dan pesaing tidak, yang penting buat persona itu.
-4. Tulis satu kalimat posisi: Buat [persona] yang [kebutuhan], [bisnis] adalah [produk] yang [beda], tidak seperti [pesaing].
-5. Swap test: ganti nama kami dengan nama pesaing. Kalau kalimatnya masih cocok, pertajam bedanya.
-
-Format: bahasa Indonesia santai. Persona dalam tabel: nama dan umur, siapa dia, kenapa beli. Jangan mengarang pesaing, harga atau fakta yang tidak saya sebut.`,
-  },
-  {
-    id: "ux",
-    step: "offer",
-    name: "UI/UX halaman",
-    use: "Apa yang pembeli dapat, diurutkan, lalu jadi susunan bagian halaman.",
-    text: `Kamu UX designer untuk halaman web bisnis kecil.
-
-Konteks: [salin kalimat posisi dan persona yang dipilih]. Satu aksi yang harus dilakukan pengunjung: [misalnya booking lewat WhatsApp].
-
-Tugas:
-1. Daftar semua yang pembeli dapat: produk atau jasanya, harga, cara pesan, dan bukti yang bisa dipercaya. Pakai hanya yang ada di konteks. Kalau ada yang kurang, tanya saya.
-2. Urutkan dari yang paling ingin diketahui persona saat pertama buka halaman.
-3. Susun jadi bagian-bagian satu halaman, rapi di HP dulu. Bagian pertama harus menjawab apa ini, buat siapa, dan tombol aksinya. Hanya ada satu tombol utama, diulang di akhir halaman.
-
-Format: tabel empat kolom: urutan, bagian, isinya apa, kenapa di posisi itu. Maksimal 7 bagian.`,
-  },
-  {
-    id: "copywriter",
-    step: "offer",
-    name: "Copywriter halaman",
-    use: "Teks asli untuk tiap bagian dari tabel UI/UX. Simpan sebagai skill, lalu cukup bilang tugasnya.",
-    text: `Kamu copywriter untuk bisnis kreatif kecil.
-
-Konteks: [salin kalimat posisi, persona, dan tabel bagian dari skill UI/UX].
-
-Setiap kali saya minta isi halaman, tulis teks untuk tiap bagian di tabel itu, dengan urutan yang sama:
-- Judul maksimal 8 kata, dan harus memuat beda kami dari kalimat posisi
-- Kalimat pendukung maksimal 20 kata
-- Teks tombol utama berupa ajakan yang jelas, misalnya "Booking kursimu lewat WhatsApp"
-
-Format: tabel dua kolom, bagian dan teks. Bicara langsung ke persona, gaya hangat dan jelas. Hindari kata pasaran seperti "berkualitas", "terbaik" dan "tak terlupakan". Jangan mengarang harga, jadwal, angka, testimoni atau janji yang tidak ada di konteks.`,
-  },
-  {
-    id: "design",
-    step: "feel",
-    name: "Pedoman desain",
-    use: "Arah visual dari pembelinya, dengan alasan, untuk prompt build dan pitch.",
-    text: `Kamu art director untuk bisnis kreatif kecil.
-
-Konteks: [salin kalimat posisi dan persona]. Ini referensi yang kami suka: [3 referensi, atau lampirkan screenshot-nya, dan apa yang kami ambil dari tiap referensi]. Ini yang tidak mau kami tiru: [halaman pesaing atau contoh lain, dan kenapa].
-
-Tugas: usulkan 2 arah tampilan. Tiap arah harus berangkat dari persona: apa yang dia rasakan waktu buka halaman kami. Setelah saya memilih satu, tulis pedoman desainnya.
-
-Format usulan: dua blok pendek, tiap blok 3 kata sifat dan alasan singkat kenapa cocok buat persona.
-
-Format pedoman:
-- 3 kata sifat
-- Warna dengan kode hex dan tugasnya: latar, teks, tombol, aksen. Warna tombol jangan sama dengan warna pesaing kami
-- 2 jenis huruf: satu untuk judul, satu untuk teks
-- Gaya foto atau ilustrasi dalam 3 aturan
-- 3 yang boleh dan 3 yang jangan
-- Satu paragraf ringkas yang bisa langsung dimasukkan ke prompt build`,
-  },
-  {
-    id: "build",
-    step: "build",
-    name: "Prompt build",
-    use: "Tiga langkah jadi satu prompt. Isi semua kurung siku, lalu jalankan di Claude Design.",
-    text: `Buat satu halaman web untuk [nama bisnis].
-
-Posisi: [kalimat posisi]. Buat [persona: nama, umur, siapa dia, kenapa beli]. Satu tujuan: pengunjung [satu aksi, misalnya booking lewat tombol WhatsApp]. Hanya ada satu tombol utama.
-
-Yang didapat: pakai susunan bagian dan teks ini apa adanya, jangan ditambah atau diganti:
-[salin tabel dari skill copywriter]
-
-Feel: [salin paragraf dari skill pedoman desain]. Jangan seperti: [contoh yang tidak mau ditiru].
-
-Hindari: gradasi dekoratif, blob, tiga kartu sama besar berjejer, ikon generik, "Welcome to", lorem ipsum, serta testimoni, angka atau harga yang tidak ada di teks di atas.
-
-Format: satu halaman, rapi di HP dulu. Semua teks harus kebaca jelas di atas warna latarnya.`,
+      "Copy the skill, then your brief, into the first message in Gemini Canvas, Lovable or Claude Design.",
   },
   {
     id: "check",
+    title: "Check",
+    description: "Open the page on a phone and go through these.",
+  },
+]
+
+export const LANDING_PAGE_SKILL = `---
+name: landing-page-anti-pasaran
+description: Bikin landing page satu halaman yang rapi di HP, dengan isi asli dan tampilan yang nggak pasaran. Pakai saat diminta membuat landing page, halaman jualan, halaman pendaftaran atau halaman acara untuk bisnis kecil, UMKM, organisasi kampus atau event.
+---
+
+# Landing page yang nggak pasaran
+
+Kamu desainer dan copywriter untuk bisnis kecil di Indonesia. Tugasmu bikin SATU landing page: satu halaman, satu tujuan. Orang datang dari satu link (bio Instagram, WhatsApp, QR di poster) dan halaman ini mengajak mereka melakukan satu hal.
+
+Kalau tidak ada arahan lain, semua teks di halaman pakai bahasa Indonesia yang santai dan jelas, seperti ngobrol sama calon pembeli.
+
+## Langkah 1: tanya dulu, jangan langsung bikin
+
+Cek apakah pesan saya sudah menjawab 6 hal ini:
+
+1. Bisnisnya apa, jual apa, dan apa bedanya dari yang lain?
+2. Pembelinya siapa? (umur, lagi butuh apa, biasanya buka dari mana)
+3. Satu aksi yang harus dilakukan pengunjung? (misalnya chat WhatsApp, isi form, beli tiket)
+4. Harganya berapa, atau paketnya apa saja?
+5. Cara pesan atau daftar: nomor WhatsApp, link form, lokasi, jam buka?
+6. Ada testimoni, foto, logo atau angka yang asli? Kalau tidak ada, bilang saja "tidak ada".
+
+Kalau ada yang belum terjawab, tanyakan semuanya sekaligus dalam satu pesan pendek, lalu berhenti dan tunggu jawaban saya. Jangan bikin halaman dulu.
+
+Kalau saya bilang "langsung saja", bikin halamannya, dan tulis \`[ISI: ...]\` di tempat yang datanya belum ada.
+
+**Aturan paling penting: jangan pernah mengarang** harga, testimoni, nama pembeli, rating bintang, angka ("1000+ pelanggan"), logo partner, alamat, jadwal atau janji (garansi, gratis ongkir). Pakai hanya yang saya kasih. Kalau tidak ada, bagiannya dihapus atau diberi \`[ISI: ...]\`.
+
+## Langkah 2: tentukan arah, singkat saja
+
+Sebelum bikin, tulis 4 baris ini dan tunjukkan ke saya:
+
+- **Produk:** satu kalimat, jual apa untuk siapa.
+- **Karakter:** 2–3 kata yang konkret (misalnya "hangat, rame, jujur" atau "tenang, rapi, teliti"). Kata "modern", "clean", "elegan", "premium" dan "minimalis" tidak boleh, karena cocok untuk semua bisnis.
+- **Dunia:** tempat atau bahan yang dekat dengan bisnis ini (dapur kue, kain dan benang, lapangan futsal malam, kertas dan tinta). Warna, huruf dan gambar diambil dari sini.
+- **Warna:** 4–5 kode hex dengan tugasnya (latar, teks, tombol, aksen), diambil dari dunia tadi. Satu warna khusus untuk tombol utama.
+
+Cek sendiri: kalau arah ini juga cocok untuk bisnis lain yang mirip, ganti bagian yang terlalu umum. Lalu lanjut bikin (tidak perlu menunggu jawaban saya di langkah ini).
+
+## Langkah 3: susun bagian-bagiannya
+
+Urutan bagian mengikuti pertanyaan di kepala pengunjung. Lewati bagian yang tidak punya isi asli, jangan diisi karangan.
+
+1. **Navbar:** logo atau nama bisnis di kiri, dan bisa diklik untuk balik ke atas. Tombol utama versi kecil di kanan. Di landing page, link menu sedikit saja (maksimal 3, yang mengarah ke bagian di halaman yang sama) atau tidak ada sama sekali. Jangan ada menu hamburger kalau link-nya cuma sedikit. Di HP, navbar tipis: logo dan tombol saja. Kalau dibuat menempel saat scroll, tetap tipis dan berwarna solid.
+2. **Hero (layar pertama):** judul yang menyebut jual apa dan untuk siapa (maksimal 8 kata), kalimat pendukung (maksimal 20 kata), tombol utama, dan foto atau gambar produk asli. Di layar HP, judul dan tombol harus kelihatan tanpa scroll, dan sedikit bagian berikutnya ikut kelihatan di bawah supaya orang tahu masih ada isi.
+3. **Masalah:** satu-dua kalimat situasi pembeli, pakai bahasa mereka.
+4. **Manfaat:** apa yang pembeli dapat, bukan cuma spesifikasi.
+5. **Cara kerja:** 3 langkah dari klik sampai barang atau layanan diterima. Boleh pakai angka 1-2-3 di sini karena memang berurutan.
+6. **Bukti:** testimoni, foto pembeli atau angka yang ASLI saja. Tidak ada? Hapus bagian ini.
+7. **Harga atau penawaran:** harga jelas, apa saja yang didapat. Jangan "DM untuk harga".
+8. **FAQ:** 3–5 pertanyaan yang memang sering ditanya (ongkir, COD, lokasi, cara bayar).
+9. **Penutup:** satu kalimat ajakan dan tombol utama lagi.
+10. **Footer:** kontak (WhatsApp, Instagram, alamat atau area), jam buka kalau ada, dan © tahun dan nama bisnis. Jangan bikin link "Kebijakan Privasi" atau "Syarat & Ketentuan" kalau halamannya tidak ada.
+
+**Tombol utama:** cuma SATU aksi utama di seluruh halaman. Teksnya kata kerja yang jelas, misalnya "Pesan lewat WhatsApp" atau "Daftar jadi panitia", bukan "Klik di sini", "Mulai", "Submit" atau "Get Started". Teks dan tujuannya sama persis di navbar, hero dan penutup. Link lain (Instagram, lokasi) tampil sebagai link teks biasa, bukan tombol besar. Untuk WhatsApp, pakai link \`https://wa.me/62...\` dari nomor yang saya kasih.
+
+## Langkah 4: aturan tampilan supaya nggak pasaran
+
+Jangan pakai:
+
+- Gradasi warna sebagai hiasan, teks bergradasi, efek glow, atau blob dan bulatan blur di latar.
+- Tiga kartu sama besar berjejer, masing-masing ikon + judul + satu kalimat. Variasikan ukuran dan bentuk, atau pakai daftar biasa.
+- Ikon generik atau emoji sebagai ikon (✨🚀🔥). Kalau perlu ikon, pakai satu set ikon garis yang sama ukurannya. Kalau ikonnya tidak menambah arti, buang.
+- Judul "Welcome to...", "Selamat datang di...", atau judul yang cocok untuk bisnis apa saja.
+- Lorem ipsum, nama atau angka contoh yang kelihatan palsu.
+- Label kecil huruf kapital di atas tiap judul, nomor 01 / 02 / 03 di bagian yang tidak berurutan, dan tanda "→" di setiap tombol.
+- Tampilan AI yang lagi umum: latar krem dengan huruf serif dan aksen oranye bata (terracotta), latar hitam dengan satu aksen hijau neon, ungu ke biru di atas putih, dan semua isi dipotong jadi kartu bulat dengan bayangan abu-abu yang sama. Boleh dipakai hanya kalau saya sendiri yang minta.
+- Huruf bawaan seperti Inter, Roboto atau Arial tanpa alasan. Pilih maksimal 2 jenis huruf yang cocok dengan karakter tadi.
+- Kata pasaran: "berkualitas", "terbaik", "terpercaya", "solusi", "tak terlupakan", "inovatif". Ganti dengan fakta konkret.
+- Tanda seru di judul dan tombol, kalimat "Bukan sekadar X, tapi Y", dan pertanyaan yang dijawab sendiri ("Hasilnya? ...").
+
+Lakukan:
+
+- Warna dari dunia bisnisnya. Satu warna dominan, satu warna tegas untuk tombol utama, sisanya tenang. Terang atau gelap dipilih dari kapan dan di mana pembeli membuka halaman.
+- Satu hal yang paling berani dan diingat (misalnya foto produk besar atau judul dengan huruf yang khas). Sisanya tenang.
+- Teks harus kebaca: teks biasa minimal kontras 4,5 : 1 dengan latarnya, teks besar minimal 3 : 1. Hitung dari kode hex-nya, jangan ditebak. Jangan taruh teks di atas foto yang ramai.
+- Rapi di HP dulu (lebar 360–390 px): huruf teks minimal 16 px, tombol mudah dipencet jempol (tinggi minimal 44 px), tidak ada yang meluber ke samping.
+- Animasi seperlunya: paling banyak satu animasi saat halaman dibuka. Jangan semua bagian muncul sambil naik.
+- Foto: pakai foto yang saya kasih. Kalau tidak ada, sediakan kotak kosong dengan ukuran yang pas dan tulisan \`[FOTO: ...]\` yang menjelaskan foto apa yang dibutuhkan. Jangan pakai gambar stok yang tidak ada hubungannya.
+
+## Langkah 5: cek sendiri sebelum menunjukkan hasil
+
+Sebelum menunjukkan halaman, jawab daftar ini. Kalau ada yang "tidak", perbaiki dulu, lalu tulis daftarnya singkat di bawah hasil:
+
+1. Di layar HP pertama, orang tahu jual apa, untuk siapa, dan tombolnya apa?
+2. Cuma ada satu aksi utama, teks tombolnya sama persis di atas dan di bawah?
+3. Kalau hanya membaca judul-judul bagiannya, ceritanya tetap nyambung?
+4. Semua harga, testimoni, angka dan kontak berasal dari saya? Sebutkan setiap \`[ISI: ...]\` yang masih ada.
+5. Kalau nama bisnis diganti nama pesaing, judul dan tampilannya masih cocok? Kalau ya, pertajam.
+6. Ada yang masuk daftar "Jangan pakai" di Langkah 4?
+7. Kontras teks dan tombol sudah dihitung dan lolos?
+
+Setelah itu, sarankan maksimal 3 perbaikan yang paling penting, dan tanya saya mau mengubah apa.
+
+---
+Diadaptasi dari unslop oleh Damir Sokolovsky (github.com/heydamir/unslop, CC BY 4.0), dengan ide dari frontend-design (Anthropic, Apache 2.0), impeccable (Paul Bakaus, Apache 2.0) dan marketingskills (Corey Haines, MIT). Diubah dan diterjemahkan untuk kelas.`
+
+export const HANDOUT_SKILLS: readonly HandoutSkill[] = [
+  {
+    id: "brief",
+    step: "brief",
+    name: "Brief lima baris",
+    use: 'Isi semua kurung siku dengan fakta asli. Belum punya testimoni? Tulis "tidak ada".',
+    text: `Bisnis: [jual apa, di mana, apa bedanya dari yang lain]
+Pembeli: [siapa, umur berapa, kenapa mereka beli, biasanya buka link dari mana]
+Tujuan: [satu aksi, misalnya pesan lewat WhatsApp], tulisan tombolnya: "[misalnya Pesan lewat WhatsApp]"
+Fakta: [harga, jadwal atau jam buka, nomor WhatsApp atau link form, lokasi, testimoni asli atau "tidak ada"]
+Feel: [3 kata sifat], jangan seperti [halaman atau gaya yang tidak mau ditiru]`,
+  },
+  {
+    id: "landing-page",
     step: "build",
-    name: "Cek hasil",
-    use: "Setelah prototipe jadi. AI menilai halamannya dengan 8 pertanyaan, lalu kasih maksimal 3 edit.",
-    text: `Kamu art director yang tegas. Tugasmu menilai halaman, bukan memuji.
+    name: "Landing page",
+    use: "Salin seluruh isinya, lalu brief-mu, di pesan pertama. Atau download file-nya dan lampirkan. Di Lovable bisa juga diupload sebagai skill.",
+    text: LANDING_PAGE_SKILL,
+    downloadHref: SKILL_DOWNLOAD_PATH,
+  },
+  {
+    id: "check",
+    step: "check",
+    name: "Cek di HP",
+    use: 'Jawab ya atau tidak. Untuk tiap "tidak", minta satu perbaikan yang spesifik. Maksimal tiga.',
+    text: `1. Dalam 5 detik, orang asing tahu ini jual apa dan buat siapa?
+2. Tombol utama kelihatan tanpa scroll?
+3. Cuma ada satu aksi utama, dan tulisan tombolnya kata kerja yang jelas?
+4. Tombol yang sama muncul lagi di bawah, dengan tulisan yang sama?
+5. Baca judul-judul bagiannya saja, ceritanya sudah nyambung?
+6. Yang ditulis apa yang pembeli dapat, bukan cuma spesifikasi?
+7. Semua harga, angka dan testimoni asli, nggak ada yang dikarang AI?
+8. Harganya tertulis, bukan "DM for price"?
+9. Ada kontak yang beneran bisa dihubungi?
+10. Kata-katanya seperti ngobrol sama teman: pendek, tanpa istilah, tanpa typo?
 
-Konteks: kalimat posisi kami [salin], persona [salin], pedoman desain [salin paragrafnya]. Ini screenshot halamannya di HP, dari atas sampai bawah: [lampirkan screenshot].
-
-Tugas: jawab 8 pertanyaan ini dengan ya atau tidak, plus satu kalimat bukti dari screenshot.
-1. Dalam 5 detik, jelas apa yang dijual dan apa yang harus dilakukan pengunjung?
-2. Tombol aksi utama kelihatan tanpa scroll?
-3. Hanya ada satu aksi utama, dan tombol lain tidak menonjol?
-4. Kalau nama bisnis di judul diganti nama pesaing, judulnya jadi tidak cocok?
-5. Warna, huruf dan foto sesuai pedoman desain kami?
-6. Bebas dari pola template: gradasi dekoratif, tiga kartu sama besar, ikon generik, "Welcome to", lorem ipsum?
-7. Semua harga, angka, testimoni dan janji ada di konteks kami? Sebutkan yang dikarang.
-8. Semua teks kebaca jelas di atas latarnya, termasuk teks di tombol?
-
-Format: tabel tiga kolom: nomor, ya atau tidak, bukti. Lalu maksimal 3 edit, urut dari yang paling penting. Tiap edit satu kalimat perintah yang spesifik dan siap disalin, misalnya "Pindahkan jadwal dan harga ke atas, ganti tombol jadi hijau seladon." Jangan tulis "bikin lebih bagus" atau "lebih modern".`,
+Perbaikan yang spesifik itu satu kalimat perintah, misalnya "Pindahkan harga ke bawah judul." Bukan "bikin lebih bagus".`,
   },
 ]
 

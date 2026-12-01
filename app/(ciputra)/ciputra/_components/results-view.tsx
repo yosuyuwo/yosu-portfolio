@@ -2,12 +2,11 @@
 
 import { Sparkles, Trophy } from "lucide-react"
 
-import { SCORED_PARTS } from "@/lib/ciputra/champion"
+import { CHAMPION_COPY, SCORED_PARTS } from "@/lib/ciputra/champion"
 import type { ChampionEntry } from "@/lib/ciputra/results"
 import { cn } from "@/lib/utils"
 
 import { useChampionResults } from "../_hooks/use-champion-results"
-import { useChampionCopy } from "../_hooks/use-champion-copy"
 
 import { Mascot } from "./mascot"
 
@@ -23,7 +22,7 @@ function Breakdown({
   entry: ChampionEntry
   className?: string
 }) {
-  const { partLabels } = useChampionCopy()
+  const { partLabels } = CHAMPION_COPY
   return (
     <dl className={cn("flex gap-5 text-sm", className)}>
       {SCORED_PARTS.map((part) => (

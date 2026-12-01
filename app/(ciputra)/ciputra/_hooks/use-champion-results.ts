@@ -2,16 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query"
 
-import { resultsFormula } from "@/lib/ciputra/champion"
+import { CHAMPION_COPY, resultsFormula } from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { LIVE_QUERY_OPTIONS } from "../_lib/live-query"
 
-import { useChampionCopy } from "./use-champion-copy"
-
 export function useChampionResults() {
   const trpc = useTRPC()
-  const copy = useChampionCopy()
   const state = useQuery({
     ...trpc.ciputra.session.state.queryOptions(),
     ...LIVE_QUERY_OPTIONS,
@@ -29,6 +26,6 @@ export function useChampionResults() {
     champion: champion ?? null,
     rest,
     companies: data?.companies ?? {},
-    formula: resultsFormula(copy),
+    formula: resultsFormula(CHAMPION_COPY),
   }
 }

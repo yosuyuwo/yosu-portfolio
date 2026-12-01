@@ -17,7 +17,7 @@ export default async function AdminPitchPage() {
         title={ADMIN_PAGES.pitch.title}
         description={ADMIN_PAGES.pitch.description}
       />
-      <PitchView siteHost={await siteHost()} />
+      <PitchView siteHost={siteHost()} />
     </div>
   )
 }

@@ -17,7 +17,7 @@ export default async function AdminJoinPage() {
         title={ADMIN_PAGES.join.title}
         description={ADMIN_PAGES.join.description}
       />
-      <JoinView siteHost={await siteHost()} />
+      <JoinView siteHost={siteHost()} />
     </div>
   )
 }

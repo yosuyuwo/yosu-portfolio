@@ -1,5 +1,3 @@
-import type { CiputraSite } from "./host"
-
 export const JUDGE_VOTE_WEIGHT = 5
 
 export const RATING_MIN = 1
@@ -7,19 +5,19 @@ export const RATING_MAX = 5
 
 export const PEER_ASPECTS = [
   {
-    id: "idea",
-    label: "Idea",
-    hint: "Is the brand name and offer sharp and easy to remember?",
+    id: "moodboard",
+    label: "Structure",
+    hint: "Do the sections answer a visitor's questions in order, with one clear main button?",
   },
   {
-    id: "moodboard",
-    label: "Positioning",
-    hint: "A clear buyer, a real gap, and a reason to pick it over competitors?",
+    id: "idea",
+    label: "Page",
+    hint: "Does it look finished on a phone, with real text and nothing made up?",
   },
   {
     id: "pitch",
-    label: "Pitch",
-    hint: "Was it clear, confident and convincing?",
+    label: "Why",
+    hint: "Did they explain why each section and the button sit where they do?",
   },
 ] as const
 
@@ -27,17 +25,17 @@ export const PROMPT_ASPECTS = [
   {
     id: "efficiency",
     label: "Efficiency",
-    hint: "Got there in a few clear prompts, without wasted turns.",
+    hint: "Got to a usable page in a few clear prompts and edits.",
   },
   {
     id: "insight",
-    label: "Info gained",
-    hint: "How much useful, specific information the chats pulled out.",
+    label: "Brief",
+    hint: "The brief gave the business, buyer, one goal, real facts and a feel.",
   },
   {
     id: "accuracy",
-    label: "Accuracy",
-    hint: "The answers were checked and fit the real business.",
+    label: "Fit",
+    hint: "The page matches the brief and the real business, with nothing invented.",
   },
 ] as const
 
@@ -54,18 +52,18 @@ export const SCORED_PARTS = ["moodboard", "idea", "pitch", "prompt"] as const
 export type ScoredPart = (typeof SCORED_PARTS)[number]
 
 export const PART_LABELS: Record<ScoredPart, string> = {
-  moodboard: "Positioning",
-  idea: "Idea",
-  pitch: "Pitch",
+  moodboard: "Structure",
+  idea: "Page",
+  pitch: "Why",
   prompt: "Prompt",
 }
 
-// ordered by what matters most for a real business: positioning, then the idea, then how it's pitched
+// structure first: it's the lesson, and a plain page with the right order beats a pretty one without
 export const RANK_POINTS: Record<ScoredPart, readonly number[]> = {
-  moodboard: [50, 35, 15],
-  idea: [40, 28, 12],
-  pitch: [30, 21, 9],
-  prompt: [20, 14, 6],
+  moodboard: [40, 28, 12],
+  idea: [30, 21, 9],
+  pitch: [20, 14, 6],
+  prompt: [10, 7, 3],
 }
 
 type AspectCopy<Id> = { id: Id; label: string; hint: string }
@@ -78,82 +76,20 @@ export type ChampionCopy = {
   promptAspects: readonly AspectCopy<PromptAspect>[]
 }
 
-// the uc site reuses the idea/moodboard/pitch columns for prototype, theme & feel, and why
-const CHAMPION_COPY: Record<CiputraSite, ChampionCopy> = {
-  ciputra: {
-    partLabels: PART_LABELS,
-    partHints: {
-      moodboard:
-        "A clear buyer, a real gap, and a reason to pick you over competitors.",
-      idea: "A sharp name and offer that's easy to remember.",
-      pitch: "Clear, confident, convincing.",
-      prompt:
-        "Judges only: efficiency, info gained and accuracy, from your best prompt and chat links.",
-    },
-    rankPoints: RANK_POINTS,
-    peerAspects: PEER_ASPECTS,
-    promptAspects: PROMPT_ASPECTS,
+// the stored idea/moodboard/pitch columns hold page, structure and why
+export const CHAMPION_COPY: ChampionCopy = {
+  partLabels: PART_LABELS,
+  partHints: {
+    moodboard:
+      "Sections in the order a visitor asks, and one main button that's repeated at the end.",
+    idea: "The page looks finished on a phone and a visitor knows what to do.",
+    pitch: 'Every choice comes with a reason, not just "it looks nice".',
+    prompt:
+      "Judges only: how complete your brief was, and how few edits the page needed.",
   },
-  uc: {
-    partLabels: {
-      moodboard: "Theme & feel",
-      idea: "Prototype",
-      pitch: "Why",
-      prompt: "Prompt",
-    },
-    partHints: {
-      moodboard:
-        "The theme and feel suit the business and the people it's for.",
-      idea: "The prototype looks finished and a visitor knows what to do.",
-      pitch: 'Every choice comes with a reason, not just "it looks nice".',
-      prompt:
-        "Judges only: how much of the position, what buyers get and the feel your build prompt carried.",
-    },
-    rankPoints: {
-      moodboard: [40, 28, 12],
-      idea: [30, 21, 9],
-      pitch: [20, 14, 6],
-      prompt: [10, 7, 3],
-    },
-    peerAspects: [
-      {
-        id: "moodboard",
-        label: "Theme & feel",
-        hint: "Do the colours, type and mood suit this business and its buyers?",
-      },
-      {
-        id: "idea",
-        label: "Prototype",
-        hint: "Does the page look finished, and is it clear what a visitor should do?",
-      },
-      {
-        id: "pitch",
-        label: "Why",
-        hint: "Did they explain why they chose this theme, feel and layout?",
-      },
-    ],
-    promptAspects: [
-      {
-        id: "efficiency",
-        label: "Efficiency",
-        hint: "Got to a usable prototype in a few clear prompts.",
-      },
-      {
-        id: "insight",
-        label: "Brief",
-        hint: "The build prompt carried the position, persona, real page text and feel.",
-      },
-      {
-        id: "accuracy",
-        label: "Fit",
-        hint: "The page matches the brief and the real business.",
-      },
-    ],
-  },
-}
-
-export function championCopy(site: CiputraSite): ChampionCopy {
-  return CHAMPION_COPY[site]
+  rankPoints: RANK_POINTS,
+  peerAspects: PEER_ASPECTS,
+  promptAspects: PROMPT_ASPECTS,
 }
 
 export function rankPoints(

@@ -1,5 +1,3 @@
-import type { CiputraSite } from "./host"
-
 export type SubmissionTextKey =
   | "companyName"
   | "targetCountry"
@@ -39,110 +37,56 @@ const SECTIONS_SHARED = {
   },
 }
 
-// the uc site keeps the same columns but asks for a prototype instead of a positioning
-const SUBMISSION_COPY: Record<CiputraSite, SubmissionCopy> = {
-  ciputra: {
-    fields: {
-      companyName: {
-        label: "Brand name",
-        placeholder: "e.g. Sambal Dapur Ani",
-      },
-      targetCountry: {
-        label: "Target customer",
-        placeholder: "e.g. Students living in kos, 19–23",
-      },
-      problem: {
-        label: "Competitors, and why you're better",
-        placeholder:
-          "e.g. Sambal Mak Ijah and Sambal Rawit Jaya sell big jars for families. Ours is for people who live alone: small jars, clear expiry dates, no leaks.",
-      },
-      pricing: {
-        label: "Price and positioning",
-        placeholder:
-          "e.g. Rp25 ribu a jar, the homemade sambal for people who cook for one",
-      },
-      pitchScript: {
-        label: "Pitch script",
-        placeholder:
-          "e.g. Hi, I'm Ani from Sambal Dapur Ani. If you live alone…",
-      },
-      bestPrompt: {
-        label: "Best prompt",
-        placeholder:
-          "e.g. Kamu brand strategist untuk UMKM makanan. Kami menjual sambal bawang rumahan di Surabaya, Rp25 ribu, lewat WhatsApp…",
-      },
+// the stored columns predate the landing-page brief: pricing holds the page link, problem the structure and why
+export const SUBMISSION_COPY: SubmissionCopy = {
+  fields: {
+    companyName: { label: "Business name", placeholder: "e.g. Kala Keramik" },
+    targetCountry: {
+      label: "Who it's for",
+      placeholder:
+        "e.g. Office workers in their 20s looking for a Saturday plan",
     },
-    files: {
-      logoFileId: { label: "Logo", hint: "An image." },
-      posterFileId: { label: "Positioning board", hint: "Image or PDF." },
-      slidesFileId: { label: "Slides", hint: "PDF or PowerPoint." },
+    problem: {
+      label: "Sections and button, and why",
+      placeholder:
+        "e.g. Price sits right under the headline because it's the first thing people ask in DMs. One button, Booking via WhatsApp, at the top and the end.",
     },
-    sections: {
-      ...SECTIONS_SHARED,
-      basics: {
-        title: "Your brand",
-        hint: "The basics. Keep each answer short.",
-      },
-      prompt: {
-        title: "Your best prompt",
-        hint: "The judges score your prompting on efficiency, info gained and accuracy. Paste the prompt your team is proudest of, word for word.",
-      },
+    pricing: {
+      label: "Landing page link",
+      placeholder: "https://…",
     },
-    linkField: null,
+    pitchScript: {
+      label: "Pitch script",
+      placeholder:
+        "e.g. This is Kala Keramik's booking page. The first screen answers what it is and who it's for…",
+    },
+    bestPrompt: {
+      label: "Brief",
+      placeholder:
+        "e.g. Kala Keramik, studio keramik kecil di Surabaya. Workshop bikin mug tiap Sabtu, Rp350 ribu…",
+    },
   },
-  uc: {
-    fields: {
-      companyName: { label: "Business name", placeholder: "e.g. Kala Keramik" },
-      targetCountry: {
-        label: "Who it's for",
-        placeholder: "e.g. Office workers in their 20s",
-      },
-      problem: {
-        label: "Theme & feel, and why",
-        placeholder:
-          "e.g. Warm, handmade, calm. Raw-clay grey and celadon green like the glaze, because our guests come to slow down.",
-      },
-      pricing: {
-        label: "Prototype link",
-        placeholder: "https://claude.ai/…",
-      },
-      pitchScript: {
-        label: "Pitch script",
-        placeholder:
-          "e.g. This is Kala Keramik's booking page. We chose clay colours because…",
-      },
-      bestPrompt: {
-        label: "Build prompt",
-        placeholder:
-          "e.g. Halaman booking workshop Kala Keramik. Satu tujuan: pengunjung booking lewat tombol WhatsApp…",
-      },
+  files: {
+    logoFileId: {
+      label: "Page screenshot",
+      hint: "A phone screenshot, in case the link doesn't open.",
     },
-    files: {
-      logoFileId: {
-        label: "Prototype screenshot",
-        hint: "In case the link doesn't open.",
-      },
-      posterFileId: {
-        label: "References",
-        hint: "Your 3 references or moodboard. Image or PDF.",
-      },
-      slidesFileId: { label: "Slides", hint: "PDF or PowerPoint." },
+    posterFileId: {
+      label: "References",
+      hint: "Pages or photos that inspired the feel. Image or PDF.",
     },
-    sections: {
-      ...SECTIONS_SHARED,
-      basics: {
-        title: "Your page",
-        hint: "The basics, the link to your prototype, and why it looks the way it does.",
-      },
-      prompt: {
-        title: "Your build prompt",
-        hint: "The judges score how much of your position, what buyers get and the feel it carried. Paste the prompt that built your prototype, word for word.",
-      },
-    },
-    linkField: "pricing",
+    slidesFileId: { label: "Slides", hint: "PDF or PowerPoint." },
   },
-}
-
-export function submissionCopy(site: CiputraSite): SubmissionCopy {
-  return SUBMISSION_COPY[site]
+  sections: {
+    ...SECTIONS_SHARED,
+    basics: {
+      title: "Your page",
+      hint: "The basics, the link to your landing page, and why it's laid out the way it is.",
+    },
+    prompt: {
+      title: "Your brief",
+      hint: "The judges score how complete your brief was and how few edits it took. Paste the brief you gave the AI with the skill, word for word.",
+    },
+  },
+  linkField: "pricing",
 }

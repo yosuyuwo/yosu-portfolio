@@ -1,5 +1,4 @@
 import type { SlideTone } from "./deck"
-import type { CiputraSite } from "./host"
 
 export const PHASES = ["slides", "hackathon", "pitching", "reveal"] as const
 
@@ -47,8 +46,9 @@ export type SessionState = {
   timerSeconds: number | null
 }
 
-export function liveChannel(site: CiputraSite): string {
-  return `${site}:session`
+// the realtime RLS policies in supabase/ciputra-realtime-private.sql allow this exact topic
+export function liveChannel(): string {
+  return "uc:session"
 }
 
 export function teamChannel(teamId: string): string {

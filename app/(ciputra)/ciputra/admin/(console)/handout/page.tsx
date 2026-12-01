@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import { teamSummaryPath } from "@/lib/ciputra/handout"
 import { getCiputraDb } from "@/server/ciputra/db"
 import { unwrap } from "@/server/ciputra/procedures"
-import { requireRequestSite } from "@/server/ciputra/site"
 
 import { DownloadCard, DownloadLink } from "../../../_components/download-card"
 import { HandoutDownloads } from "../../../_components/handout-downloads"
@@ -16,7 +15,7 @@ export default async function AdminHandoutPage() {
   await requirePresenter()
   const teams = unwrap(
     "load handout teams",
-    await getCiputraDb(await requireRequestSite())
+    await getCiputraDb()
       .from("ciputra_teams")
       .select("id, name")
       .order("created_at")
@@ -34,7 +33,7 @@ export default async function AdminHandoutPage() {
             title="Team summaries"
             description={
               teams.length > 0
-                ? "Each team's brand, positioning, pitch, chat links and notes."
+                ? "Each team's page, brief, pitch, chat links and notes."
                 : "No teams yet."
             }
           >

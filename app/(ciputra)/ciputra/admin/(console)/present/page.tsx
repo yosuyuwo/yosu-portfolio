@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Present" }
 
 export default async function PresentPage() {
   await requirePresenter()
-  return <PresentScreen siteHost={await siteHost()} />
+  return <PresentScreen siteHost={siteHost()} />
 }

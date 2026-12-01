@@ -2,7 +2,7 @@ import "server-only"
 
 import { TRPCError } from "@trpc/server"
 
-import { championCopy } from "@/lib/ciputra/champion"
+import { RANK_POINTS } from "@/lib/ciputra/champion"
 import { rankChampion } from "@/lib/ciputra/results"
 import { pitchVoteInput } from "@/lib/ciputra/schemas"
 import {
@@ -138,7 +138,7 @@ export const pitchRouter = createTRPCRouter({
         ...toJudgeRatings(row),
       })),
       quizTotals,
-      championCopy(ctx.site).rankPoints
+      RANK_POINTS
     )
     const companies = Object.fromEntries(
       unwrap("load companies", submissions).map((row) => [

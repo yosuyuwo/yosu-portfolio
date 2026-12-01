@@ -32,36 +32,12 @@ export function toCiputraRoutePath(pathname: string): string {
     : `${CIPUTRA_ROUTE_PREFIX}${pathname}`
 }
 
-export const CIPUTRA_SITES = ["ciputra", "uc"] as const
-export type CiputraSite = (typeof CIPUTRA_SITES)[number]
+export const SITE_TITLE = "Landing Page dengan AI"
 
-export type CiputraSiteUrls = Record<CiputraSite, string | undefined>
-
-export function ciputraSiteUrls(): CiputraSiteUrls {
-  return { ciputra: process.env.CIPUTRA_URL, uc: process.env.UC_URL }
+export function sessionSiteUrl(): string | undefined {
+  return process.env.UC_URL
 }
 
-export function resolveCiputraSite(
-  hostHeader: string | null,
-  siteUrls: CiputraSiteUrls
-): CiputraSite | null {
-  return (
-    CIPUTRA_SITES.find((site) => isCiputraHost(hostHeader, siteUrls[site])) ??
-    null
-  )
-}
-
-export function parseSiteArg(value: string | undefined): CiputraSite {
-  if (value === undefined || value === "ciputra") return "ciputra"
-  if (value === "uc") return "uc"
-  throw new Error(`Unknown site "${value}". Use "ciputra" or "uc".`)
-}
-
-const SITE_TITLES: Record<CiputraSite, string> = {
-  ciputra: "AI Fluency",
-  uc: "Sebelum Vibe Coding",
-}
-
-export function siteTitle(site: CiputraSite): string {
-  return SITE_TITLES[site]
+export function isSessionHost(hostHeader: string | null): boolean {
+  return isCiputraHost(hostHeader, sessionSiteUrl())
 }

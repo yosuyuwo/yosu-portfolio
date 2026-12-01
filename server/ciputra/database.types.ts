@@ -169,7 +169,7 @@ export type QuickNoteRow = {
 }
 
 export type CiputraDatabase = {
-  public: {
+  uc: {
     Tables: {
       ciputra_state: Table<StateRow>
       ciputra_sessions: Table<SessionRow, "code">

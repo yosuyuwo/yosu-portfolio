@@ -1,4 +1,4 @@
--- Second session host (UC_URL): same tables as public.ciputra_*, separate rows. Run after ciputra.sql and its follow-ups.
+-- Session host (UC_URL) tables, copied from public.ciputra_*. Run after ciputra.sql and its follow-ups, then ciputra-drop-public.sql.
 -- Then add "uc" under Project Settings → Data API → Exposed schemas, or the API can't reach it.
 create schema if not exists uc;
 grant usage on schema uc to service_role;

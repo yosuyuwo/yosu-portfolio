@@ -13,7 +13,6 @@ import {
 
 import { getAuth } from "./auth"
 import { getCiputraDb } from "./db"
-import { requireRequestSite } from "./site"
 import type { TeamRow } from "./database.types"
 
 const DEVICE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 14
@@ -35,8 +34,7 @@ export type Student = Visitor & { team: TeamSummary }
 
 export const getStaff = cache(async (): Promise<Staff | null> => {
   const requestHeaders = await headers()
-  const site = await requireRequestSite()
-  const session = await getAuth(site).api.getSession({
+  const session = await getAuth().api.getSession({
     headers: requestHeaders,
   })
   const role = session?.user.role
@@ -77,7 +75,7 @@ export const getVisitor = cache(async (): Promise<Visitor | null> => {
   const token = (await cookies()).get(STUDENT_COOKIE)?.value
   if (!token) return null
 
-  const db = getCiputraDb(await requireRequestSite())
+  const db = getCiputraDb()
   const { data: student, error } = await db
     .from("ciputra_students")
     .select("*")

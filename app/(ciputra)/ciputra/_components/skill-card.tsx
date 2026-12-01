@@ -1,10 +1,11 @@
 "use client"
 
-import { Check, Copy } from "lucide-react"
+import { Check, Copy, Download } from "lucide-react"
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import type { HandoutSkill } from "@/lib/ciputra/skills"
 
 const COPIED_RESET_MS = 2000
@@ -38,10 +39,21 @@ export function SkillCard({ skill }: { skill: HandoutSkill }) {
             {skill.use}
           </p>
         </div>
-        <Button type="button" variant="outline" onClick={handleCopy}>
-          {isCopied ? <Check /> : <Copy />}
-          {isCopied ? "Copied" : "Copy"}
-        </Button>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          {skill.downloadHref && (
+            <Link
+              href={skill.downloadHref}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <Download />
+              Download
+            </Link>
+          )}
+          <Button type="button" variant="outline" onClick={handleCopy}>
+            {isCopied ? <Check /> : <Copy />}
+            {isCopied ? "Copied" : "Copy"}
+          </Button>
+        </div>
       </div>
       <pre className="max-h-72 overflow-auto squircle bg-muted p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {skill.text}

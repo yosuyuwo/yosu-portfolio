@@ -18,7 +18,7 @@ import {
   visitorProcedure,
 } from "../procedures"
 import { notifyLive } from "../realtime"
-import { getSlides } from "../decks"
+import { SLIDES } from "../slides"
 import { readState } from "../state"
 import {
   clearDeviceCookie,
@@ -72,7 +72,7 @@ export const sessionRouter = createTRPCRouter({
   deck: ciputraProcedure.query(async ({ ctx }) => {
     const visitor = await getVisitor()
     const state = await readState(ctx.db, visitor?.sessionCode ?? undefined)
-    return toStudentDeck(getSlides(ctx.site), state)
+    return toStudentDeck(SLIDES, state)
   }),
 
   me: ciputraProcedure.query(async ({ ctx }) => {

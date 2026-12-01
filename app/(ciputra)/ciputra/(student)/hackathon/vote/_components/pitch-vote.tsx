@@ -6,13 +6,16 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { Skeleton } from "@/components/ui/skeleton"
-import { type PeerAspect, type PeerRatings } from "@/lib/ciputra/champion"
+import {
+  CHAMPION_COPY,
+  type PeerAspect,
+  type PeerRatings,
+} from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { Mascot } from "../../../../_components/mascot"
 import { PendingButton } from "../../../../_components/pending-button"
 import { PageHeader } from "@/app/(ciputra)/ciputra/_components/page-header"
-import { useChampionCopy } from "@/app/(ciputra)/ciputra/_hooks/use-champion-copy"
 import { errorMessage } from "../../../../_lib/errors"
 import { LIVE_QUERY_OPTIONS } from "../../../../_lib/live-query"
 import { RatingRow } from "./rating-row"
@@ -36,7 +39,7 @@ function Ballot({ teamId, saved }: BallotProps) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const [ratings, setRatings] = useState<Ratings>(saved ?? EMPTY)
-  const { peerAspects } = useChampionCopy()
+  const { peerAspects } = CHAMPION_COPY
   const vote = useMutation(
     trpc.ciputra.pitch.vote.mutationOptions({
       onSuccess: () => {

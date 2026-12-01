@@ -4,10 +4,10 @@ import type { inferRouterOutputs } from "@trpc/server"
 import { ExternalLink, FileDown } from "lucide-react"
 
 import type { AppRouter } from "@/server/trpc/root"
+import { SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
 import { cn } from "@/lib/utils"
 
 import { Mascot } from "../../../_components/mascot"
-import { useSubmissionCopy } from "../../../_hooks/use-submission-copy"
 import { JudgeScorecard } from "./judge-scorecard"
 
 export type SubmissionEntry =
@@ -51,7 +51,7 @@ export function SubmissionCard({
   entry: SubmissionEntry
   className?: string
 }) {
-  const copy = useSubmissionCopy()
+  const copy = SUBMISSION_COPY
   return (
     <section className={cn("rounded-2xl border bg-card p-6", className)}>
       <header className="flex items-center gap-3">

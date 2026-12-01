@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
+  CHAMPION_COPY,
   JUDGE_ASPECTS,
   JUDGE_VOTE_WEIGHT,
   RATING_MAX,
@@ -17,7 +18,6 @@ import {
 import { useTRPC } from "@/lib/trpc/client"
 
 import { quickNotify } from "../../../_components/quick-notification"
-import { useChampionCopy } from "../../../_hooks/use-champion-copy"
 import { errorMessage } from "../../../_lib/errors"
 
 type Aspect = {
@@ -97,7 +97,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<Draft>(saved ?? EMPTY)
-  const { peerAspects, promptAspects } = useChampionCopy()
+  const { peerAspects, promptAspects } = CHAMPION_COPY
   const save = useMutation(
     trpc.ciputra.judging.score.mutationOptions({
       onSuccess: () => {

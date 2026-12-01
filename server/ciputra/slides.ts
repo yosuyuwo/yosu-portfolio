@@ -1,16 +1,14 @@
 import "server-only"
 
 import {
+  CHAMPION_COPY,
   JUDGE_VOTE_WEIGHT,
-  RANK_POINTS,
   SCORED_PARTS,
-  type ScoredPart,
 } from "@/lib/ciputra/champion"
 import type {
   ChatMark,
   ChatMessage,
   CompanyLogo,
-  LevelOption,
   MapItem,
   Slide,
 } from "@/lib/ciputra/deck"
@@ -20,6 +18,14 @@ import {
   SITE_HANDLE,
   SITE_NAME,
 } from "@/lib/site-content"
+
+const SCORING = CHAMPION_COPY
+
+const PARTS = [
+  { label: "Landing page", tone: "ink" },
+  { label: "Bikin pakai AI", tone: "violet" },
+  { label: "Mini hackathon", tone: "brand" },
+] as const satisfies readonly MapItem[]
 
 const COMPANIES: readonly CompanyLogo[] = [
   {
@@ -57,190 +63,55 @@ const COMPANIES: readonly CompanyLogo[] = [
   },
 ]
 
-const PARTS = [
-  { label: "AI Fluency", tone: "ink" },
-  { label: "Mini hackathon", tone: "brand" },
-] as const satisfies readonly MapItem[]
+const URUTAN: ChatMark = { label: "Urutan bagian", accent: "blue" }
+const TOMBOL: ChatMark = { label: "Satu tombol", accent: "violet" }
+const TEKS_ASLI: ChatMark = { label: "Teks asli", accent: "amber" }
+const ANTI_TEMPLATE: ChatMark = { label: "Anti template", accent: "rose" }
 
-const SCORING_LABELS: Record<ScoredPart, string> = {
-  moodboard: "Positioning",
-  idea: "Ide",
-  pitch: "Pitch",
-  prompt: "Prompt",
-}
-
-const PERAN: ChatMark = { label: "Peran", accent: "blue" }
-const KONTEKS: ChatMark = { label: "Konteks", accent: "violet" }
-const TUGAS: ChatMark = { label: "Tugas", accent: "amber" }
-const FORMAT: ChatMark = { label: "Format", accent: "rose" }
-
-const SAMBAL: ChatMark = { label: "Sambal", accent: "violet" }
-const HAMPERS: ChatMark = { label: "Hampers", accent: "amber" }
-
-const MIXED_CHAT: readonly ChatMessage[] = [
-  {
-    id: "sambal-ask",
-    from: "user",
-    parts: [
-      { text: "Sambal Bu Sari, Rp25 ribu, buat anak kos.", mark: SAMBAL },
-      { text: "Bikin caption Instagram." },
-    ],
-  },
-  {
-    id: "sambal-reply",
-    from: "ai",
-    parts: [{ text: "“Mi instan jam 2 pagi? Sambal Bu Sari, Rp25 ribu aja.”" }],
-  },
-  {
-    id: "hampers-ask",
-    from: "user",
-    parts: [
-      {
-        text: "Oh iya, aku juga jual hampers Natal Rp150 ribu buat kantor.",
-        mark: HAMPERS,
-      },
-      { text: "Kasih ide promonya." },
-    ],
-  },
-  {
-    id: "hampers-reply",
-    from: "ai",
-    parts: [{ text: "Ini 3 ide promo hampers buat kantor…" }],
-  },
-]
-
-const LEVEL_OPTIONS: readonly LevelOption[] = [
-  {
-    id: "chat",
-    label: "Ngobrol",
-    text: "Tanya jawab biasa, kayak chat sama teman.",
-    example: '"Buatkan caption jualan sambal."',
-  },
-  {
-    id: "structured",
-    label: "Prompt terstruktur",
-    text: "Kasih peran, konteks, tugas dan format yang jelas.",
-    example:
-      '"Kamu brand strategist. Produk kami… Buat 2 persona dalam tabel."',
-  },
-  {
-    id: "skills",
-    label: "Pakai skill",
-    text: "AI sudah dibekali panduan dan alat, jadi nggak perlu dijelasin ulang tiap kali.",
-    example:
-      "Pasang skill buatan orang lain, misalnya dari Matt Pocock atau Poteto. Atau simpan panduan brand-mu di Gem, GPT atau Project.",
-  },
-  {
-    id: "frameworks",
-    label: "Pakai framework",
-    text: "AI dirangkai jadi alur kerja yang jalan sendiri di bisnismu.",
-    example: "Runneth, Lovable, Kiro, Canva AI.",
-  },
-  {
-    id: "orchestrator",
-    label: "Orkestrasi agen",
-    text: "Satu AI jadi manajer: kerjaannya dibagi ke beberapa agen, lalu hasilnya digabung.",
-    example: "Claude Code dengan subagen, Claude Cowork, Manus.",
-  },
-]
-
-const ORCHESTRATOR_ASK: ChatMessage = {
-  id: "ask",
+const LAZY_ASK: ChatMessage = {
+  id: "lazy-ask",
   from: "user",
-  parts: [
-    {
-      text: "Siapin peluncuran sambal bawang varian baru minggu depan.",
-    },
-  ],
+  parts: [{ text: "Bikinin website buat studio keramik." }],
 }
 
-const ORCHESTRATOR_PLAN: ChatMessage = {
-  id: "plan",
+const LAZY_REPLY: ChatMessage = {
+  id: "lazy-reply",
   from: "ai",
   parts: [
-    { text: "Aku bagi ke 4 agen:" },
     {
-      text: "Riset 5 toko sambal terlaris di Shopee: harga dan keluhan pembelinya.",
-      mark: { label: "Agen riset", accent: "blue" },
-    },
-    {
-      text: "Tulis 10 caption peluncuran dan pesan WhatsApp buat pelanggan lama.",
-      mark: { label: "Agen copywriter", accent: "violet" },
-    },
-    {
-      text: "Bikin 3 desain feed Instagram dari foto produk.",
-      mark: { label: "Agen desain", accent: "amber" },
-    },
-    {
-      text: "Cek semua angka dan klaim sebelum dikirim ke kamu.",
-      mark: { label: "Agen pemeriksa", accent: "rose" },
+      text: "Ini website studio keramikmu: judul besar “Welcome to Our Pottery Studio”, tiga kartu layanan, galeri, testimoni pelanggan, dan tombol Contact Us.",
     },
   ],
 }
 
-const SARI_FIRST_ASK: ChatMessage = {
-  id: "ask-1",
+const SKILL_ASK: ChatMessage = {
+  id: "skill-ask",
   from: "user",
-  parts: [{ text: "Bikinin persona buat sambalku." }],
-}
-
-const SARI_SECOND_ASK: ChatMessage = {
-  id: "ask-2",
-  from: "user",
-  parts: [
-    { text: "Kamu brand strategist untuk UMKM makanan.", mark: PERAN },
-    {
-      text: "Kami menjual sambal bawang rumahan di Surabaya, Rp25 ribu per botol, lewat WhatsApp.",
-      mark: KONTEKS,
-    },
-    { text: "Buat 2 persona pembeli kami.", mark: TUGAS },
-    { text: "Tulis dalam tabel: nama, siapa dia, kenapa beli.", mark: FORMAT },
-  ],
-}
-
-const SARI_CAPTION_TASK = "Bikin 3 caption buat promo 12.12."
-
-const SARI_WEEKLY_ASK: ChatMessage = {
-  id: "weekly",
-  from: "user",
-  parts: [
-    { text: "Kamu copywriter untuk UMKM makanan.", mark: PERAN },
-    {
-      text: "Kami menjual sambal bawang rumahan di Surabaya, Rp25 ribu, lewat WhatsApp. Pembelinya anak kos dan ibu rumah tangga.",
-      mark: KONTEKS,
-    },
-    { text: SARI_CAPTION_TASK, mark: TUGAS },
-    { text: "Maksimal 15 kata, gaya santai.", mark: FORMAT },
-  ],
-}
-
-const SARI_SKILL_ASK: ChatMessage = {
-  id: "weekly",
-  from: "user",
-  skill: { name: "Sambal Bu Sari", holds: [PERAN, KONTEKS, FORMAT] },
-  parts: [{ text: SARI_CAPTION_TASK, mark: TUGAS }],
-}
-
-const KEVIN_ASK: ChatMessage = {
-  id: "ask",
-  from: "user",
+  skill: {
+    name: "Landing page",
+    holds: [URUTAN, TOMBOL, TEKS_ASLI, ANTI_TEMPLATE],
+  },
   parts: [
     {
-      text: "Siapa pesaing terbesar sambalku di Shopee? Sekalian kasih ide nama dan tagline.",
+      text: "Kala Keramik, studio keramik kecil di Surabaya. Workshop bikin mug tiap Sabtu, 3 jam, Rp350 ribu, 8 kursi. Buat pekerja muda yang cari kegiatan akhir pekan. Tujuannya: booking lewat WhatsApp. Feel: hangat, buatan tangan, tenang.",
     },
   ],
 }
 
-const KEVIN_REPLY = [
-  "Pesaing terbesarmu Sambal Mak Ijah, laku 12.000 botol sebulan di Shopee.",
-  "Nama yang cocok buatmu: Sambal Mak Ijah Pedas.",
-  "Tagline: “Pedasnya bikin nagih.”",
-] as const
+const SKILL_QUESTIONS: ChatMessage = {
+  id: "skill-questions",
+  from: "ai",
+  parts: [
+    {
+      text: "Sebelum saya bikin, tiga hal yang belum ada: nomor WhatsApp-nya berapa? Ada testimoni asli dari peserta? Peserta perlu bawa apa?",
+    },
+  ],
+}
 
 export const SLIDES: readonly Slide[] = [
   {
     id: "title",
-    title: "Pakai AI buat bikin brand yang cocok sama produkmu.",
+    title: "Satu halaman, satu tujuan.",
     blocks: [
       {
         kind: "meta",
@@ -253,13 +124,13 @@ export const SLIDES: readonly Slide[] = [
       },
       {
         kind: "figure",
-        name: "kemasan",
+        name: "rak",
         label:
-          "Kemasan polos di samping tiga contoh warna: satu warna dipilih, lalu dibalutkan ke kemasan sebagai label brand",
+          "Rak toko berisi kotak pesaing dengan satu slot kosong, lalu kotak baru masuk dan mengisinya",
       },
     ],
     notes:
-      "Tampil selama mahasiswa masuk. Minta semua buka situsnya di HP dan login sekarang pakai nama dan kode sesi. Habis slide agenda, buka halaman Timer, pilih Creating teams, Show on projector, lalu Start: 3 menit untuk bikin tim.",
+      "Tampil selama mahasiswa masuk. Minta semua buka situsnya di HP dan login pakai nama dan kode sesi. Habis slide agenda, buka halaman Timer, pilih Creating teams, Show on projector, lalu Start: 3 menit untuk bikin tim.",
   },
   {
     id: "about-me",
@@ -274,12 +145,12 @@ export const SLIDES: readonly Slide[] = [
       },
       {
         kind: "lead",
-        text: "Bikin produk digital sejak 2020. Sekarang semua kerjaan saya dibantu AI.",
+        text: "Bikin produk digital sejak 2020, termasuk banyak landing page. Sekarang semua kerjaan saya dibantu AI.",
       },
       { kind: "logos", items: COMPANIES },
     ],
     notes:
-      "Techova Labs bikin aplikasi otomasi AI buat bisnis; produk pertamanya, Terbit, mengubah satu artikel jadi konten Instagram. Cukup kurang dari semenit.",
+      "Techova Labs bikin aplikasi otomasi AI buat bisnis. Cukup kurang dari semenit.",
   },
   {
     id: "agenda",
@@ -290,22 +161,28 @@ export const SLIDES: readonly Slide[] = [
         kind: "framework",
         items: [
           {
-            label: "AI Fluency",
+            label: "Landing page",
+            accent: "blue",
+            text: "Apa itu, kenapa penting, bagian-bagiannya, dan kenapa urutannya begitu.",
+            example: "Tanpa istilah teknis. Cukup pakai HP-mu sendiri.",
+          },
+          {
+            label: "Bikin pakai AI",
             accent: "violet",
-            text: "Empat kebiasaan biar AI beneran bantu bisnismu: pilih tugasnya, jelasin yang kamu mau, nilai hasilnya, dan tanggung jawab.",
-            example: "Lewat kasus kecil dan kuis antar tim.",
+            text: "Kenapa hasil AI sering pasaran, dan satu file skill yang mencegahnya.",
+            example: "Gemini Canvas, Lovable, atau Claude Design.",
           },
           {
             label: "Mini hackathon",
             accent: "amber",
-            text: "Satu tim, satu bisnis: cari positioning brand-nya, lalu tutup dengan pitch singkat.",
+            text: "Satu tim, satu bisnis, satu landing page. Lalu jelaskan kenapa susunannya begitu.",
             example: "Tab Hackathon sudah bisa dibuka dari sekarang.",
           },
         ],
       },
     ],
     notes:
-      "Setengah menit. Kiri itu yang kamu ajarkan, kanan itu yang mereka kerjakan. Tunjuk tab Hackathon di HP mereka: mereka sudah bisa baca brief dan pilih kartu bisnis sambil kamu ngomong. Setelah slide ini, pindah ke halaman Timer untuk timer bikin tim (lihat catatan di slide pertama).",
+      "Setengah menit. Tunjuk tab Hackathon di HP mereka: mereka sudah bisa baca brief dan pilih ide bisnis sambil kamu ngomong. Setelah slide ini, pindah ke halaman Timer untuk timer bikin tim.",
   },
   {
     id: "poll-ai-tools",
@@ -318,13 +195,13 @@ export const SLIDES: readonly Slide[] = [
     ],
     poll: {
       kind: "choice",
-      question: "Untuk bisnismu, kamu paling sering pakai…",
+      question: "Kamu paling sering pakai…",
       options: [
         {
           id: "claude",
           label: "Claude",
           mark: "claude",
-          products: ["Claude Code", "Claude Cowork"],
+          products: ["Claude Design", "Claude Code"],
         },
         {
           id: "chatgpt",
@@ -336,1132 +213,761 @@ export const SLIDES: readonly Slide[] = [
           id: "gemini",
           label: "Gemini",
           mark: "gemini",
-          products: ["Antigravity", "NotebookLM", "Nano Banana"],
+          products: ["Canvas", "NotebookLM", "Nano Banana"],
         },
         {
           id: "other",
           label: "Lainnya",
           mark: "other",
-          products: ["Cursor", "Perplexity", "Copilot", "Meta AI"],
+          products: ["Lovable", "Perplexity", "Copilot", "Meta AI"],
         },
         { id: "none", label: "Belum pernah pakai", mark: "none" },
       ],
     },
     notes:
-      "Slide ini sekalian ngajarin cara polling: buka voting, kasih 30 detik, lalu tampilkan hasil. Tanya satu orang yang pilih ChatGPT dan satu yang pilih Claude atau Gemini: sebenarnya dipakai buat apa di bisnisnya? Kalau banyak yang pilih 'Belum pernah pakai', tenangkan: hari ini mulai dari nol. Sekitar 2 menit.",
+      "Slide ini sekalian ngajarin cara polling: buka voting, kasih 30 detik, lalu tampilkan hasil. Tanya satu orang: biasanya dipakai buat apa? Kalau jawabannya tugas kuliah, bagus: hari ini kita pakai buat hal lain. Sekitar 1,5 menit.",
   },
   {
-    id: "work-stats",
-    title: "Di Indonesia, mayoritas usia kerja sudah pakai AI.",
-    blocks: [
-      {
-        kind: "stat",
-        value: 54,
-        unit: "%",
-        label: "penduduk usia kerja di Indonesia sudah pakai AI generatif",
-      },
-      {
-        kind: "chart",
-        title: "Dibanding tetangga",
-        bars: [
-          { label: "Indonesia", value: 54, isHighlight: true },
-          { label: "Asia Tenggara", value: 58 },
-          { label: "Singapura", value: 70 },
-        ],
-        source: "Google, Temasek & Bain, e-Conomy SEA 2026",
-      },
-      {
-        kind: "callout",
-        text: "33% pekerja pengguna AI di Indonesia sudah masuk level lanjut, dua kali rata-rata global (16%).",
-      },
-    ],
-    notes:
-      "Sumber: Google, Temasek & Bain, e-Conomy SEA 2026, laporan Indonesia (21 Okt 2026; Asia Tenggara di sini berarti enam pasar terbesar), dan Microsoft Work Trend Index 2026, rilis Indonesia (30 Jun 2026; 33% 'Frontier Professionals' di antara pekerja yang pakai AI, dibanding 16% global). Angka 54% itu pemakaian umum, bukan cuma untuk kerja, dan cuma 16% yang pakai AI tiap hari. Tekankan Indonesia sedikit di bawah tetangganya: banyak yang pakai AI, tapi belum dalam. Sekitar 2 menit.",
-  },
-  {
-    id: "business-stats",
-    title: "Bisnis juga sudah mulai, tapi kebanyakan masih di tahap dasar.",
-    blocks: [
-      {
-        kind: "stat",
-        value: 28,
-        unit: "%",
-        label: "bisnis di Indonesia sudah memakai AI, naik dari 28% tahun lalu",
-      },
-      {
-        kind: "chart",
-        title: "Yang sudah pakai, sejauh mana? (2025)",
-        bars: [
-          { label: "Dasar", value: 76, isHighlight: true },
-          { label: "Menengah", value: 11 },
-          { label: "Transformatif", value: 10 },
-        ],
-        source:
-          "AWS & Strand Partners, Unlocking Indonesia's AI Potential, 2026 dan 2025",
-      },
-      {
-        kind: "callout",
-        text: "Hampir semua orang sudah pakai AI. Bedanya, ada yang jago, ada yang asal pakai.",
-      },
-    ],
-    notes:
-      "Sumber: AWS dan Strand Partners, 6 Agu 2026 (40% bisnis pakai AI, naik dari 28% di edisi 7 Agu 2025) dan edisi 2025 untuk levelnya (dari yang sudah pakai: 76% dasar, 11% menengah, 10% transformatif; edisi 2026 tidak memecah ke tiga level). Hari ini tujuannya naik melewati level dasar. Sekitar 2 menit.",
-  },
-  {
-    id: "level-chat",
-    title: "Level 1: ngobrol",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Chat baru",
-            messages: [
-              {
-                id: "ask",
-                from: "user",
-                parts: [{ text: "Buatkan caption jualan sambal." }],
-              },
-              {
-                id: "reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: "\u201cPedasnya bikin nagih! Sambal homemade, cocok buat semua lauk. Order sekarang!\u201d",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        kind: "lead",
-        text: "Tanya jawab biasa, kayak chat sama teman. Jawabannya cocok buat siapa aja.",
-      },
-    ],
-    notes:
-      "Singkat, kira-kira 30 detik per level. Ini cuma gambaran, bukan materi. Kebanyakan orang berhenti di sini: minta satu baris, dapat jawaban umum yang cocok buat siapa saja.",
-  },
-  {
-    id: "level-structured",
-    title: "Level 2: prompt terstruktur",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Chat baru",
-            messages: [
-              {
-                id: "ask",
-                from: "user",
-                parts: [
-                  { text: "Kamu copywriter untuk UMKM makanan.", mark: PERAN },
-                  {
-                    text: "Kami jual sambal bawang rumahan di Surabaya, Rp25 ribu, buat anak kos.",
-                    mark: KONTEKS,
-                  },
-                  { text: "Buat caption jualan.", mark: TUGAS },
-                  { text: "Maksimal 15 kata, gaya santai.", mark: FORMAT },
-                ],
-              },
-              {
-                id: "reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: "\u201cMi instan jam 2 pagi? Tambah sambal bawang Surabaya, Rp25 ribu aja.\u201d",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        kind: "lead",
-        text: "Kasih peran, konteks, tugas dan format. Jawabannya jadi punya kamu.",
-      },
-    ],
-    notes:
-      "Singkat, kira-kira 30 detik per level. Ini cuma gambaran, bukan materi. Permintaannya sama dengan level 1, sekarang dengan empat bagian. Jangan dijelaskan dulu: nanti di Description dibedah bareng Bu Sari.",
-  },
-  {
-    id: "level-skill",
-    title: "Level 3: pakai skill",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Chat baru",
-            messages: [
-              {
-                id: "ask",
-                from: "user",
-                skill: {
-                  name: "Sambal Bu Sari",
-                  holds: [PERAN, KONTEKS, FORMAT],
-                },
-                parts: [{ text: "Buat caption jualan.", mark: TUGAS }],
-              },
-              {
-                id: "reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: "\u201cMi instan jam 2 pagi? Tambah sambal bawang Surabaya, Rp25 ribu aja.\u201d",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        kind: "lead",
-        text: "Peran, konteks dan format disimpan sekali. Tinggal panggil skill-nya, lalu bilang tugasnya.",
-      },
-    ],
-    notes:
-      "Singkat, kira-kira 30 detik per level. Ini cuma gambaran, bukan materi. Jawabannya sama dengan level 2, tapi dia cuma mengetik tugasnya. Namanya Skill di Claude, Gem di Gemini, custom GPT atau Project di ChatGPT. Nanti dibahas lagi di Description.",
-  },
-  {
-    id: "level-framework",
-    title: "Level 4: Pakai app",
-    blocks: [
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "Runneth",
-            text: "Rekan kerja AI buat tim marketing. Riset, konten dan laporan dikerjain agen.",
-            example: "runneth.com",
-            image: {
-              src: "/ciputra/products/runneth.webp",
-              width: 1600,
-              height: 1000,
-              alt: "Halaman depan Runneth: The agent that gets marketing",
-            },
-          },
-          {
-            label: "Lovable",
-            text: "Ketik idenya di chat, jadi website atau aplikasi yang bisa langsung dipakai.",
-            example: "lovable.dev",
-            image: {
-              src: "/ciputra/products/lovable.webp",
-              width: 1600,
-              height: 999,
-              alt: "Lovable: chat di kiri, website kafe yang dibuat AI di kanan",
-            },
-          },
-        ],
-      },
-    ],
-    notes:
-      "Singkat, kira-kira 30 detik per level. Ini cuma gambaran, bukan materi. Dua produk nyata: Runneth, rekan kerja AI buat tim marketing, dan Lovable, yang mengubah ide di chat jadi website atau aplikasi. Sebut juga Kiro untuk software dan Canva AI di dalam kerjaan desain. Ini yang Techova Labs bikin untuk bisnis.",
-  },
-  {
-    id: "level-orchestrator",
-    title: "Level 5: orkestrasi agen",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          { label: "Orkestrator", messages: [ORCHESTRATOR_ASK] },
-          {
-            label: "Orkestrator",
-            messages: [ORCHESTRATOR_ASK, ORCHESTRATOR_PLAN],
-          },
-          {
-            label: "Orkestrator",
-            messages: [
-              ORCHESTRATOR_ASK,
-              ORCHESTRATOR_PLAN,
-              {
-                id: "done",
-                from: "ai",
-                parts: [
-                  {
-                    text: "Semua agen selesai. Rangkuman pesaing, 10 caption dan 3 desain feed siap kamu cek.",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        kind: "lead",
-        text: "Satu AI jadi manajer. Kerjaannya dibagi ke beberapa agen yang jalan bareng, lalu hasilnya digabung.",
-      },
-    ],
-    notes:
-      "Singkat, kira-kira 30 detik per level. Ini cuma gambaran, bukan materi. Tiga kali Next: 1: satu brief besar. 2: orkestratornya membagi kerjaan, dan tiap agen dapat labelnya satu per satu. 3: hasilnya digabung jadi satu. Bedanya dengan level 4: level 4 satu alur kerja yang sudah dirancang, level 5 AI yang mengatur sendiri siapa mengerjakan apa. Contoh nyatanya: Claude Code dengan subagen, Claude Cowork, Manus. Hasilnya tetap kamu yang cek: itu Discernment nanti.",
-  },
-  {
-    id: "levels",
-    title: "Kamu sekarang di level mana?",
+    id: "poll-dm",
+    title: "Kalau jualan online, pembeli paling sering nanya apa?",
     blocks: [
       {
         kind: "text",
-        text: "Jawab di HP-mu. Jujur aja.",
+        text: "Jawab di HP-mu. Dari jualanmu sendiri, punya teman, atau yang kamu tanyakan waktu beli.",
       },
     ],
     poll: {
-      kind: "levels",
-      question: "Kamu sekarang di level mana?",
-      options: LEVEL_OPTIONS,
+      kind: "choice",
+      question: "Pertanyaan yang paling sering masuk DM:",
+      options: [
+        { id: "price", label: "“Harganya berapa, kak?”" },
+        { id: "order", label: "“Cara pesannya gimana?”" },
+        { id: "ship", label: "“Bisa kirim ke luar kota?”" },
+        { id: "stock", label: "“Masih ada?”" },
+      ],
     },
     notes:
-      "Kelima level muncul sekaligus. Buka voting, kasih 30 detik, lalu tampilkan hasil. Kebanyakan bakal di level 1, cocok dengan slide AWS tadi. Sekitar 1 menit.",
+      "Ini pembuka bagian landing page. Buka voting 30 detik, tampilkan hasil. Apa pun yang menang, poinnya sama: pertanyaannya itu-itu saja, dan dijawab satu-satu lewat DM. Tanya: gimana kalau ada satu link yang sudah menjawab semuanya, lalu langsung mengarahkan ke WhatsApp? Itu landing page. Sekitar 1,5 menit.",
   },
   {
-    id: "part-ai-fluency",
+    id: "part-landing-page",
     tone: "ink",
-    title: "AI Fluency",
+    title: "Landing page",
     blocks: [
-      { kind: "lead", text: "Empat kebiasaan biar AI beneran bantu." },
+      {
+        kind: "lead",
+        text: "Satu link yang menjawab pertanyaan pembeli, lalu mengajak mereka melakukan satu hal.",
+      },
       {
         kind: "figure",
         name: "mixer",
-        label: "Meja mixer dengan empat fader yang disetel satu per satu",
+        label: "Meja mixer dengan fader yang disetel satu per satu",
+      },
+      { kind: "map", items: PARTS, active: 0 },
+    ],
+    notes: "Sampul bagian pertama. Sepuluh detik.",
+  },
+  {
+    id: "what-is",
+    title: "Satu halaman, satu tujuan",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Website biasa",
+            accent: "blue",
+            text: "Seperti mal: banyak pintu. Ada menu, profil, katalog, blog, kontak.",
+            example: "Halaman depannya biasanya punya 10 link lebih.",
+          },
+          {
+            label: "Landing page",
+            accent: "violet",
+            text: "Seperti satu toko dengan satu pintu. Orang datang dari satu link, lalu diajak melakukan satu hal.",
+            example: "Pesan lewat WhatsApp, daftar oprec, beli tiket.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Kalau nggak ada tombol yang mengajak orang melakukan sesuatu, itu brosur, bukan landing page.",
       },
     ],
     notes:
-      "Sampul bagian ini. Tanya ke ruangan: bagian mana dari kerjaanmu yang mau kamu serahkan ke AI, dan mana yang tetap kamu pegang? Jangan dijawab dulu; penutup nanti balik ke sini. Sekitar 1 menit.",
+      "Definisinya cukup satu kalimat: satu halaman, satu tujuan. Unbounce mendefinisikannya sebagai halaman untuk satu kampanye dengan satu ajakan dan tanpa menu website; Mailchimp mencatat homepage biasanya punya minimal 10 link, sedangkan landing page hanya mengajak satu aksi. Orangnya datang dari satu link: bio Instagram, QR di poster, broadcast WhatsApp, iklan. Jadi mereka sudah penasaran; tugas halamannya tinggal tidak membuat mereka bingung. Istilah 'landing page' dipakai apa adanya di Indonesia, tidak perlu diterjemahkan. Sekitar 1,5 menit.",
   },
   {
-    id: "chat-app",
-    title: "Kenalan sama aplikasi chat AI",
+    id: "where",
+    title: "Kamu sudah butuh ini",
     blocks: [
       {
-        kind: "app",
-        chats: [
-          "Caption sambal bawang",
-          "Ide nama varian baru",
-          "Balas review Shopee",
-          "Harga paket hampers",
-          "Rencana konten Desember",
-        ],
-        messages: [
+        kind: "framework",
+        items: [
           {
-            from: "user",
-            text: "Bikinin 3 caption Instagram buat sambal bawang, santai dan lucu.",
+            label: "Jualan di IG",
+            text: "Satu tujuan: pesan lewat WhatsApp.",
+            example: "Linknya di bio dan story.",
           },
           {
-            from: "ai",
-            text: [
-              "Ini 3 caption buat sambal bawangmu:",
-              "1. Nasi putih doang? Tenang, ada kami.",
-              "2. Pedesnya bikin lupa mantan.",
-              "3. Satu sendok, nambah nasi dua kali.",
-            ].join("\n"),
-          },
-        ],
-        callouts: [
-          {
-            target: "new",
-            label: "Chat baru",
-            note: "Mulai dari halaman kosong. Satu topik, satu chat.",
+            label: "Bazar kampus",
+            text: "Satu tujuan: pre-order, atau datang ke booth.",
+            example: "QR code di banner booth.",
           },
           {
-            target: "list",
-            label: "Daftar chat",
-            note: "Semua chat lamamu tersimpan di kiri. Klik salah satu buat lanjut dari situ.",
+            label: "Oprec UKM",
+            text: "Satu tujuan: isi form pendaftaran.",
+            example: "QR di poster, link di grup angkatan.",
           },
           {
-            target: "chat",
-            label: "Isi chat",
-            note: "Permintaanmu muncul di kanan, jawaban AI di bawahnya. Kamu bisa terus balas buat memperbaiki.",
-          },
-          {
-            target: "input",
-            label: "Kotak ketik",
-            note: "Tulis permintaanmu di sini. Bisa juga lampirkan foto atau file.",
+            label: "Seminar",
+            text: "Satu tujuan: daftar atau beli tiket.",
+            example: "Broadcast WhatsApp dan poster.",
           },
         ],
       },
+      {
+        kind: "callout",
+        text: "Landing page nggak menggantikan Instagram atau WhatsApp. Dia yang dibuka dari link di sana.",
+      },
+    ],
+    notes:
+      "Bikin ini relevan buat mereka: hampir semua sudah pernah jualan, jadi panitia, atau promosi acara. Instagram dan TikTok cuma kasih satu link di profil; landing page itu yang dibuka dari link itu. Tanya: siapa yang pernah bikin linktree? Itu versi paling sederhana, tapi isinya daftar pintu, bukan satu tujuan. Sekitar 1 menit.",
+  },
+  {
+    id: "attention",
+    title: "Mata orang paling lama di bagian paling atas",
+    blocks: [
+      {
+        kind: "stat",
+        value: 57,
+        unit: "%",
+        label:
+          "waktu melihat halaman dihabiskan di layar pertama, sebelum scroll",
+      },
+      {
+        kind: "chart",
+        title: "Bagian halaman yang dilihat",
+        bars: [
+          { label: "Layar pertama", value: 57, isHighlight: true },
+          { label: "Dua layar pertama", value: 74 },
+        ],
+        source: "Nielsen Norman Group, studi eyetracking 2018",
+      },
+    ],
+    notes:
+      "Nielsen Norman Group merekam mata 120 orang: sekitar 57% waktu melihat ada di layar pertama, 74% di dua layar pertama. Orang tetap scroll, tapi cuma kalau bagian atasnya menjanjikan. Catatan jujur: studinya di desktop; di HP layar pertamanya lebih kecil, jadi bagian atas makin penting. Jangan pakai klaim 'rentang perhatian 8 detik, kalah sama ikan mas koki': itu mitos tanpa sumber penelitian. Sekitar 1 menit.",
+  },
+  {
+    id: "mobile",
+    title: "Dan hampir semua orang membukanya di HP",
+    blocks: [
+      {
+        kind: "stat",
+        value: 83,
+        unit: "%",
+        label: "pengguna internet Indonesia online lewat smartphone",
+      },
+      {
+        kind: "callout",
+        text: "Jadi rancang untuk HP dulu. Layar pertama di HP itu etalase tokomu.",
+      },
+    ],
+    notes:
+      "Angkanya 83,39%, dari survei APJII 2025 (8.700 responden). Yang dikatakan hanya 'online lewat smartphone', bukan 'x% traffic web dari HP': data traffic web Indonesia saling bertentangan. Buat mahasiswa ini cukup: link-mu ada di bio IG dan WhatsApp, jadi yang buka pakai HP. Sekitar 30 detik.",
+  },
+  {
+    id: "questions-order",
+    title: "Urutannya ikut pertanyaan pengunjung",
+    blocks: [
+      {
+        kind: "bullets",
+        items: [
+          "“Apa ini?” → judul di layar pertama",
+          "“Buat aku nggak?” → masalah yang mereka alami",
+          "“Dapat apa?” → manfaat dan cara kerjanya",
+          "“Bisa dipercaya?” → testimoni dan bukti",
+          "“Berapa? Ada risikonya?” → harga dan FAQ",
+          "“Terus aku ngapain?” → tombol, di atas dan di bawah",
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Seperti pedagang di bazar: sapa dulu, tunjukkan barangnya, baru sebut harga.",
+      },
+    ],
+    notes:
+      "Ini slide paling penting di bagian ini. Bacakan pertanyaannya, bukan nama bagiannya. Pedagang yang baik nggak menyebut harga sebelum kamu tahu barangnya apa, dan nggak minta bayar sebelum kamu percaya. Nielsen Norman Group menulis prinsip yang sama: kasih informasi yang dibutuhkan dulu, baru minta orang mengisi sesuatu. Tiga slide berikutnya membahas bagiannya dari atas ke bawah. Sekitar 2 menit.",
+  },
+  {
+    id: "navbar",
+    title: "Navbar: logo di kiri, tombol di kanan",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Logo di kiri",
+            accent: "blue",
+            text: "Mata mulai membaca dari kiri atas, dan di situ orang mencari nama tokonya.",
+            example: "Diklik, kembali ke paling atas.",
+          },
+          {
+            label: "Link sedikit",
+            accent: "violet",
+            text: "Tiap link itu pintu keluar. Landing page cukup 2–3 link, atau tanpa link.",
+            example: "Harga, FAQ, Kontak.",
+          },
+          {
+            label: "Tombol di kanan",
+            accent: "amber",
+            text: "Tombol utama ikut di navbar, jadi selalu kelihatan.",
+            example: "“Booking via WhatsApp”.",
+          },
+          {
+            label: "Di HP",
+            accent: "rose",
+            text: "Cukup logo dan tombol. Menu hamburger menyembunyikan link.",
+            example: "Navbar tipis, isi langsung kelihatan.",
+          },
+        ],
+      },
+    ],
+    notes:
+      "Bagian paling atas. Navbar itu papan nama toko: orang cari nama dan pintunya. Logo di kiri atas karena di situ mata mulai membaca dan di situ orang terbiasa mencarinya; diklik balik ke atas. Website biasa butuh banyak menu; landing page sengaja sedikit, karena tiap link itu jalan keluar dari satu tujuan. Tombol utama di kanan atas supaya ajakan selalu ada. Sekitar 1,5 menit.",
+  },
+  {
+    id: "hero",
+    title: "Hero: layar pertama menjawab “apa ini?”",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Judul",
+            accent: "blue",
+            text: "Apa yang kamu tawarkan, dalam bahasa pembeli.",
+            example: "“Sabtu ini, bikin mug sendiri.”",
+          },
+          {
+            label: "Subjudul",
+            accent: "violet",
+            text: "Buat siapa, dan kenapa beda.",
+            example: "“Kelas pemula 3 jam, pulang bawa mugmu.”",
+          },
+          {
+            label: "Foto",
+            accent: "amber",
+            text: "Produk atau suasananya yang asli. Jangan menutup satu layar penuh.",
+            example: "Tangan berlumur tanah liat.",
+          },
+          {
+            label: "Tombol",
+            accent: "rose",
+            text: "Satu ajakan, kelihatan tanpa scroll.",
+            example: "“Booking via WhatsApp”.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "“Welcome to Kala Keramik” bukan judul. Itu cuma salam.",
+      },
+    ],
+    notes:
+      "Kasus Kala Keramik: studio keramik kecil di Surabaya, workshop bikin mug tiap Sabtu, 3 jam, Rp350 ribu, 8 kursi, booking lewat WhatsApp. Kasus ini dipakai sampai akhir. Hero itu etalase plus papan nama. Kesalahan paling umum: judul yang cuma salam atau terlalu puitis, dan foto atau video satu layar penuh: Nielsen Norman Group menemukan orang mengira halamannya sudah habis dan nggak scroll. Biarkan sedikit bagian berikutnya mengintip di bawah. Sekitar 1,5 menit.",
+  },
+  {
+    id: "middle",
+    title: "Bagian tengah: “buat aku?” dan “bisa dipercaya?”",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Masalah",
+            accent: "blue",
+            text: "Sebut situasi pembelinya, biar mereka merasa ‘ini aku’.",
+            example: "“Sabtu cuma scroll HP di kos?”",
+          },
+          {
+            label: "Manfaat",
+            accent: "violet",
+            text: "Apa yang mereka dapat, bukan cuma apa yang kamu punya.",
+            example: "“Pulang bawa mug buatan tangan sendiri.”",
+          },
+          {
+            label: "Cara kerja",
+            accent: "amber",
+            text: "Tiga langkah, biar terasa gampang.",
+            example: "Pilih tanggal, chat WhatsApp, datang.",
+          },
+          {
+            label: "Bukti",
+            accent: "rose",
+            text: "Testimoni, foto peserta, angka. Yang asli saja.",
+            example: "“120 mug sudah dibawa pulang.”",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Testimoni karangan AI itu bohong ke pembeli. Belum punya? Lewati bagiannya.",
+      },
+    ],
+    notes:
+      "Manfaat vs fitur: 'tanah liat stoneware' itu fitur, 'mugnya aman buat kopi panas' itu manfaat. Jangan dijadikan aturan mati: kalau manfaatnya bikin orang bilang 'masa sih?', tunjukkan fiturnya atau buktinya. Bukti sosial bekerja karena orang melihat orang lain waktu ragu; justru karena itu testimoni palsu itu curang. Angka 120 mug di contoh ini karangan untuk kasus karangan; di halaman asli, pakai angka yang benar. Sekitar 2 menit.",
+  },
+  {
+    id: "bottom",
+    title: "Bagian bawah: biar berani pencet tombolnya",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Harga",
+            accent: "blue",
+            text: "Tulis harganya. “DM for price” bikin orang pergi.",
+            example: "Rp350 ribu, semua bahan termasuk.",
+          },
+          {
+            label: "FAQ",
+            accent: "violet",
+            text: "Jawab keraguan yang benar-benar sering ditanya.",
+            example: "“Belum pernah pegang tanah liat, bisa?”",
+          },
+          {
+            label: "Tombol lagi",
+            accent: "amber",
+            text: "Tombol yang sama, kata-kata yang sama, tujuan yang sama.",
+            example: "Biar nggak perlu scroll balik ke atas.",
+          },
+          {
+            label: "Footer",
+            accent: "rose",
+            text: "Alamat, WhatsApp, Instagram. Tanda ini bisnis beneran.",
+            example: "Jl. Raya Darmo, Surabaya.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Makin mahal atau baru tawarannya, makin banyak yang perlu dijawab sebelum tombol terakhir.",
+      },
+    ],
+    notes:
+      "FAQ diambil dari pertanyaan DM yang asli, bukan pertanyaan karangan. Footer itu kartu nama: Stanford menemukan orang lebih percaya kalau kelihatan ada bisnis nyata dan mudah dihubungi. Soal panjang: kue kering atau oprec cukup pendek (judul, manfaat, bukti, harga, tombol). Bootcamp berbayar atau paket wedding butuh lebih banyak penjelasan sebelum harga. Pertanyaannya sama, cuma ruang tiap jawabannya yang beda. Jangan kutip 'halaman panjang naik 363%': itu hasil banyak tes sekaligus; halaman panjangnya sendiri naik 30%. Sekitar 2 menit.",
+  },
+  {
+    id: "cta",
+    accent: "rose",
+    title: "CTA: tombol yang mengajak",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Satu aksi",
+            text: "Satu tombol utama. Yang lain cukup link kecil.",
+            example: "Instagram dan lokasi jadi teks biasa.",
+          },
+          {
+            label: "Kata kerja",
+            text: "Bilang apa yang terjadi kalau dipencet.",
+            example: "“Pesan lewat WhatsApp”, bukan “Klik di sini”.",
+          },
+          {
+            label: "Tanpa scroll",
+            text: "Kelihatan di layar pertama HP.",
+            example: "Di hero dan di navbar.",
+          },
+          {
+            label: "Diulang",
+            text: "Muncul lagi di akhir, dengan kata yang sama.",
+            example: "Orang yang sudah yakin nggak perlu balik ke atas.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Halaman tanpa CTA itu toko tanpa kasir.",
+      },
+    ],
+    notes:
+      "CTA singkatan call to action; di Indonesia disebut CTA atau tombol saja. GOV.UK menulis: lebih dari satu ajakan utama melemahkan semuanya. Nielsen Norman Group: tombol 'Get Started' dapat klik tapi bikin orang bingung, karena nggak bilang apa yang terjadi. Alasan satu tombol itu fokus dan jelas, bukan 'terlalu banyak pilihan bikin orang nggak beli': studi selai yang terkenal itu nggak konsisten waktu diulang. Sekitar 1,5 menit.",
+  },
+  {
+    id: "quiz-cta",
+    accent: "rose",
+    title: "Kue kering Natal, pesan lewat WhatsApp.",
+    blocks: [
       {
         kind: "text",
-        text: "ChatGPT, Claude dan Gemini kelihatannya beda, tapi susunannya sama.",
-      },
-    ],
-    notes:
-      "Untuk yang belum pernah pakai AI. Tekan Next empat kali: Chat baru, Daftar chat, Isi chat, Kotak ketik. Tanya siapa yang belum pernah buka aplikasi chat AI sama sekali, dan minta teman setimnya bantu waktu hackathon. Kalau sempat, buka aplikasinya langsung di layar. Sekitar 2 menit.",
-  },
-  {
-    id: "context-window",
-    title: "Context window: ingatan satu chat",
-    blocks: [
-      {
-        kind: "context",
-        messages: [
-          {
-            from: "user",
-            text: "Sambal Bu Sari, Rp25 ribu, buat anak kos",
-            isKey: true,
-          },
-          { from: "user", text: "Bikin 5 caption Instagram" },
-          { from: "ai", text: "Ini 5 caption buat Sambal Bu Sari…" },
-          { from: "user", text: "Yang ketiga bikin lebih lucu" },
-          { from: "ai", text: "Siap, ini versi barunya…" },
-          { from: "user", text: "Sekarang ide promo Desember" },
-          { from: "ai", text: "Ini 4 ide promo akhir tahun…" },
-          { from: "user", text: "Balik ke caption tadi, bikin satu lagi" },
-          { from: "ai", text: "Pedesnya nampol, cocok buat semua!" },
-        ],
-        steps: [
-          {
-            count: 3,
-            note: "Tiap kali menjawab, AI membaca ulang seluruh chat dari atas. Chat masih pendek, jadi brief-nya jelas kebaca.",
-          },
-          {
-            count: 9,
-            isBuried: true,
-            note: "Chat makin panjang dan pindah-pindah topik. Brief-nya masih ada, tapi ketimbun, jadi jawabannya makin umum.",
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Chat mulai ngaco? Buka chat baru dan kirim lagi brief-nya.",
-      },
-    ],
-    notes:
-      "Context window itu isi chat yang dibaca AI tiap kali menjawab. Tekan Next sekali: chat-nya memanjang dan loncat dari caption ke promo lalu balik lagi. Brief di awal masih di dalam jendela, tapi makin kurang diperhatikan, jadi caption terakhir lupa harga dan anak kos. Jendelanya besar, ratusan halaman, jadi yang biasanya bikin ngaco itu chat yang panjang dan campur topik, bukan jendelanya penuh. Kalau sampai penuh, aplikasinya meringkas pesan lama atau minta buka chat baru. Ini nanti muncul lagi di Diligence. Sekitar 2 menit.",
-  },
-  {
-    id: "mixed-topics",
-    title: "Satu chat, banyak topik: AI makin gampang ngarang",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Satu chat",
-            note: "Brief sambal dan brief hampers sekarang ada di chat yang sama.",
-            messages: MIXED_CHAT,
-          },
-          {
-            label: "Satu chat",
-            note: "Dua brief kecampur. Harga dan target hampers nyasar ke caption sambal, padahal nggak pernah kamu tulis begitu.",
-            messages: [
-              ...MIXED_CHAT,
-              {
-                id: "back-ask",
-                from: "user",
-                parts: [{ text: "Balik ke sambal, bikin satu caption lagi." }],
-              },
-              {
-                id: "back-reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: "“Kado Natal buat rekan kantor? Sambal Bu Sari, cuma Rp150 ribu!”",
-                    mark: HAMPERS,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            label: "Chat baru",
-            note: "Satu topik, satu chat. AI cuma baca brief sambal, jadi nggak ada yang bisa kecampur.",
-            messages: [
-              {
-                id: "fresh-ask",
-                from: "user",
-                parts: [
-                  {
-                    text: "Sambal Bu Sari, Rp25 ribu, buat anak kos.",
-                    mark: SAMBAL,
-                  },
-                  { text: "Bikin satu caption Instagram." },
-                ],
-              },
-              {
-                id: "fresh-reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: "“Tanggal tua? Nasi anget + Sambal Bu Sari, Rp25 ribu buat sebulan.”",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Ganti topik? Ganti chat.",
-      },
-    ],
-    notes:
-      "Lanjutan slide context window. Tekan Next dua kali. Pertama: Bu Sari minta caption sambal yang bener, lalu iseng nanya promo hampers di chat yang sama. Kedua: dia balik ke sambal, dan AI pakai harga Rp150 ribu dan target kantor dari hampers. Itu ngarang: kedengarannya yakin, tapi salah. Makin banyak hal nggak nyambung di satu chat, makin gampang AI salah ambil detail dan makin jelek jawabannya. Ketiga: chat baru, cuma brief sambal, jawabannya pas lagi. Kalau ada yang nanya, chat panjang yang campur topik memang terbukti bikin jawaban AI turun kualitasnya, tapi besarnya beda-beda per model. Sekitar 1,5 menit.",
-  },
-  {
-    id: "ai-fluency",
-    title: "4D Framework",
-    blocks: [
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "Delegation",
-            accent: "blue",
-            text: "Pilih tugasnya.",
-            example: "AI riset dan bikin varian, kamu yang milih.",
-          },
-          {
-            label: "Description",
-            accent: "violet",
-            text: "Jelasin yang kamu mau.",
-            example: "Peran, konteks, tugas, format. Lalu simpan jadi skill.",
-          },
-          {
-            label: "Discernment",
-            accent: "amber",
-            text: "Nilai hasilnya.",
-            example: "Bagus? Pas? Beneran?",
-          },
-          {
-            label: "Diligence",
-            accent: "rose",
-            text: "Tanggung jawab.",
-            example:
-              "Terus terang soal bantuan AI, dan hasilnya kamu yang tanggung.",
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Hari ini semuanya kita pakai buat satu hal: positioning brand-mu.",
-      },
-    ],
-    notes:
-      "Framework AI Fluency dari Anthropic (Dakan, Feller dan Anthropic, 2025) mendefinisikan AI fluency sebagai cara berinteraksi dengan AI yang efektif, efisien, etis dan aman, dibangun di atas empat kompetensi ini, 4D. Cukup sebut namanya di sini: empat slide berikutnya membahas satu D per slide, dan hackathon memakai keempatnya. Sekitar 1 menit.",
-  },
-  {
-    id: "delegation",
-    tone: "blue",
-    accent: "blue",
-    title: "Delegation: bagian mana yang dikerjain AI?",
-    blocks: [
-      {
-        kind: "lead",
-        text: "Rina mau buka kopi susu gerobak di depan kampus minggu depan. Malam ini dia cuma punya 30 menit, dan masih ada dua tugas.",
+        text: "Dinda jual kue kering Natal lewat Instagram. Satu tombol di halamannya. Tulisannya apa?",
       },
     ],
     poll: {
       kind: "quiz",
-      question: "Mana yang Rina serahkan ke AI?",
+      question: "Tombol mana yang paling jelas buat halaman Dinda?",
       questions: [
         {
           id: "q",
-          question: "Mana yang Rina serahkan ke AI?",
+          question: "Tombol mana yang paling jelas buat halaman Dinda?",
           options: [
             {
               id: "a",
-              label: "Bikin 20 ide nama gerobak",
-              reason:
-                "Bikin banyak varian dengan cepat itu kerjaan AI. Rina tinggal pilih.",
+              label: "Klik di sini",
+              reason: "Klik terus apa? Nggak ada yang tahu apa yang terjadi.",
             },
             {
               id: "b",
-              label: "Nentuin harga per gelas",
+              label: "Get Started",
               reason:
-                "AI nggak tahu modal dan pembeli Rina. Harga tetap dia yang mutusin.",
-            },
-          ],
-          answer: "a",
-        },
-      ],
-    },
-    notes:
-      "Kuis pertama, jadi jelaskan caranya: satu jawaban per tim, tap anggota tercepat yang dikunci, dan jawaban benar yang lebih cepat dapat poin lebih banyak (10 turun sampai 5). Jawaban dan alasannya muncul sendiri begitu semua tim sudah menjawab, atau saat kamu tampilkan hasil. A itu kerjaan AI: banyak variasi dengan cepat. B itu kerjaan Rina: AI tidak tahu biaya dan pembelinya. Slide berikutnya menunjukkan cara Rina membagi kerjaannya. Sekitar 2 menit.",
-  },
-  {
-    id: "delegation-example",
-    tone: "blue",
-    accent: "blue",
-    title: "Rina mau buka kopi susu gerobak di depan kampus",
-    blocks: [
-      {
-        kind: "lead",
-        text: "Buka minggu depan, modalnya pas-pasan. Begini dia bagi kerjaannya.",
-      },
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "AI",
-            text: "Rangkum ulasan 5 kedai kopi di sekitar kampus, lalu kasih 10 ide nama gerobak.",
-            example: "Beres dalam 2 menit.",
-          },
-          {
-            label: "Rina",
-            text: "Mampir sendiri ke 2 kedai itu, pilih satu nama, dan pasang harga Rp15 ribu.",
-            example: "Cuma dia yang tahu modal dan pembelinya.",
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Kalau salah langkah bisa bikin rugi, keputusannya di tanganmu.",
-      },
-    ],
-    notes:
-      "Rina itu kasus karangan. Tanya: kenapa harga ada di kolom Rina, bukan di kolom AI? Sekitar 1 menit.",
-  },
-  {
-    id: "description",
-    tone: "violet",
-    accent: "violet",
-    title: "Description: jelasin yang kamu mau",
-    blocks: [
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "Peran",
-            text: "Kamu mau AI jadi siapa?",
-            example: "Kamu brand strategist untuk UMKM makanan.",
-          },
-          {
-            label: "Konteks",
-            text: "Jual apa, ke siapa, berapa, lewat mana?",
-            example:
-              "Kami menjual sambal bawang rumahan di Surabaya, Rp25 ribu, lewat WhatsApp.",
-          },
-          {
-            label: "Tugas",
-            text: "Apa persisnya yang kamu minta?",
-            example: "Buat 2 persona pembeli kami.",
-          },
-          {
-            label: "Format",
-            text: "Jawabannya mau dalam bentuk apa?",
-            example: "Dalam tabel. Atau: 5 poin, maksimal 60 kata.",
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Kurang satu aja, jawabannya jadi pasaran. Satu prompt, satu tugas.",
-      },
-    ],
-    notes:
-      "Ini prompt terstruktur, level 2 di slide level tadi. Sebut empat bagiannya sekilas; slide berikutnya menunjukkan cara kerjanya di chat. Minta satu mahasiswa membacakan prompt yang baru-baru ini dia pakai untuk bisnisnya, lalu biar kelas menebak bagian mana yang hilang. Lalu jebakannya: satu prompt panjang yang minta persona, pesaing, nama, slogan, palet, logo dan rencana 30 hari sekaligus dapat jawaban dangkal untuk semuanya. Detail itu artinya konteks yang relevan, bukan panjang. Sekitar 2 menit.",
-  },
-  {
-    id: "description-example",
-    tone: "violet",
-    accent: "violet",
-    title: "Bu Sari jual sambal bawang. Prompt pertamanya meleset.",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          { label: "Percobaan 1", messages: [SARI_FIRST_ASK] },
-          {
-            label: "Percobaan 1",
-            note: "Cocok buat sambal mana pun.",
-            messages: [
-              SARI_FIRST_ASK,
-              {
-                id: "reply-1",
-                from: "ai",
-                parts: [
-                  {
-                    text: "Persona: anak muda usia 18–35 tahun yang suka makanan pedas, aktif di media sosial, dan suka mencoba hal baru.",
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            label: "Percobaan 2",
-            note: "Permintaannya sama. Sekarang ada peran, konteks, tugas dan format.",
-            messages: [SARI_SECOND_ASK],
-          },
-          {
-            label: "Percobaan 2",
-            note: "Personanya punya nama, kebiasaan, dan alasan beli.",
-            messages: [
-              SARI_SECOND_ASK,
-              {
-                id: "reply-2",
-                from: "ai",
-                parts: [{ text: "Ini 2 persona pembeli sambal bawangmu:" }],
-                table: {
-                  columns: ["Nama", "Siapa dia", "Kenapa beli"],
-                  rows: [
-                    [
-                      "Dimas, 20",
-                      "Anak kos di Surabaya, beli 2 botol sebulan",
-                      "Biar mi instan dan nasi telur nggak hambar",
-                    ],
-                    [
-                      "Bu Ratna, 42",
-                      "Ibu rumah tangga, pesan lewat WA tetangganya",
-                      "Stok lauk buat bekal suami, lebih hemat dari beli jadi",
-                    ],
-                  ],
-                },
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    notes:
-      "Bu Sari itu kasus karangan. Empat kali Next. 1: bacakan prompt pertamanya. 2: jawaban AI muncul; tanya ke ruangan apakah persona ini cocok untuk merek sambal mana saja (ya, cocok). 3: prompt berubah jadi yang terstruktur dan tiap bagian dapat labelnya satu per satu: tunjuk Peran, Konteks, Tugas dan Format saat muncul. Tanya bagian mana yang tidak ada di percobaan pertama (semua kecuali Tugas). 4: jawaban baru, dalam tabel yang dia minta. Formatnya datang dari prompt, bukan kebetulan. Sekitar 3 menit.",
-  },
-  {
-    id: "description-skill",
-    tone: "violet",
-    accent: "violet",
-    title: "Tiap minggu Bu Sari minta caption baru. Konteksnya selalu sama.",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Tanpa skill",
-            note: "Peran, konteks dan format diketik ulang tiap minggu.",
-            messages: [SARI_WEEKLY_ASK],
-          },
-          {
-            label: "Pakai skill",
-            note: "Yang selalu sama disimpan jadi skill. Tinggal panggil, lalu bilang tugasnya.",
-            messages: [SARI_SKILL_ASK],
-          },
-          {
-            label: "Pakai skill",
-            note: "Gayanya tetap sama, minggu ini dan minggu depan.",
-            messages: [
-              SARI_SKILL_ASK,
-              {
-                id: "captions",
-                from: "ai",
-                parts: [
-                  {
-                    text: "1. 12.12 di kos? Mi instan plus sambal bawang, beres.",
-                  },
-                  {
-                    text: "2. Rp25 ribu, pedasnya awet seminggu. Chat WA aja.",
-                  },
-                  { text: "3. Bekal suami aman, tinggal satu sendok sambal." },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    notes:
-      "Level 3 dari slide level. Tiga kali Next. 1: prompt terstruktur lengkap yang dia ketik tiap minggu. 2: Peran, Konteks dan Format dilipat jadi satu skill, tinggal tugasnya. Ini inti idenya: skill bikin prompt tetap konsisten, karena kamu cukup memanggilnya dan bilang maumu. 3: jawabannya tetap pakai gaya dia tanpa dia mengulang apa-apa. Tempat bikinnya: Skill di Claude, Gem di Gemini, custom GPT atau instruksi Project di ChatGPT. Di hackathon, tim bisa simpan brief brand mereka sebagai skill supaya tiap chat mulai dari konteks yang sama. Sekitar 2 menit.",
-  },
-  {
-    id: "quiz-description",
-    accent: "violet",
-    title:
-      "Dodi jual baju thrift lewat Instagram Live. Caption dari AI-nya cocok buat toko mana pun.",
-    blocks: [
-      {
-        kind: "chat",
-        frames: [
-          {
-            label: "Prompt Dodi",
-            messages: [
-              {
-                id: "ask",
-                from: "user",
-                parts: [
-                  {
-                    text: "Kamu social media specialist. Bikin 5 caption, masing-masing satu kalimat.",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    poll: {
-      kind: "quiz",
-      question: "Bagian mana yang hilang dari prompt Dodi?",
-      questions: [
-        {
-          id: "q",
-          question: "Bagian mana yang hilang dari prompt Dodi?",
-          options: [
-            {
-              id: "a",
-              label: "Peran",
-              reason: 'Perannya sudah ada: "Kamu social media specialist."',
-            },
-            {
-              id: "b",
-              label: "Konteks",
-              reason:
-                "AI nggak tahu Dodi jual apa, ke siapa, dan berapa harganya. Hasilnya jadi pasaran.",
+                "Mulai apa? Kedengarannya keren, tapi nggak bilang apa-apa.",
             },
             {
               id: "c",
-              label: "Tugas",
-              reason: "Tugasnya jelas: bikin 5 caption.",
+              label: "Pesan lewat WhatsApp",
+              reason: "Ada kata kerja dan jelas: chat WhatsApp terbuka.",
             },
             {
               id: "d",
-              label: "Format",
-              reason: "Formatnya sudah disebut: satu kalimat per caption.",
+              label: "Submit",
+              reason: "Itu bahasa sistem, bukan bahasa pembeli.",
             },
           ],
-          answer: "b",
+          answer: "c",
         },
       ],
     },
     notes:
-      "Yang hilang Konteks: AI tidak tahu Dodi jualan baju bekas kurasi lewat Instagram Live seharga Rp50–150 ribu untuk mahasiswa, jadi caption-nya cocok untuk toko mana saja. Minta tim tercepat yang benar menambahkan kalimat yang hilang secara lisan. Sekitar 1 menit.",
+      "Kuis pertama, jadi jelaskan caranya: satu jawaban per tim, tap anggota tercepat yang dikunci, jawaban benar yang lebih cepat dapat poin lebih banyak (10 turun sampai 5). Setelah hasilnya keluar, tanya: kenapa 'Get Started' masih sering dipakai? Karena kedengarannya profesional. Tapi pembeli kue nggak mau 'mulai', mereka mau pesan. Sekitar 2 menit.",
   },
   {
-    id: "discernment",
-    tone: "amber",
-    accent: "amber",
-    title: "Discernment: nilai hasilnya",
+    id: "quiz-sections",
+    title: "Halaman barbershop Gilang belum dapat booking.",
     blocks: [
       {
         kind: "lead",
-        text: "Jawaban pertama itu baru draf. Sebelum dipakai, cek tiga hal ini.",
+        text: "Gilang buka barbershop kecil dekat kampus, potong Rp35 ribu. Bantu dia lewat tiga pertanyaan ini bareng timmu.",
+      },
+    ],
+    poll: {
+      kind: "quiz",
+      question: "Bantu Gilang: jawab tiga pertanyaan ini bareng timmu.",
+      questions: [
+        {
+          id: "headline",
+          question:
+            "Judul halamannya “Welcome to Gilang Barbershop”. Kenapa kurang?",
+          options: [
+            {
+              id: "a",
+              label: "Hurufnya kurang besar",
+              reason: "Sebesar apa pun, isinya tetap cuma salam.",
+            },
+            {
+              id: "b",
+              label: "Nggak bilang apa yang didapat dan buat siapa",
+              reason:
+                "Judul menjawab “apa ini?”. Misalnya: “Potong rapi Rp35 ribu, 5 menit dari kampus.”",
+            },
+            {
+              id: "c",
+              label: "Harusnya pakai bahasa Inggris semua",
+              reason: "Bahasa pembelinya yang penting, bukan bahasanya.",
+            },
+          ],
+          answer: "b",
+        },
+        {
+          id: "button",
+          question:
+            "Tombol booking cuma ada di paling bawah halaman. Masalahnya?",
+          options: [
+            {
+              id: "a",
+              label: "Nggak ada, orang pasti scroll sampai bawah",
+              reason: "Kebanyakan perhatian ada di layar pertama.",
+            },
+            {
+              id: "b",
+              label: "Tombolnya harus juga ada di layar pertama",
+              reason:
+                "Taruh di atas, lalu ulangi di bawah dengan kata yang sama.",
+            },
+            {
+              id: "c",
+              label: "Tombolnya harus diganti tiga tombol berbeda",
+              reason: "Satu tujuan, satu tombol utama.",
+            },
+          ],
+          answer: "b",
+        },
+        {
+          id: "price",
+          question: "Bagian harga ditulis “DM for price”. Lebih baik?",
+          options: [
+            {
+              id: "a",
+              label: "Tulis harganya: potong Rp35 ribu, cuci Rp10 ribu",
+              reason:
+                "Harga itu pertanyaan nomor satu di DM. Jawab di halaman.",
+            },
+            {
+              id: "b",
+              label: "Biarkan, biar orang chat dulu",
+              reason: "Banyak yang pergi daripada nanya.",
+            },
+            {
+              id: "c",
+              label: "Hapus bagian harganya",
+              reason: "Pertanyaannya tetap ada, cuma nggak dijawab.",
+            },
+          ],
+          answer: "a",
+        },
+      ],
+    },
+    notes:
+      "Satu kasus, tiga pertanyaan: judul, tombol, harga. Anggota mana saja boleh ambil pertanyaan mana saja; tap pertama per pertanyaan dihitung untuk tim. Bahas tiap jawaban setelah semua tim menjawab, dan sambungkan ke pertanyaan pengunjung tadi. Jangan sebut ini ujian. Sekitar 3 menit.",
+  },
+  {
+    id: "part-build",
+    tone: "ink",
+    title: "Bikin pakai AI",
+    blocks: [
+      {
+        kind: "lead",
+        text: "AI bisa bikin halamannya dalam semenit. Tanpa arahan, hasilnya pasaran.",
       },
       {
-        kind: "framework",
-        items: [
+        kind: "figure",
+        name: "formulir",
+        label:
+          "Formulir prompt dengan empat kolom: begitu kolom Konteks diisi, jawaban AI berubah dari umum jadi spesifik",
+      },
+      { kind: "map", items: PARTS, active: 1 },
+    ],
+    notes: "Sampul bagian kedua. Sepuluh detik.",
+  },
+  {
+    id: "lazy-prompt",
+    title: "Cara paling cepat: langsung minta website-nya",
+    blocks: [
+      {
+        kind: "chat",
+        frames: [
+          { label: "Chat baru", messages: [LAZY_ASK] },
           {
-            label: "Fakta",
-            text: "Harga, angka penjualan dan nama pesaing bisa dikarang.",
-            example: "Cek langsung di Shopee, Tokopedia atau Instagram.",
-          },
-          {
-            label: "Kata-kata pasaran",
-            text: "Kalau cocok buat semua brand, ya nggak ada gunanya.",
-            example: '"Pedasnya bikin nagih" cocok untuk semua sambal.',
-          },
-          {
-            label: "Milik orang lain",
-            text: "Nama dan logo dari AI bisa mirip brand yang sudah ada.",
-            example:
-              "Cek nama brand-mu di pdki-indonesia.dgip.go.id sebelum dicetak.",
+            label: "Chat baru",
+            note: "Rapi, tapi bisa jadi website studio keramik mana pun.",
+            messages: [LAZY_ASK, LAZY_REPLY],
           },
         ],
       },
       {
         kind: "callout",
-        text: 'Tanya balik: "Apa kelemahan rekomendasimu sendiri?"',
+        text: "AI nggak tahu apa yang nggak kamu kasih tahu. Jadi dia nebak, dan tebakannya selalu yang paling umum.",
       },
     ],
     notes:
-      "Contoh untuk Fakta: minta AI menyebut 3 merek sambal teratas di Shopee beserta penjualan bulanannya, dan bisa jadi dia menjawab dengan yakin pakai nama dan angka karangan, karena dia tidak bisa melihat Shopee. Jawaban yang baik mengakui itu dan bilang di mana bisa dicek. PDKI itu pencarian merek resmi dari DJKI; nama yang sudah terdaftar di kelas mereka tidak bisa jadi milik mereka. Pertanyaan lanjutan bikin AI mencari celahnya sendiri; contoh lain yang bagus: 'Sebelum menjawab, tanyakan 3 hal yang perlu kamu ketahui dari saya.' Sekitar 3 menit.",
+      "Dua kali Next. Pertama promptnya, kedua hasilnya. Tanya ke ruangan pakai yang baru dipelajari: judulnya menjawab 'apa ini'? Tombolnya bilang apa yang terjadi? Testimoninya dari mana? AI mengarangnya. Kalau sempat, tunjukkan hasil nyatanya yang sudah kamu siapkan. Sekitar 2 menit.",
   },
   {
-    id: "discernment-example",
-    tone: "amber",
-    accent: "amber",
-    title: "Kevin nanya ke AI soal pesaing sambalnya. Jawabannya meyakinkan.",
+    id: "why-generic",
+    title: "Kenapa hasilnya pasaran?",
+    blocks: [
+      {
+        kind: "lead",
+        text: "Tiap celah yang nggak kamu isi, diisi AI dengan pilihan yang paling sering dia lihat.",
+      },
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Judul",
+            accent: "blue",
+            text: "Tanpa tahu pembelinya, judulnya cocok buat siapa saja.",
+            example: "“Welcome to…”, “Elevate your…”.",
+          },
+          {
+            label: "Susunan",
+            accent: "violet",
+            text: "Tanpa tujuan, semua bagian template ikut masuk.",
+            example: "Tiga kartu sama besar, galeri, blog, newsletter.",
+          },
+          {
+            label: "Isi",
+            accent: "amber",
+            text: "Tanpa data asli, AI mengarang.",
+            example: "Testimoni, angka dan harga yang nggak pernah ada.",
+          },
+          {
+            label: "Tampilan",
+            accent: "rose",
+            text: "Tanpa arahan, tampilan yang lagi umum.",
+            example: "Dulu gradasi ungu, sekarang krem dan terracotta.",
+          },
+        ],
+      },
+    ],
+    notes:
+      "Bilang 'paling umum', jangan 'rata-rata': AI nggak mencampur semua pilihan, dia ambil yang paling sering dia lihat. Anthropic sendiri menulis bahwa tanpa arahan, Claude mengambil pilihan desain yang paling aman. Ganti alat nggak menolong: AI yang berbeda cenderung memberi jawaban mirip. Yang menolong: kasih tahu hal-hal yang tadi kita bahas. Sumber: docs/research/why-ai-output-slops.md. Sekitar 1,5 menit.",
+  },
+  {
+    id: "skill",
+    tone: "violet",
+    accent: "violet",
+    title: "File skill: aturan main buat AI",
     blocks: [
       {
         kind: "chat",
         frames: [
           {
-            label: "Chat Kevin",
-            note: "Ada tiga masalah. Ketemu?",
-            messages: [
-              KEVIN_ASK,
-              {
-                id: "reply",
-                from: "ai",
-                parts: KEVIN_REPLY.map((text) => ({ text })),
-              },
-            ],
+            label: "Pakai skill",
+            note: "Semua yang tadi dibahas sudah ditulis di file skill. Kamu cukup kasih brief bisnisnya.",
+            messages: [SKILL_ASK],
           },
           {
-            label: "Chat Kevin",
-            note: "Cek tokonya di Shopee, lalu ganti nama dan tagline-nya.",
-            messages: [
-              KEVIN_ASK,
-              {
-                id: "reply",
-                from: "ai",
-                parts: [
-                  {
-                    text: KEVIN_REPLY[0],
-                    mark: { label: "Fakta", accent: "blue" },
-                  },
-                  {
-                    text: KEVIN_REPLY[1],
-                    mark: { label: "Milik orang lain", accent: "rose" },
-                  },
-                  {
-                    text: KEVIN_REPLY[2],
-                    mark: { label: "Kata-kata pasaran", accent: "violet" },
-                  },
-                ],
-              },
-            ],
+            label: "Pakai skill",
+            note: "Skill-nya menyuruh AI bertanya dulu, bukan mengarang.",
+            messages: [SKILL_ASK, SKILL_QUESTIONS],
           },
         ],
       },
     ],
     notes:
-      "Kevin dan Sambal Mak Ijah itu karangan untuk kasus ini. Biarkan chat-nya tampil dan biar ruangan menemukan tiga masalahnya dulu. Lalu tekan Next dan labelnya muncul satu per satu: angka penjualan yang tidak bisa dilihat AI (Fakta), nama yang hampir sama dengan pesaing (Milik orang lain), dan kalimat yang cocok untuk sambal mana saja (Kata-kata pasaran). Sekitar 2 menit.",
+      "Dua kali Next. File skill itu instruksi yang disimpan dan dipakai ulang. Isinya semua yang dibahas di bagian pertama: urutan bagian, satu tombol, teks asli saja, dan daftar pola template yang dilarang. Tunjuk keempat label di skill. Frame kedua yang penting: kalau ada yang kurang, AI bertanya, bukan mengarang testimoni atau nomor WhatsApp. File-nya ada di tab Handout. Sekitar 2 menit.",
   },
   {
-    id: "diligence",
-    tone: "rose",
-    accent: "rose",
-    title: "Diligence: tanggung jawab",
+    id: "brief",
+    tone: "violet",
+    accent: "violet",
+    title: "Yang kamu siapkan: brief lima baris",
     blocks: [
       {
-        kind: "lead",
-        text: "AI cuma bantu. Hasilnya tetap tanggung jawabmu, salahnya juga.",
+        kind: "framework",
+        items: [
+          {
+            label: "Bisnis",
+            text: "Jual apa, di mana.",
+            example: "Workshop mug, Surabaya.",
+          },
+          {
+            label: "Pembeli",
+            text: "Buat siapa, dan kenapa mereka datang.",
+            example: "Pekerja muda, cari Sabtu tanpa HP.",
+          },
+          {
+            label: "Tujuan",
+            text: "Satu aksi, dan tulisan tombolnya.",
+            example: "“Booking via WhatsApp”.",
+          },
+          {
+            label: "Fakta",
+            text: "Harga, jadwal, kontak, testimoni asli.",
+            example: "Rp350 ribu, Sabtu 10.00–13.00.",
+          },
+          {
+            label: "Feel",
+            text: "Tiga kata sifat, plus satu yang jangan.",
+            example: "Hangat, buatan tangan, tenang. Jangan ramai.",
+          },
+        ],
       },
+      {
+        kind: "callout",
+        text: "Skill-nya mengatur cara bikin. Brief-nya yang bikin halamannya milikmu.",
+      },
+    ],
+    notes:
+      "Skill sama untuk semua tim; yang membedakan halaman tiap tim itu brief-nya. Fakta wajib asli: kalau belum ada testimoni, bilang belum ada, skill-nya akan melewati bagian itu. Feel diambil dari pembelinya: tenang karena pesertanya cari Sabtu tanpa HP. Simpan brief di Files, biar gampang dibawa ke alat mana pun. Sekitar 1,5 menit.",
+  },
+  {
+    id: "build-tools",
+    title: "Pilih alatnya, semuanya gratis",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Gemini Canvas",
+            accent: "blue",
+            text: "Di chat Gemini, pilih Canvas. Salin isi skill, lalu brief-mu, di pesan pertama.",
+            example: "Skills Gemini belum jalan di dalam Canvas.",
+          },
+          {
+            label: "Lovable",
+            accent: "violet",
+            text: "Bisa upload file skill-nya, atau salin isinya di pesan pertama.",
+            example: "Upload di Settings, lalu Skills.",
+          },
+          {
+            label: "Claude Design",
+            accent: "amber",
+            text: "Lampirkan file skill-nya, atau salin isinya di pesan pertama.",
+            example: "Kuota gratisnya kecil. Satu tim, satu akun.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Cara yang jalan di semua alat: isi skill dulu, lalu brief-mu, dalam satu pesan.",
+      },
+    ],
+    notes:
+      "Canvas: Google bilang Skills Gemini belum bisa dipakai di Canvas, jadi salin teksnya. Lovable: Skills ada di semua paket, upload SKILL.md di Settings, Skills; atau salin di pesan pertama. Claude Design: dokumentasinya nggak menyebut skill, tapi menerima lampiran file; versi claude.ai/design yang berdiri sendiri ditutup 14 Desember. Satu akun builder per tim; anggota lain menyiapkan brief dan mengecek hasil. Coba ketiganya pakai akun gratis sebelum kelas. Sekitar 1 menit.",
+  },
+  {
+    id: "demo",
+    title: "Prompt asal atau skill plus brief?",
+    blocks: [
+      {
+        kind: "text",
+        text: "Dua halaman dari alat yang sama. Mana yang bakal bikin orang booking?",
+      },
+    ],
+    poll: {
+      kind: "compare",
+      question: "Mana yang bakal bikin orang booking?",
+      task: "Halaman workshop Kala Keramik",
+      a: {
+        prompt: "Bikinin website buat studio keramik.",
+        output:
+          "“Welcome to Our Pottery Studio”, tiga kartu layanan, testimoni karangan, tombol Contact Us.",
+      },
+      b: {
+        prompt: "File skill landing page, plus brief lima baris Kala.",
+        output:
+          "“Sabtu ini, bikin mug sendiri”, harga di atas, satu tombol Booking via WhatsApp di atas dan di bawah.",
+      },
+    },
+    notes:
+      "Demo live. Sebelum kelas, jalankan dua prompt ini di alat yang sama dan simpan hasilnya di dua tab. Tunjukkan A lalu B, lalu buka voting. Kalau ada yang pilih A, tanya kenapa; jawaban jujurnya sering 'lebih rame', bagus untuk bahas bedanya ramai dan jelas. Minta mereka menyebut bedanya pakai pertanyaan pengunjung: apa ini, buat siapa, berapa, terus ngapain. Lalu tunjukkan satu edit kecil yang spesifik: 'Pindahkan harga ke bawah judul.' Edit spesifik lebih hemat kuota daripada 'bikin lebih bagus'. Sekitar 4 menit.",
+  },
+  {
+    id: "check",
+    title: "Cek hasilnya di HP, bukan di laptop",
+    blocks: [
       {
         kind: "bullets",
         items: [
-          "Bilang terus terang bagian mana yang dibantu AI.",
-          "Jangan kirim nama atau chat pelanggan asli ke AI.",
-          "AI bisa lupa awal chat yang panjang. Buka chat baru, lalu kirim lagi brief dari Files.",
+          "Dalam 5 detik, orang asing tahu ini apa dan buat siapa?",
+          "Tombol utama kelihatan tanpa scroll, dan muncul lagi di bawah?",
+          "Cuma ada satu aksi utama, dengan kata kerja yang jelas?",
+          "Baca judul-judulnya saja, ceritanya sudah nyambung?",
+          "Semua harga, angka dan testimoni asli?",
+          "Ada kontak yang beneran bisa dihubungi?",
         ],
       },
-    ],
-    notes:
-      "Bertanggung jawab atas hasil artinya bilang AI bantu di bagian mana, tidak memasukkan data pelanggan, dan tahu batasnya. Laci itu context window: di chat yang sangat panjang, kartu penting pertama (persona mereka) jatuh keluar, jadi simpan brief di Files lalu tempel ke chat baru. Ini juga alasan hackathon menerima beberapa share link. Sekitar 2 menit.",
-  },
-  {
-    id: "diligence-example",
-    tone: "rose",
-    accent: "rose",
-    title: "Tim Nadia pakai AI di hampir tiap langkah. Begini pitch mereka.",
-    blocks: [
       {
-        kind: "lead",
-        text: "Mereka bilang terus terang bagian mana yang dibantu AI.",
-      },
-      {
-        kind: "bullets",
-        items: [
-          '"AI bantu rangkum ulasan pesaing dan kasih 10 ide tagline. Kami pilih satu dan ubah sendiri."',
-          '"Nama pelanggan kami ganti jadi Pelanggan A dan B sebelum dikirim ke AI."',
-          '"Tiap langkah kami buka chat baru, lalu kirim lagi brief dari Files."',
-        ],
+        kind: "callout",
+        text: "Ada yang “nggak”? Minta satu perbaikan yang spesifik. Maksimal tiga kali.",
       },
     ],
     notes:
-      "Tim Nadia itu tim karangan; tiga kalimat ini contoh pitch hackathon yang bagus. Bilang ke tim mereka boleh pakai hampir kata per kata. Sekitar 1 menit.",
-  },
-  {
-    id: "quiz-diligence",
-    accent: "rose",
-    title:
-      "Mbak Tika punya nail studio di rumah. Dia mau AI merangkum 30 komplain pelanggan.",
-    blocks: [
-      {
-        kind: "lead",
-        text: "Semua komplainnya ada di WhatsApp. Sebelum minta tolong AI, dia harus pilih apa yang dikirim.",
-      },
-    ],
-    poll: {
-      kind: "quiz",
-      question: "Mana yang aman dia kirim ke AI?",
-      questions: [
-        {
-          id: "q",
-          question: "Mana yang aman dia kirim ke AI?",
-          options: [
-            {
-              id: "a",
-              label: "Chat WhatsApp pelanggan, lengkap dengan nomornya",
-              reason:
-                "Nomor HP itu data pribadi. Hapus dulu sebelum dikirim ke AI.",
-            },
-            {
-              id: "b",
-              label: "Ringkasan keluhan, tanpa nama",
-              reason: "Isinya yang AI butuh, tanpa tahu siapa yang ngomong.",
-            },
-            {
-              id: "c",
-              label: "Daftar nama dan nomor member",
-              reason: "Nama dan nomor member itu data pribadi.",
-            },
-          ],
-          answer: "b",
-        },
-      ],
-    },
-    notes:
-      "Cuma b: sisanya data pribadi pelanggan. Ringkasan tetap menyimpan yang AI butuhkan (keluhannya) dan membuang siapa yang bilang. Sekitar 1 menit.",
-  },
-  {
-    id: "recap-ai-fluency",
-    title:
-      "AI ngasih daftar 5 toko sambal terlaris di Shopee, lengkap sama omzetnya. Terus?",
-    blocks: [
-      {
-        kind: "lead",
-        text: "Bu Sari mau tahu siapa pesaingnya. Dia nanya ke AI, dan daftar ini muncul dalam 5 detik.",
-      },
-    ],
-    poll: {
-      kind: "quiz",
-      question: "Langkah pertama Bu Sari?",
-      questions: [
-        {
-          id: "q",
-          question: "Langkah pertama Bu Sari?",
-          options: [
-            {
-              id: "a",
-              label: "Langsung pakai buat slide pitch",
-              reason: "Belum dicek. Kalau angkanya ngarang, dia yang malu.",
-            },
-            {
-              id: "b",
-              label: "Cek sendiri di Shopee dulu",
-              reason:
-                "AI nggak bisa buka Shopee. Nama dan omzetnya bisa saja ngarang.",
-            },
-            {
-              id: "c",
-              label: "Minta AI bikin 10 lagi",
-              reason:
-                "Nambah daftar tanpa ngecek satu pun cuma nambah tebakan.",
-            },
-          ],
-          answer: "b",
-        },
-      ],
-    },
-    notes:
-      "Rekap Bagian 1, dalam bentuk kuis, bukan daftar. Jawabannya b: AI tidak bisa melihat Shopee, jadi nama dan angkanya bisa karangan (Discernment). Tanya satu mahasiswa kebiasaan mana yang dilewati a dan c: a melewati Discernment dan Diligence, c minta variasi lebih banyak tanpa mengecek satu pun. Sekitar 2 menit.",
-  },
-  {
-    id: "case-laundry",
-    title: "Dimas buka laundry antar-jemput buat anak kos",
-    blocks: [
-      {
-        kind: "lead",
-        text: "Baru jalan dua minggu, pelanggannya masih 12 orang. Dia mau pakai AI buat promosi di Instagram dan WhatsApp.",
-      },
-    ],
-    poll: {
-      kind: "quiz",
-      question: "Bantu Dimas: jawab empat pertanyaan ini bareng timmu.",
-      questions: [
-        {
-          id: "delegation",
-          question: "Tugas mana yang Dimas serahkan ke AI?",
-          options: [
-            {
-              id: "a",
-              label: "Bikin 10 caption Instagram buat minggu pertama",
-              reason:
-                "Banyak varian dengan cepat. Dimas tinggal pilih dan edit.",
-            },
-            {
-              id: "b",
-              label: "Nentuin harga per kilo",
-              reason: "Butuh hitungan modal yang cuma Dimas tahu.",
-            },
-            {
-              id: "c",
-              label: "Balas pelanggan yang bajunya luntur",
-              reason: "Pelanggan yang kecewa perlu dibalas Dimas sendiri.",
-            },
-          ],
-          answer: "a",
-        },
-        {
-          id: "description",
-          question: "Prompt mana yang paling jelas?",
-          options: [
-            {
-              id: "a",
-              label: '"Bikinin caption laundry."',
-              reason:
-                "Nggak ada konteks. Hasilnya cocok buat laundry mana pun.",
-            },
-            {
-              id: "b",
-              label:
-                '"Kamu copywriter. Bikin caption buat laundry antar-jemput Rp7 ribu per kilo, buat anak kos yang sibuk kuliah. 5 caption, maksimal 15 kata."',
-              reason: "Ada peran, konteks, tugas, dan format.",
-            },
-            {
-              id: "c",
-              label: '"Bikin caption yang viral dan bagus banget ya."',
-              reason: "Bagus menurut siapa? AI cuma bisa nebak.",
-            },
-          ],
-          answer: "b",
-        },
-        {
-          id: "discernment",
-          question:
-            'AI bilang: "80% anak kos di Surabaya pakai jasa laundry tiap minggu." Dimas harus apa?',
-          options: [
-            {
-              id: "a",
-              label: "Pakai di caption biar meyakinkan",
-              reason: "Kalau angkanya ngarang, pembeli yang jeli bakal tahu.",
-            },
-            {
-              id: "b",
-              label: "Tanya sumbernya, lalu cek sendiri",
-              reason:
-                "AI bisa ngarang angka dengan yakin. Cek dulu sebelum dipakai.",
-            },
-            {
-              id: "c",
-              label: "Minta AI bikin angka yang lebih besar",
-              reason: "Itu bikin klaim palsu, bukan riset.",
-            },
-          ],
-          answer: "b",
-        },
-        {
-          id: "diligence",
-          question:
-            "Chat Dimas sama AI sudah panjang banget, dan AI mulai lupa nama laundry-nya. Dia harus apa?",
-          options: [
-            {
-              id: "a",
-              label: "Terus lanjut di chat yang sama",
-              reason:
-                "AI bisa lupa awal chat yang panjang, dan lupanya makin parah.",
-            },
-            {
-              id: "b",
-              label: "Buka chat baru, kirim lagi brief-nya",
-              reason:
-                "Brief yang disimpan di Files bikin AI ingat semuanya lagi.",
-            },
-            {
-              id: "c",
-              label: "Ketik ulang semuanya dari ingatan",
-              reason: "Brief yang disimpan lebih lengkap dari ingatan.",
-            },
-          ],
-          answer: "b",
-        },
-      ],
-    },
-    notes:
-      "Satu kasus, empat pertanyaan, satu per D. Tim menjawab di HP, dan anggota mana saja boleh ambil pertanyaan mana saja: tap pertama per pertanyaan dihitung untuk tim, jadi tim yang cepat membagi empat pertanyaannya. Jawaban benar yang lebih cepat dapat poin lebih banyak (10 turun sampai 5, dalam sekitar 80 detik). Semuanya muncul begitu semua tim sudah menjawab keempatnya, atau saat kamu tampilkan hasil. Lalu bahas tiap jawaban dan sebut D-nya. Jangan sebut ini ujian. Sekitar 5 menit.",
+      "Checklist ini juga ada di tab Handout. Buka hasilnya di HP, bukan di preview laptop. Tes 'baca judulnya saja' datang dari cara orang memindai halaman: lompat dari judul ke judul. Edit yang baik itu satu kalimat perintah: 'Ganti judul jadi ...', bukan 'bikin lebih modern'. Sekitar 1,5 menit.",
   },
   {
     id: "questions",
@@ -1481,21 +987,21 @@ export const SLIDES: readonly Slide[] = [
       },
     ],
     notes:
-      "Penutup bagian AI Fluency, sebelum hackathon dimulai. Buka tanya jawab dulu. Lalu kembali ke pertanyaan di sampul: tanya satu mahasiswa bagian mana dari kerjaannya yang sekarang mau dia serahkan ke AI, dan mana yang tetap dia pegang. Biarkan kontaknya tampil beberapa detik supaya bisa difoto. Buat yang mau belajar lebih, kursus AI Fluency gratis di Anthropic Academy. Sekitar 1 menit.",
+      "Penutup materi, sebelum hackathon. Buka tanya jawab dulu. Biarkan kontaknya tampil beberapa detik supaya bisa difoto. Sekitar 1 menit.",
   },
   {
     id: "part-hackathon",
     tone: "brand",
     title: "Mini hackathon",
     blocks: [
-      { kind: "lead", text: "Satu positioning. Satu juara." },
+      { kind: "lead", text: "Satu landing page. Satu juara." },
       {
         kind: "figure",
         name: "tangga",
         label:
-          "Kemasan produk menaiki lima anak tangga, satu untuk tiap langkah hackathon",
+          "Kemasan produk menaiki anak tangga, satu untuk tiap langkah hackathon",
       },
-      { kind: "map", items: PARTS, active: 1 },
+      { kind: "map", items: PARTS, active: 2 },
     ],
     notes: "Sepuluh detik. Langsung lanjut ke tugasnya di slide berikutnya.",
   },
@@ -1506,21 +1012,21 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "lead",
-        text: "Satu tim, satu bisnis. Ambil satu kartu bisnis di tab Hackathon, atau pakai usaha salah satu anggota tim.",
+        text: "Satu tim, satu bisnis. Pilih satu ide di tab Hackathon, atau pakai usaha salah satu anggota tim.",
       },
       {
         kind: "bullets",
         items: [
-          "Kenali pembelimu: minta AI 3 persona, pilih satu, ganti satu detail.",
-          "Cek pasar: baca ulasan bintang 2–3 di Shopee atau Google Maps, cari keluhan yang belum dijawab siapa pun.",
-          "Cek 3 pesaing sendiri: catat harga, janji, dan keluhan pembelinya.",
-          "Tulis satu kalimat positioning. Ganti nama brand-mu dengan nama pesaing: kalau kalimatnya masih cocok, berarti belum beda.",
-          "Susun jadi satu halaman, lalu kirim prompt terbaik dan semua link chat lewat Submit.",
+          "Tulis brief lima baris: bisnis, pembeli, tujuan, fakta, feel. Simpan di Files.",
+          "Salin file skill dari tab Handout, lalu brief-mu, ke Gemini Canvas, Lovable atau Claude Design.",
+          "Jawab pertanyaan AI-nya. Jangan biarkan dia mengarang.",
+          "Buka hasilnya di HP, cek pakai checklist, maksimal 3 perbaikan.",
+          "Kirim link halaman dan prompt-nya lewat Submit, lalu pitch 1 menit.",
         ],
       },
     ],
     notes:
-      "Langkahnya sama dengan brief di tab Hackathon, jadi mereka bisa baca ulang di HP. Pemetaan ke 4D: persona (Delegation), pasar dan pesaing (Discernment: buka Shopee atau Google Maps sendiri), kalimat positioning (Description), pitch yang bilang AI bantu di bagian mana (Diligence). Board-nya satu halaman di Canva atau note di Files berisi persona, keluhan teratas, tiga pesaing dan kalimat positioning. Tidak perlu generate gambar. Habis scoring dan hadiah, pilih timer Build di tab Timer lalu Start: timernya muncul di pojok kanan bawah slide, atau tampilkan layar penuh lewat Show on projector. Submit dan Pitch juga ada di sana. Sekitar 2 menit.",
+      "Langkahnya sama dengan brief di tab Hackathon, dan skill serta checklist-nya ada di tab Handout, jadi mereka bisa baca ulang di HP. Satu orang pegang akun builder; yang lain menulis brief dan mengecek hasil di HP. Pitch 1 menit per tim: tunjukkan halamannya di HP, lalu jelaskan urutan bagiannya, tombolnya, dan kenapa. Habis scoring dan hadiah, pilih timer Build di halaman Timer lalu Start. Sekitar 2 menit.",
   },
   {
     id: "scoring",
@@ -1531,16 +1037,16 @@ export const SLIDES: readonly Slide[] = [
         kind: "weights",
         unit: "poin",
         items: SCORED_PARTS.map((part) => ({
-          label: SCORING_LABELS[part],
-          value: RANK_POINTS[part][0],
+          label: SCORING.partLabels[part],
+          value: SCORING.rankPoints[part][0],
         })),
       },
       {
         kind: "callout",
-        text: `Tiap bagian memberi poin ke tiga tim teratas, ditambah poin kuis tadi. Teman sekelas menilai ide, positioning dan pitch; nilai juri dihitung ${JUDGE_VOTE_WEIGHT} suara.`,
+        text: `Tiap bagian memberi poin ke tiga tim teratas, ditambah poin kuis tadi. Teman sekelas menilai susunan, halaman dan alasannya; nilai juri dihitung ${JUDGE_VOTE_WEIGHT} suara.`,
       },
     ],
-    notes: `Poin untuk peringkat 1/2/3: ${SCORED_PARTS.map((part) => `${SCORING_LABELS[part]} ${RANK_POINTS[part].join("/")}`).join(", ")}. Poin kuis sepanjang sesi ditambahkan di atasnya. Cuma juri (kamu dan dosen) yang menilai prompt: efisiensi, info yang didapat, dan akurasi, dari prompt terbaik dan link chat yang dikirim. Sekitar 1 menit.`,
+    notes: `Poin untuk peringkat 1/2/3: ${SCORED_PARTS.map((part) => `${SCORING.partLabels[part]} ${SCORING.rankPoints[part].join("/")}`).join(", ")}. Poin kuis ditambahkan di atasnya. Cuma juri (kamu dan dosen) yang menilai prompt-nya: seberapa lengkap brief-nya dan berapa kali perbaikan sampai jadi. Sekitar 1 menit.`,
   },
   {
     id: "prize",
@@ -1560,13 +1066,13 @@ export const SLIDES: readonly Slide[] = [
       "Trip ke Thailand itu bercanda: tunjuk tulisan kecil 'dari Google Images'. Umumkan juaranya dari halaman Results, lalu lanjut ke slide terakhir.",
   },
   {
-    id: "happy-prompting",
+    id: "happy-building",
     tone: "ink",
-    title: "Happy prompting",
+    title: "Satu halaman, satu tujuan",
     blocks: [
       {
         kind: "lead",
-        text: "Pakai peran, konteks, tugas dan format. Lalu cek hasilnya sendiri.",
+        text: "Jawab pertanyaan pembelinya, satu per satu. Lalu kasih satu tombol.",
       },
     ],
     notes: "Slide terakhir. Biarkan tampil sambil kelas bubar.",

@@ -14,12 +14,12 @@ import {
   type SubmissionFields,
   type SubmissionFormValues,
 } from "@/lib/ciputra/schemas"
+import { SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { quickNotify } from "../../../../_components/quick-notification"
 import { TextareaField, TextField } from "../../../../_components/form-fields"
 import { PendingButton } from "../../../../_components/pending-button"
-import { useSubmissionCopy } from "../../../../_hooks/use-submission-copy"
 import { errorMessage } from "../../../../_lib/errors"
 import {
   MultiFileUpload,
@@ -82,7 +82,7 @@ function Section({
 export function SubmissionForm({ initial, uploads, isOpen }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
-  const copy = useSubmissionCopy()
+  const copy = SUBMISSION_COPY
   const save = useMutation(
     trpc.ciputra.submission.save.mutationOptions({
       onSuccess: () => {

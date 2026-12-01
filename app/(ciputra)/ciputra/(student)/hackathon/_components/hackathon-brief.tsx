@@ -4,17 +4,19 @@ import { useQuery } from "@tanstack/react-query"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
-import { JUDGE_VOTE_WEIGHT, SCORED_PARTS } from "@/lib/ciputra/champion"
+import {
+  CHAMPION_COPY,
+  JUDGE_VOTE_WEIGHT,
+  SCORED_PARTS,
+} from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { Countdown } from "../../../_components/countdown"
 import { FinePrint } from "../../../_components/fine-print"
 import { Mascot } from "../../../_components/mascot"
 import { StudentAvatar } from "../../../_components/student-avatar"
-import { useCiputraSite } from "../../../_components/site-provider"
-import { useChampionCopy } from "../../../_hooks/use-champion-copy"
 import { LIVE_QUERY_OPTIONS } from "../../../_lib/live-query"
-import { briefCopy } from "../_lib/brief-copy"
+import { BRIEF_COPY } from "../_lib/brief-copy"
 import { PageHeader } from "@/app/(ciputra)/ciputra/_components/page-header"
 
 export function HackathonBrief() {
@@ -24,8 +26,8 @@ export function HackathonBrief() {
     ...LIVE_QUERY_OPTIONS,
   })
   const me = useQuery(trpc.ciputra.session.me.queryOptions())
-  const brief = briefCopy(useCiputraSite())
-  const scoring = useChampionCopy()
+  const brief = BRIEF_COPY
+  const scoring = CHAMPION_COPY
   const peerLabels = scoring.peerAspects.map((aspect) => aspect.label)
 
   return (

@@ -3,7 +3,7 @@ import "server-only"
 import { TRPCError } from "@trpc/server"
 import { headers } from "next/headers"
 
-import { ciputraSiteUrls, resolveCiputraSite } from "@/lib/ciputra/host"
+import { isSessionHost } from "@/lib/ciputra/host"
 import { publicProcedure } from "@/server/trpc/init"
 
 import { getCiputraDb, type CiputraDb } from "./db"
@@ -67,11 +67,10 @@ export async function enforceRateLimit(
 // keeps this API unreachable from the portfolio's own hostname
 export const ciputraProcedure = publicProcedure.use(async ({ next }) => {
   const requestHeaders = await headers()
-  const site = resolveCiputraSite(requestHeaders.get("host"), ciputraSiteUrls())
-  if (!site) throw new TRPCError({ code: "NOT_FOUND" })
-  return next({
-    ctx: { db: getCiputraDb(site), site, ip: clientIp(requestHeaders) },
-  })
+  if (!isSessionHost(requestHeaders.get("host"))) {
+    throw new TRPCError({ code: "NOT_FOUND" })
+  }
+  return next({ ctx: { db: getCiputraDb(), ip: clientIp(requestHeaders) } })
 })
 
 export const visitorProcedure = ciputraProcedure.use(async ({ next }) => {

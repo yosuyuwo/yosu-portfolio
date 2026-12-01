@@ -1,13 +1,12 @@
 "use client"
 
-import { SCORED_PARTS } from "@/lib/ciputra/champion"
+import { CHAMPION_COPY, SCORED_PARTS } from "@/lib/ciputra/champion"
 import type { ChampionEntry } from "@/lib/ciputra/results"
 import { cn } from "@/lib/utils"
 
 import { Mascot } from "../../../../_components/mascot"
 import { StageFrame, STAGE_DISPLAY } from "../../../../_components/stage-frame"
 import { useChampionResults } from "../../../../_hooks/use-champion-results"
-import { useChampionCopy } from "../../../../_hooks/use-champion-copy"
 
 type EntryProps = {
   entry: ChampionEntry
@@ -15,7 +14,7 @@ type EntryProps = {
 }
 
 function Breakdown({ entry }: { entry: ChampionEntry }) {
-  const { partLabels } = useChampionCopy()
+  const { partLabels } = CHAMPION_COPY
   const parts = [
     ...SCORED_PARTS.map((part) => ({
       label: partLabels[part],

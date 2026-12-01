@@ -1,11 +1,7 @@
 import type { ReactNode } from "react"
 
-import {
-  cheatsheetPath,
-  DOWNLOAD_SLIDES_FILE_PATH,
-} from "@/lib/ciputra/handout"
+import { DOWNLOAD_SLIDES_FILE_PATH } from "@/lib/ciputra/handout"
 import { SKILL_STEPS, stepSkills } from "@/lib/ciputra/skills"
-import { requireRequestSite } from "@/server/ciputra/site"
 
 import { DownloadCard, DownloadLink } from "./download-card"
 import { SkillCard } from "./skill-card"
@@ -29,8 +25,8 @@ function Skills() {
           Skills
         </h2>
         <p className="text-sm text-pretty text-muted-foreground">
-          Fill in the [brackets], then save it in Gemini under Settings, Skills.
-          No Skills there yet? Copy it into the start of a new chat instead.
+          Write your brief, then copy the Landing page skill and your brief into
+          the first message of your builder. Check the result on a phone.
         </p>
       </div>
       {SKILL_STEPS.map((step) => (
@@ -43,7 +39,7 @@ function Skills() {
               {step.description}
             </p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4">
             {stepSkills(step.id).map((skill) => (
               <SkillCard key={skill.id} skill={skill} />
             ))}
@@ -54,33 +50,14 @@ function Skills() {
   )
 }
 
-export async function HandoutDownloads({ summary }: { summary: ReactNode }) {
-  const site = await requireRequestSite()
-  if (site === "uc") {
-    return (
-      <div className="flex flex-col gap-10">
-        <Skills />
-        <div className="grid gap-4 md:grid-cols-2">
-          <SlidesCard />
-          {summary}
-        </div>
-      </div>
-    )
-  }
-
+export function HandoutDownloads({ summary }: { summary: ReactNode }) {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <SlidesCard />
-      <DownloadCard
-        title="4D Framework cheatsheet"
-        description="Delegation, Description, Discernment and Diligence on one page, plus the prompt formula."
-      >
-        <DownloadLink href={cheatsheetPath("id")}>Bahasa</DownloadLink>
-        <DownloadLink href={cheatsheetPath("en")} variant="outline">
-          English
-        </DownloadLink>
-      </DownloadCard>
-      {summary}
+    <div className="flex flex-col gap-10">
+      <Skills />
+      <div className="grid gap-4 md:grid-cols-2">
+        <SlidesCard />
+        {summary}
+      </div>
     </div>
   )
 }
