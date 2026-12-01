@@ -15,6 +15,21 @@ export const UPLOAD_LIMITS: Readonly<Record<string, number>> = {
 
 export const UPLOAD_ACCEPT = Object.keys(UPLOAD_LIMITS).join(",")
 
+export const UPLOAD_EXTENSIONS: Readonly<Record<string, readonly string[]>> = {
+  "image/png": [".png"],
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/webp": [".webp"],
+  "application/pdf": [".pdf"],
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+    ".pptx",
+  ],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+    ".docx",
+  ],
+  "text/plain": [".txt"],
+  "text/markdown": [".md"],
+}
+
 export const MAX_FILES_PER_TEAM = 150
 export const MAX_FOLDERS_PER_TEAM = 30
 

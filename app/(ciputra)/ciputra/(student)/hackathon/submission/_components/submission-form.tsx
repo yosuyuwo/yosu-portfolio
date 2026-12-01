@@ -7,7 +7,6 @@ import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
 
-import { isImageMime } from "@/lib/ciputra/files"
 import {
   MAX_SCREENSHOTS,
   submissionFormSchema,
@@ -20,12 +19,13 @@ import { useTRPC } from "@/lib/trpc/client"
 import { quickNotify } from "../../../../_components/quick-notification"
 import { TextareaField, TextField } from "../../../../_components/form-fields"
 import { PendingButton } from "../../../../_components/pending-button"
+import { useSubmissionCopy } from "../../../../_hooks/use-submission-copy"
 import { errorMessage } from "../../../../_lib/errors"
 import {
-  MultiFilePicker,
-  SingleFilePicker,
+  MultiFileUpload,
+  SingleFileUpload,
   type UploadOption,
-} from "./file-picker"
+} from "./file-upload"
 import { ShareLinkInput, ShareLinksField } from "./share-links-field"
 
 const EMPTY: SubmissionFormValues = {
@@ -82,6 +82,7 @@ function Section({
 export function SubmissionForm({ initial, uploads, isOpen }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
+  const copy = useSubmissionCopy()
   const save = useMutation(
     trpc.ciputra.submission.save.mutationOptions({
       onSuccess: () => {
@@ -99,7 +100,7 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
     onSubmit: ({ value }) => save.mutate(toSubmissionInput(value)),
   })
 
-  const images = uploads.filter((file) => isImageMime(file.mime))
+  const isLocked = !isOpen || save.isPending
 
   return (
     <form
@@ -111,18 +112,21 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
       }}
     >
       <fieldset
-        disabled={!isOpen || save.isPending}
+        disabled={isLocked}
         aria-busy={save.isPending || undefined}
         className={cn("flex flex-col gap-6", !isOpen && "opacity-60")}
       >
-        <Section title="Your brand" hint="The basics. Keep each answer short.">
+        <Section
+          title={copy.sections.basics.title}
+          hint={copy.sections.basics.hint}
+        >
           <div className="grid gap-5 sm:grid-cols-2">
             <form.Field name="companyName">
               {(field) => (
                 <TextField
                   field={field}
-                  label="Brand name"
-                  placeholder="e.g. Sambal Dapur Ani"
+                  label={copy.fields.companyName.label}
+                  placeholder={copy.fields.companyName.placeholder}
                 />
               )}
             </form.Field>
@@ -130,8 +134,8 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
               {(field) => (
                 <TextField
                   field={field}
-                  label="Target customer"
-                  placeholder="e.g. Students living in kos, 19–23"
+                  label={copy.fields.targetCountry.label}
+                  placeholder={copy.fields.targetCountry.placeholder}
                 />
               )}
             </form.Field>
@@ -140,8 +144,8 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
             {(field) => (
               <TextareaField
                 field={field}
-                label="Competitors, and why you're better"
-                placeholder="e.g. Sambal Mak Ijah and Sambal Rawit Jaya sell big jars for families. Ours is for people who live alone: small jars, clear expiry dates, no leaks."
+                label={copy.fields.problem.label}
+                placeholder={copy.fields.problem.placeholder}
                 rows={3}
               />
             )}
@@ -150,35 +154,37 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
             {(field) => (
               <TextField
                 field={field}
-                label="Price and positioning"
-                placeholder="e.g. Rp25 ribu a jar, the homemade sambal for people who cook for one"
+                label={copy.fields.pricing.label}
+                placeholder={copy.fields.pricing.placeholder}
               />
             )}
           </form.Field>
         </Section>
 
         <Section
-          title="Your pitch"
-          hint="About 1 minute when read out loud. Type it, or attach a file."
+          title={copy.sections.pitch.title}
+          hint={copy.sections.pitch.hint}
         >
           <form.Field name="pitchScript">
             {(field) => (
               <TextareaField
                 field={field}
-                label="Pitch script"
-                placeholder="e.g. Hi, I'm Ani from Sambal Dapur Ani. If you live alone…"
+                label={copy.fields.pitchScript.label}
+                placeholder={copy.fields.pitchScript.placeholder}
                 rows={6}
               />
             )}
           </form.Field>
           <form.Field name="pitchFileId">
             {(field) => (
-              <SingleFilePicker
+              <SingleFileUpload
                 id="pitch-file"
                 label="Pitch file (optional)"
-                hint="Pick a file you uploaded in Files."
+                hint="Slides, a PDF or a doc. It also lands in your team's Files."
+                kind="any"
                 value={field.state.value}
                 options={uploads}
+                isDisabled={isLocked}
                 onChange={field.handleChange}
               />
             )}
@@ -186,15 +192,15 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
         </Section>
 
         <Section
-          title="Your best prompt"
-          hint="The judges score your prompting on efficiency, info gained and accuracy. Paste the prompt your team is proudest of, word for word."
+          title={copy.sections.prompt.title}
+          hint={copy.sections.prompt.hint}
         >
           <form.Field name="bestPrompt">
             {(field) => (
               <TextareaField
                 field={field}
-                label="Best prompt"
-                placeholder="e.g. Kamu brand strategist untuk UMKM makanan. Kami menjual sambal bawang rumahan di Surabaya, Rp25 ribu, lewat WhatsApp…"
+                label={copy.fields.bestPrompt.label}
+                placeholder={copy.fields.bestPrompt.placeholder}
                 rows={6}
               />
             )}
@@ -202,8 +208,8 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
         </Section>
 
         <Section
-          title="AI chat links"
-          hint="Paste the share link of every chat you used, one chat per task. Yosua reads these to see how you followed up."
+          title={copy.sections.links.title}
+          hint={copy.sections.links.hint}
         >
           <form.Field name="shareLinks" mode="array">
             {(linksField) => (
@@ -222,42 +228,48 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
         </Section>
 
         <Section
-          title="Extras"
-          hint="All optional. Upload them in Files first, then pick them here."
+          title={copy.sections.extras.title}
+          hint={copy.sections.extras.hint}
         >
           <div className="grid gap-5 sm:grid-cols-3">
             <form.Field name="logoFileId">
               {(field) => (
-                <SingleFilePicker
+                <SingleFileUpload
                   id="logo-file"
-                  label="Logo"
-                  hint="An image."
+                  label={copy.files.logoFileId.label}
+                  hint={copy.files.logoFileId.hint}
+                  kind="image"
                   value={field.state.value}
-                  options={images}
+                  options={uploads}
+                  isDisabled={isLocked}
                   onChange={field.handleChange}
                 />
               )}
             </form.Field>
             <form.Field name="posterFileId">
               {(field) => (
-                <SingleFilePicker
+                <SingleFileUpload
                   id="poster-file"
-                  label="Positioning board"
-                  hint="Image or PDF."
+                  label={copy.files.posterFileId.label}
+                  hint={copy.files.posterFileId.hint}
+                  kind="any"
                   value={field.state.value}
                   options={uploads}
+                  isDisabled={isLocked}
                   onChange={field.handleChange}
                 />
               )}
             </form.Field>
             <form.Field name="slidesFileId">
               {(field) => (
-                <SingleFilePicker
+                <SingleFileUpload
                   id="slides-file"
-                  label="Slides"
-                  hint="PDF or PowerPoint."
+                  label={copy.files.slidesFileId.label}
+                  hint={copy.files.slidesFileId.hint}
+                  kind="any"
                   value={field.state.value}
                   options={uploads}
+                  isDisabled={isLocked}
                   onChange={field.handleChange}
                 />
               )}
@@ -265,12 +277,15 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
           </div>
           <form.Field name="screenshotFileIds">
             {(field) => (
-              <MultiFilePicker
+              <MultiFileUpload
+                id="screenshot-files"
+                kind="image"
                 label="Chat screenshots"
                 hint={`Backup in case a share link doesn't open. Up to ${MAX_SCREENSHOTS}.`}
                 value={field.state.value}
-                options={images}
+                options={uploads}
                 max={MAX_SCREENSHOTS}
+                isDisabled={isLocked}
                 onChange={field.handleChange}
               />
             )}
