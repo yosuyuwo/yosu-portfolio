@@ -1,10 +1,10 @@
-import { sentraseraRouter } from "@/server/sentrasera/router"
+import { ciputraRouter } from "@/server/ciputra/router"
 
 import { createTRPCRouter } from "./init"
 import { worksRouter } from "./routers/works"
 
 export const appRouter = createTRPCRouter({
-  sentrasera: sentraseraRouter,
+  ciputra: ciputraRouter,
   works: worksRouter,
 })
 
