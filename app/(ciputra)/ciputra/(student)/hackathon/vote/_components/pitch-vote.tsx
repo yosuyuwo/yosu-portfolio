@@ -6,16 +6,13 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  PEER_ASPECTS,
-  type PeerAspect,
-  type PeerRatings,
-} from "@/lib/ciputra/champion"
+import { type PeerAspect, type PeerRatings } from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { Mascot } from "../../../../_components/mascot"
 import { PendingButton } from "../../../../_components/pending-button"
 import { PageHeader } from "@/app/(ciputra)/ciputra/_components/page-header"
+import { useChampionCopy } from "@/app/(ciputra)/ciputra/_hooks/use-champion-copy"
 import { errorMessage } from "../../../../_lib/errors"
 import { LIVE_QUERY_OPTIONS } from "../../../../_lib/live-query"
 import { RatingRow } from "./rating-row"
@@ -39,6 +36,7 @@ function Ballot({ teamId, saved }: BallotProps) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const [ratings, setRatings] = useState<Ratings>(saved ?? EMPTY)
+  const { peerAspects } = useChampionCopy()
   const vote = useMutation(
     trpc.ciputra.pitch.vote.mutationOptions({
       onSuccess: () => {
@@ -55,11 +53,11 @@ function Ballot({ teamId, saved }: BallotProps) {
   const complete = toVote(ratings)
   const isUnchanged =
     saved !== null &&
-    PEER_ASPECTS.every((aspect) => saved[aspect.id] === ratings[aspect.id])
+    peerAspects.every((aspect) => saved[aspect.id] === ratings[aspect.id])
 
   return (
     <div className="flex flex-col gap-7">
-      {PEER_ASPECTS.map((aspect) => (
+      {peerAspects.map((aspect) => (
         <RatingRow
           key={aspect.id}
           label={aspect.label}

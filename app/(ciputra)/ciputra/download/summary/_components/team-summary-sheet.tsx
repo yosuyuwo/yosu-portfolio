@@ -1,4 +1,5 @@
 import type { SubmissionFields } from "@/lib/ciputra/schemas"
+import type { SubmissionCopy } from "@/lib/ciputra/submission-copy"
 import type { SummaryFile, TeamSummary } from "@/server/ciputra/team-summary"
 
 import { Mascot } from "../../../_components/mascot"
@@ -8,12 +9,12 @@ type TextField = keyof Pick<
   "problem" | "targetCountry" | "pricing" | "pitchScript" | "bestPrompt"
 >
 
-const TEXT_FIELDS: readonly { key: TextField; label: string }[] = [
-  { key: "problem", label: "Target customer" },
-  { key: "targetCountry", label: "Competitors, and why you're better" },
-  { key: "pricing", label: "Price and positioning" },
-  { key: "pitchScript", label: "Pitch script" },
-  { key: "bestPrompt", label: "Best prompt" },
+const TEXT_FIELDS: readonly TextField[] = [
+  "targetCountry",
+  "problem",
+  "pricing",
+  "pitchScript",
+  "bestPrompt",
 ]
 
 function isImage(file: SummaryFile | undefined): file is SummaryFile & {
@@ -30,7 +31,13 @@ function SectionTitle({ children }: { children: string }) {
   )
 }
 
-export function TeamSummarySheet({ summary }: { summary: TeamSummary }) {
+export function TeamSummarySheet({
+  summary,
+  copy,
+}: {
+  summary: TeamSummary
+  copy: SubmissionCopy
+}) {
   const { team, members, fields, files, notes } = summary
   const byId = new Map(files.map((file) => [file.id, file]))
   const logo = fields?.logoFileId ? byId.get(fields.logoFileId) : undefined
@@ -68,13 +75,13 @@ export function TeamSummarySheet({ summary }: { summary: TeamSummary }) {
       )}
 
       {fields &&
-        TEXT_FIELDS.map(({ key, label }) =>
+        TEXT_FIELDS.map((key) =>
           fields[key].trim() ? (
             <section
               key={key}
               className="flex break-inside-avoid flex-col gap-2"
             >
-              <SectionTitle>{label}</SectionTitle>
+              <SectionTitle>{copy.fields[key].label}</SectionTitle>
               <p className="leading-relaxed whitespace-pre-line">
                 {fields[key]}
               </p>
@@ -84,11 +91,11 @@ export function TeamSummarySheet({ summary }: { summary: TeamSummary }) {
 
       {isImage(board) && (
         <section className="flex break-inside-avoid flex-col gap-3">
-          <SectionTitle>Positioning board</SectionTitle>
+          <SectionTitle>{copy.files.posterFileId.label}</SectionTitle>
           {/* eslint-disable-next-line @next/next/no-img-element -- signed storage URL, short-lived */}
           <img
             src={board.url}
-            alt="Positioning board"
+            alt={copy.files.posterFileId.label}
             className="w-full squircle-lg border"
           />
         </section>

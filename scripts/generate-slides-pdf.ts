@@ -6,9 +6,14 @@ import { promisify } from "node:util"
 
 import {
   RENDER_SLIDES_PATH,
-  SLIDES_PDF_KEY,
-  SLIDES_PDF_NAME,
+  slidesPdfKey,
+  slidesPdfName,
 } from "@/lib/ciputra/handout"
+import { ciputraSiteUrls, parseSiteArg } from "@/lib/ciputra/host"
+
+const SITE = parseSiteArg(process.argv[2])
+const SLIDES_PDF_KEY = slidesPdfKey(SITE)
+const SLIDES_PDF_NAME = slidesPdfName(SITE)
 
 const run = promisify(execFile)
 
@@ -61,8 +66,9 @@ function statusOf(url: URL): Promise<number> {
 }
 
 async function renderUrl(): Promise<string> {
-  const siteUrl = process.env.CIPUTRA_URL
-  if (!siteUrl) throw new Error("CIPUTRA_URL is not set in .env.local.")
+  const siteUrl = ciputraSiteUrls()[SITE]
+  if (!siteUrl)
+    throw new Error(`The ${SITE} site URL is not set in .env.local.`)
   const url = new URL(RENDER_SLIDES_PATH, siteUrl)
   if ((await statusOf(url)) !== 200) {
     throw new Error(

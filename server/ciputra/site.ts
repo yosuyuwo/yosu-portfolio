@@ -18,9 +18,3 @@ export async function requireRequestSite(): Promise<CiputraSite> {
   if (!site) notFound()
   return site
 }
-
-export function parseSiteArg(value: string | undefined): CiputraSite {
-  if (value === undefined || value === "ciputra") return "ciputra"
-  if (value === "uc") return "uc"
-  throw new Error(`Unknown site "${value}". Use "ciputra" or "uc".`)
-}

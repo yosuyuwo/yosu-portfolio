@@ -4,6 +4,7 @@ import { test } from "node:test"
 import {
   isCiputraHost,
   isCiputraRoutePath,
+  parseSiteArg,
   resolveCiputraSite,
   toCiputraRoutePath,
 } from "./host"
@@ -43,7 +44,16 @@ test("resolves which session site a host belongs to", () => {
   assert.equal(resolveCiputraSite("UC.example.com:3002", urls), "uc")
   assert.equal(resolveCiputraSite("example.com", urls), null)
   assert.equal(
-    resolveCiputraSite("uc.example.com", { ciputra: urls.ciputra, uc: undefined }),
+    resolveCiputraSite("uc.example.com", {
+      ciputra: urls.ciputra,
+      uc: undefined,
+    }),
     null
   )
+})
+
+test("reads the site argument of the session scripts", () => {
+  assert.equal(parseSiteArg(undefined), "ciputra")
+  assert.equal(parseSiteArg("uc"), "uc")
+  assert.throws(() => parseSiteArg("ucc"))
 })

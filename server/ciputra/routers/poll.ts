@@ -8,6 +8,7 @@ import {
   canPickQuizOption,
   findQuizQuestion,
   revealedSteps,
+  type Slide,
 } from "@/lib/ciputra/deck"
 import { pollVoteInput } from "@/lib/ciputra/schemas"
 import { canSeePollResults, canVoteInPoll } from "@/lib/ciputra/voting"
@@ -29,22 +30,22 @@ import {
   unwrapMaybe,
 } from "../procedures"
 import { notifyLive } from "../realtime"
-import { SLIDES } from "../slides"
+import { getSlides } from "../decks"
 import { readState } from "../state"
 import { getStudent } from "../viewer"
 
 const POLL_VOTES_PER_MINUTE = 30
 
-function findPollSlide(slideId: string) {
-  const index = SLIDES.findIndex((slide) => slide.id === slideId && slide.poll)
-  return index === -1 ? null : { index, slide: SLIDES[index] }
+function findPollSlide(slides: readonly Slide[], slideId: string) {
+  const index = slides.findIndex((slide) => slide.id === slideId && slide.poll)
+  return index === -1 ? null : { index, slide: slides[index] }
 }
 
 export const pollRouter = createTRPCRouter({
   get: ciputraProcedure
     .input(z.object({ slideId: z.string().min(1).max(60) }))
     .query(async ({ ctx, input }) => {
-      const found = findPollSlide(input.slideId)
+      const found = findPollSlide(getSlides(ctx.site), input.slideId)
       const student = await getStudent()
       const state = await readState(ctx.db, student?.sessionCode ?? undefined)
       const poll = await readPoll(ctx.db, state.sessionCode, input.slideId)
@@ -122,7 +123,7 @@ export const pollRouter = createTRPCRouter({
         POLL_VOTES_PER_MINUTE,
         60
       )
-      const found = findPollSlide(input.slideId)
+      const found = findPollSlide(getSlides(ctx.site), input.slideId)
       if (!found?.slide.poll) throw new TRPCError({ code: "NOT_FOUND" })
 
       const state = await readState(

@@ -2,14 +2,12 @@
 
 import { Sparkles, Trophy } from "lucide-react"
 
-import { PART_LABELS, SCORED_PARTS } from "@/lib/ciputra/champion"
+import { SCORED_PARTS } from "@/lib/ciputra/champion"
 import type { ChampionEntry } from "@/lib/ciputra/results"
 import { cn } from "@/lib/utils"
 
-import {
-  RESULTS_FORMULA,
-  useChampionResults,
-} from "../_hooks/use-champion-results"
+import { useChampionResults } from "../_hooks/use-champion-results"
+import { useChampionCopy } from "../_hooks/use-champion-copy"
 
 import { Mascot } from "./mascot"
 
@@ -25,11 +23,12 @@ function Breakdown({
   entry: ChampionEntry
   className?: string
 }) {
+  const { partLabels } = useChampionCopy()
   return (
     <dl className={cn("flex gap-5 text-sm", className)}>
       {SCORED_PARTS.map((part) => (
         <div key={part}>
-          <dt className="opacity-70">{PART_LABELS[part]}</dt>
+          <dt className="opacity-70">{partLabels[part]}</dt>
           <dd className="font-mono tabular-nums">{entry.points[part]}</dd>
         </div>
       ))}
@@ -91,7 +90,7 @@ function Row({ entry, companies }: EntryProps) {
 }
 
 export function ResultsView({ className }: { className?: string }) {
-  const { champion, rest, companies } = useChampionResults()
+  const { champion, rest, companies, formula } = useChampionResults()
 
   return (
     <div
@@ -101,7 +100,7 @@ export function ResultsView({ className }: { className?: string }) {
         <h1 className="font-serif text-5xl font-normal tracking-[-0.025em] md:text-6xl">
           And the champion is…
         </h1>
-        <p className="text-muted-foreground">{RESULTS_FORMULA}</p>
+        <p className="text-muted-foreground">{formula}</p>
       </header>
       {!champion ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">

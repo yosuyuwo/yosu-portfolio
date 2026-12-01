@@ -1,6 +1,7 @@
 import { slideStepCount } from "@/lib/ciputra/deck"
 import { handoutSlides } from "@/lib/ciputra/handout"
-import { SLIDES } from "@/server/ciputra/slides"
+import { getSlides } from "@/server/ciputra/decks"
+import { requireRequestSite } from "@/server/ciputra/site"
 
 import { SlideStage } from "../../../_components/slide-stage"
 import type { StageQuizRound } from "../../../_components/stage-quiz"
@@ -8,8 +9,8 @@ import type { StageQuizRound } from "../../../_components/stage-quiz"
 const SLIDE_PAGE = "@page{size:1280px 720px;margin:0}"
 const ANSWER_ONLY: StageQuizRound = { answers: [], teams: [], isRevealed: true }
 
-export function SlidesDeck() {
-  const slides = handoutSlides(SLIDES)
+export async function SlidesDeck() {
+  const slides = handoutSlides(getSlides(await requireRequestSite()))
 
   return (
     <>

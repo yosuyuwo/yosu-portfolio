@@ -1,6 +1,6 @@
 import { getCiputraDb } from "@/server/ciputra/db"
 import { purgeSession } from "@/server/ciputra/purge"
-import { parseSiteArg } from "@/server/ciputra/site"
+import { parseSiteArg } from "@/lib/ciputra/host"
 
 if (process.argv[2] !== "--yes") {
   throw new Error(
@@ -10,5 +10,7 @@ if (process.argv[2] !== "--yes") {
 
 const site = parseSiteArg(process.argv[3])
 const { removedFiles } = await purgeSession(getCiputraDb(site))
-console.log(`${site} session data deleted. Removed ${removedFiles} uploaded files.`)
+console.log(
+  `${site} session data deleted. Removed ${removedFiles} uploaded files.`
+)
 process.exit(0)

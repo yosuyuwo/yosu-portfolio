@@ -29,7 +29,7 @@ import {
   readQuizRound,
 } from "../quiz"
 import { notifyLive } from "../realtime"
-import { SLIDES } from "../slides"
+import { getSlides } from "../decks"
 import { openSession, readState, updateProgress, updateState } from "../state"
 
 export const presenterLiveRouter = createTRPCRouter({
@@ -38,7 +38,7 @@ export const presenterLiveRouter = createTRPCRouter({
     return {
       state,
       sessionCode: state.isJoiningOpen ? state.sessionCode : null,
-      slides: SLIDES,
+      slides: getSlides(ctx.site),
       polls: await readPolls(ctx.db, state.sessionCode),
       serverNow: new Date().toISOString(),
     }
@@ -59,7 +59,9 @@ export const presenterLiveRouter = createTRPCRouter({
     .input(z.object({ slideId: z.string().min(1).max(60) }))
     .query(async ({ ctx, input }) => {
       const state = await readState(ctx.db)
-      const slide = SLIDES.find((item) => item.id === input.slideId)
+      const slide = getSlides(ctx.site).find(
+        (item) => item.id === input.slideId
+      )
       if (slide?.poll?.kind !== "quiz") {
         throw new TRPCError({ code: "NOT_FOUND" })
       }
@@ -77,7 +79,9 @@ export const presenterLiveRouter = createTRPCRouter({
     .input(z.object({ slideId: z.string().min(1).max(60) }))
     .query(async ({ ctx, input }) => {
       const state = await readState(ctx.db)
-      const slide = SLIDES.find((item) => item.id === input.slideId)
+      const slide = getSlides(ctx.site).find(
+        (item) => item.id === input.slideId
+      )
       if (slide?.poll?.kind === "quiz") {
         return countQuizChoices(
           await listQuizAnswers(ctx.db, state.sessionCode, input.slideId)
@@ -157,17 +161,20 @@ export const presenterLiveRouter = createTRPCRouter({
     .input(setSlideInput)
     .mutation(async ({ ctx, input }) => {
       const state = await readState(ctx.db)
-      const move = moveToSlide(state, input.index, SLIDES.length)
+      const move = moveToSlide(state, input.index, getSlides(ctx.site).length)
       const next = await updateProgress(ctx.db, state.sessionCode, {
         slide_index: move.slideIndex,
-        slide_step: clampSlideStep(SLIDES[move.slideIndex], input.step ?? 0),
+        slide_step: clampSlideStep(
+          getSlides(ctx.site)[move.slideIndex],
+          input.step ?? 0
+        ),
         max_slide_reached: move.maxSlideReached,
         screen: "slide",
       })
       if (state.phase !== "slides") {
         await updateState(ctx.db, { phase: "slides" })
       }
-      const target = SLIDES[move.slideIndex]
+      const target = getSlides(ctx.site)[move.slideIndex]
       if (target?.poll?.kind === "quiz") {
         await markQuizOpened(ctx.db, state.sessionCode, target.id)
       }
@@ -189,7 +196,11 @@ export const presenterLiveRouter = createTRPCRouter({
   setPoll: presenterProcedure
     .input(setPollInput)
     .mutation(async ({ ctx, input }) => {
-      if (!SLIDES.some((slide) => slide.id === input.slideId && slide.poll)) {
+      if (
+        !getSlides(ctx.site).some(
+          (slide) => slide.id === input.slideId && slide.poll
+        )
+      ) {
         throw new TRPCError({ code: "NOT_FOUND" })
       }
       const state = await readState(ctx.db)

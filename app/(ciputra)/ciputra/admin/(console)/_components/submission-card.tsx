@@ -7,17 +7,39 @@ import type { AppRouter } from "@/server/trpc/root"
 import { cn } from "@/lib/utils"
 
 import { Mascot } from "../../../_components/mascot"
+import { useSubmissionCopy } from "../../../_hooks/use-submission-copy"
 import { JudgeScorecard } from "./judge-scorecard"
 
 export type SubmissionEntry =
   inferRouterOutputs<AppRouter>["ciputra"]["judging"]["submissions"][number]
 
-function Detail({ label, value }: { label: string; value: string }) {
+function Detail({
+  label,
+  value,
+  isLink = false,
+}: {
+  label: string
+  value: string
+  isLink?: boolean
+}) {
   if (!value) return null
   return (
     <div>
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 whitespace-pre-line">{value}</dd>
+      <dd className="mt-0.5 whitespace-pre-line">
+        {isLink && value.startsWith("https://") ? (
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 break-all text-brand hover:underline"
+          >
+            {value} <ExternalLink className="size-3 shrink-0" />
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   )
 }
@@ -29,6 +51,7 @@ export function SubmissionCard({
   entry: SubmissionEntry
   className?: string
 }) {
+  const copy = useSubmissionCopy()
   return (
     <section className={cn("rounded-2xl border bg-card p-6", className)}>
       <header className="flex items-center gap-3">
@@ -46,14 +69,21 @@ export function SubmissionCard({
       {fields && (
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           <dl className="flex flex-col gap-3 text-sm">
-            <Detail label="Problem" value={fields.problem} />
-            <Detail label="Pricing" value={fields.pricing} />
-            <Detail label="Pitch script" value={fields.pitchScript} />
+            <Detail
+              label={copy.fields.pricing.label}
+              value={fields.pricing}
+              isLink={copy.linkField === "pricing"}
+            />
+            <Detail label={copy.fields.problem.label} value={fields.problem} />
+            <Detail
+              label={copy.fields.pitchScript.label}
+              value={fields.pitchScript}
+            />
           </dl>
           <div className="flex flex-col gap-4 text-sm">
             <div>
               <h3 className="text-xs font-medium text-muted-foreground">
-                Best prompt
+                {copy.fields.bestPrompt.label}
               </h3>
               <p className="mt-1 rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed whitespace-pre-line">
                 {fields.bestPrompt || "Not filled in"}

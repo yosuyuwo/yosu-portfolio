@@ -1,4 +1,5 @@
 import type { Slide } from "./deck"
+import type { CiputraSite } from "./host"
 
 export const HACKATHON_SLIDE_IDS: readonly string[] = [
   "part-hackathon",
@@ -14,8 +15,20 @@ export type CheatsheetLang = (typeof CHEATSHEET_LANGS)[number]
 export const HANDOUT_PATH = "/handout"
 export const DOWNLOAD_SLIDES_FILE_PATH = "/download/slides/pdf"
 export const RENDER_SLIDES_PATH = "/download/slides/render"
-export const SLIDES_PDF_NAME = "AI-Fluency-Slides.pdf"
-export const SLIDES_PDF_KEY = `ciputra/${SLIDES_PDF_NAME}`
+const SLIDES_PDF_NAMES: Record<CiputraSite, string> = {
+  ciputra: "AI-Fluency-Slides.pdf",
+  uc: "Sebelum-Vibe-Coding-Slides.pdf",
+}
+
+export function slidesPdfName(site: CiputraSite): string {
+  return SLIDES_PDF_NAMES[site]
+}
+
+export function slidesPdfKey(site: CiputraSite): string {
+  return site === "ciputra"
+    ? `ciputra/${slidesPdfName(site)}`
+    : `ciputra/${site}/${slidesPdfName(site)}`
+}
 export const DOWNLOAD_SUMMARY_PATH = "/download/summary"
 
 export function handoutSlides(slides: readonly Slide[]): readonly Slide[] {

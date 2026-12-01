@@ -1,6 +1,7 @@
 import {
   JUDGE_VOTE_WEIGHT,
   PROMPT_ASPECTS,
+  RANK_POINTS,
   rankPoints,
   SCORED_PARTS,
   type JudgeRatings,
@@ -99,7 +100,8 @@ export function sharedRank(
 
 function partPoints(
   scored: Scored,
-  all: readonly Scored[]
+  all: readonly Scored[],
+  points: Record<ScoredPart, readonly number[]>
 ): Record<ScoredPart, number> {
   return Object.fromEntries(
     SCORED_PARTS.map((part) => {
@@ -107,7 +109,7 @@ function partPoints(
         scored.averages[part],
         all.map((other) => other.averages[part])
       )
-      return [part, rankPoints(part, rank)]
+      return [part, rankPoints(part, rank, points)]
     })
   ) as Record<ScoredPart, number>
 }
@@ -125,17 +127,21 @@ export function rankChampion(
   teams: readonly ResultTeam[],
   votes: readonly PeerVote[],
   judges: readonly JudgeScore[],
-  quizTotals: Readonly<Record<string, number>> = {}
+  quizTotals: Readonly<Record<string, number>> = {},
+  points: Record<ScoredPart, readonly number[]> = RANK_POINTS
 ): ChampionEntry[] {
   const scored = teams.map((team) => scoreTeam(team, votes, judges))
   const entries = scored.map((item): ChampionEntry => {
-    const points = partPoints(item, scored)
+    const partScores = partPoints(item, scored, points)
     const quiz = quizTotals[item.team.id] ?? 0
-    const total = SCORED_PARTS.reduce((sum, part) => sum + points[part], quiz)
+    const total = SCORED_PARTS.reduce(
+      (sum, part) => sum + partScores[part],
+      quiz
+    )
     return {
       team: item.team,
       ...item.averages,
-      points,
+      points: partScores,
       quiz,
       peerVotes: item.peerVotes,
       judgeVotes: item.judgeVotes,

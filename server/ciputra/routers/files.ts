@@ -317,7 +317,9 @@ export const filesRouter = createTRPCRouter({
       )
       const signed = unwrap(
         "sign upload",
-        await ctx.db.storage.from(filesBucket(ctx.db)).createSignedUploadUrl(path)
+        await ctx.db.storage
+          .from(filesBucket(ctx.db))
+          .createSignedUploadUrl(path)
       )
       return { fileId: file.id, path: signed.path, token: signed.token }
     }),

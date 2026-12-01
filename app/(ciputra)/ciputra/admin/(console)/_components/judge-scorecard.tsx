@@ -10,8 +10,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   JUDGE_ASPECTS,
   JUDGE_VOTE_WEIGHT,
-  PEER_ASPECTS,
-  PROMPT_ASPECTS,
   RATING_MAX,
   RATING_MIN,
   type JudgeRatings,
@@ -19,9 +17,14 @@ import {
 import { useTRPC } from "@/lib/trpc/client"
 
 import { quickNotify } from "../../../_components/quick-notification"
+import { useChampionCopy } from "../../../_hooks/use-champion-copy"
 import { errorMessage } from "../../../_lib/errors"
 
-type Aspect = (typeof JUDGE_ASPECTS)[number]
+type Aspect = {
+  id: (typeof JUDGE_ASPECTS)[number]["id"]
+  label: string
+  hint: string
+}
 type Draft = Record<Aspect["id"], number | null>
 
 const POINTS = Array.from(
@@ -94,6 +97,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<Draft>(saved ?? EMPTY)
+  const { peerAspects, promptAspects } = useChampionCopy()
   const save = useMutation(
     trpc.ciputra.judging.score.mutationOptions({
       onSuccess: () => {
@@ -140,7 +144,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
           Same as the classmates&apos; ballot. Yours counts as{" "}
           {JUDGE_VOTE_WEIGHT} votes.
         </p>
-        {PEER_ASPECTS.map((aspect) => (
+        {peerAspects.map((aspect) => (
           <AspectRow
             key={aspect.id}
             aspect={aspect}
@@ -153,7 +157,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
         <p className="text-xs text-muted-foreground">
           Prompt, judges only. Read the best prompt and the chat links.
         </p>
-        {PROMPT_ASPECTS.map((aspect) => (
+        {promptAspects.map((aspect) => (
           <AspectRow
             key={aspect.id}
             aspect={aspect}

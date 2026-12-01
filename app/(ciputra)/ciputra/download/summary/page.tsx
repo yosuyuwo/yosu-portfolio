@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound, redirect } from "next/navigation"
 
 import { TEAM_PATH } from "@/lib/ciputra/presenter"
+import { submissionCopy } from "@/lib/ciputra/submission-copy"
 import { getCiputraDb } from "@/server/ciputra/db"
 import { requireRequestSite } from "@/server/ciputra/site"
 import { loadTeamSummary } from "@/server/ciputra/team-summary"
@@ -26,17 +27,15 @@ export default async function SummaryDownloadPage({ searchParams }: Props) {
   if (viewer.kind === "student" && !teamId) redirect(TEAM_PATH)
   if (typeof teamId !== "string" || !UUID.test(teamId)) notFound()
 
-  const summary = await loadTeamSummary(
-    getCiputraDb(await requireRequestSite()),
-    teamId
-  )
+  const site = await requireRequestSite()
+  const summary = await loadTeamSummary(getCiputraDb(site), teamId)
   if (!summary) notFound()
 
   return (
     <>
       <style>{A4_PAGE}</style>
       <PrintToolbar title={`${summary.team.name}: hackathon summary`} />
-      <TeamSummarySheet summary={summary} />
+      <TeamSummarySheet summary={summary} copy={submissionCopy(site)} />
     </>
   )
 }

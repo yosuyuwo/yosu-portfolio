@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation"
 
 import { cdnUrl } from "@/lib/cdn"
-import { SLIDES_PDF_KEY } from "@/lib/ciputra/handout"
+import { slidesPdfKey } from "@/lib/ciputra/handout"
+import { requireRequestSite } from "@/server/ciputra/site"
 
 import { requireHandoutViewer } from "../../_lib/require-handout-viewer"
 
 export async function GET() {
   await requireHandoutViewer()
-  redirect(cdnUrl(SLIDES_PDF_KEY))
+  redirect(cdnUrl(slidesPdfKey(await requireRequestSite())))
 }

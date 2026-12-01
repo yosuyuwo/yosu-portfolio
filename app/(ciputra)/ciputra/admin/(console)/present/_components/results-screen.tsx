@@ -1,15 +1,13 @@
 "use client"
 
-import { PART_LABELS, SCORED_PARTS } from "@/lib/ciputra/champion"
+import { SCORED_PARTS } from "@/lib/ciputra/champion"
 import type { ChampionEntry } from "@/lib/ciputra/results"
 import { cn } from "@/lib/utils"
 
 import { Mascot } from "../../../../_components/mascot"
 import { StageFrame, STAGE_DISPLAY } from "../../../../_components/stage-frame"
-import {
-  RESULTS_FORMULA,
-  useChampionResults,
-} from "../../../../_hooks/use-champion-results"
+import { useChampionResults } from "../../../../_hooks/use-champion-results"
+import { useChampionCopy } from "../../../../_hooks/use-champion-copy"
 
 type EntryProps = {
   entry: ChampionEntry
@@ -17,9 +15,10 @@ type EntryProps = {
 }
 
 function Breakdown({ entry }: { entry: ChampionEntry }) {
+  const { partLabels } = useChampionCopy()
   const parts = [
     ...SCORED_PARTS.map((part) => ({
-      label: PART_LABELS[part],
+      label: partLabels[part],
       value: entry.points[part],
     })),
     { label: "Quiz", value: entry.quiz },
@@ -83,7 +82,7 @@ function Row({ entry, name }: EntryProps) {
 }
 
 export function ResultsScreen() {
-  const { champion, rest, companies } = useChampionResults()
+  const { champion, rest, companies, formula } = useChampionResults()
   const nameOf = (entry: ChampionEntry) =>
     companies[entry.team.id] ?? entry.team.name
 
@@ -109,7 +108,7 @@ export function ResultsScreen() {
           <h1 className={cn(STAGE_DISPLAY, "text-[3.4cqw] leading-none")}>
             And the champion is…
           </h1>
-          <p className="text-[1cqw] text-muted-foreground">{RESULTS_FORMULA}</p>
+          <p className="text-[1cqw] text-muted-foreground">{formula}</p>
         </div>
         <Champion entry={champion} name={nameOf(champion)} />
         <ol className="flex min-h-0 flex-col gap-[1cqw] overflow-hidden">

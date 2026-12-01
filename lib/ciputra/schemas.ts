@@ -63,12 +63,12 @@ export const setSessionCodeInput = z.object({
 const fileId = z.uuid().nullable()
 
 export const submissionFields = z.object({
-  companyName: required("Brand name", 80),
-  problem: required("The gap", 400),
-  targetCountry: required("Target customer", 60),
-  pricing: required("Price and positioning", 200),
+  companyName: required("A name", 80),
+  problem: required("This field", 400),
+  targetCountry: required("This field", 60),
+  pricing: required("This field", 200),
   pitchScript: trimmed(4000),
-  bestPrompt: required("Your best prompt", MAX_BEST_PROMPT),
+  bestPrompt: required("Your prompt", MAX_BEST_PROMPT),
   shareLinks: z.array(shareLinkSchema).max(MAX_SHARE_LINKS),
   pitchFileId: fileId,
   logoFileId: fileId,

@@ -50,3 +50,18 @@ export function resolveCiputraSite(
     null
   )
 }
+
+export function parseSiteArg(value: string | undefined): CiputraSite {
+  if (value === undefined || value === "ciputra") return "ciputra"
+  if (value === "uc") return "uc"
+  throw new Error(`Unknown site "${value}". Use "ciputra" or "uc".`)
+}
+
+const SITE_TITLES: Record<CiputraSite, string> = {
+  ciputra: "AI Fluency",
+  uc: "Sebelum Vibe Coding",
+}
+
+export function siteTitle(site: CiputraSite): string {
+  return SITE_TITLES[site]
+}

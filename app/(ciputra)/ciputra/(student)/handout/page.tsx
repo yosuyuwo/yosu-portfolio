@@ -19,7 +19,7 @@ export default function HandoutPage() {
         summary={
           <DownloadCard
             title="Your hackathon summary"
-            description="Your team's brand, positioning, pitch, chat links and notes."
+            description="Your team's submission, pitch, chat links and notes."
           >
             <DownloadLink href={teamSummaryPath()}>Summary PDF</DownloadLink>
           </DownloadCard>
