@@ -5,6 +5,7 @@ import { admin, username } from "better-auth/plugins"
 import { adminAc, defaultAc, userAc } from "better-auth/plugins/admin/access"
 import { Pool } from "pg"
 
+import { ciputraSiteUrls, type CiputraSite } from "@/lib/ciputra/host"
 import { PRESENTER_COOKIE_PREFIX } from "@/lib/ciputra/presenter"
 
 import { requireEnv } from "./db"
@@ -18,9 +19,12 @@ const MAX_SIGN_IN_ATTEMPTS = 8
 
 const judgeAc = defaultAc.newRole({ user: [], session: [] })
 
-function createAuth() {
+function createAuth(site: CiputraSite) {
   return betterAuth({
-    baseURL: requireEnv("CIPUTRA_URL"),
+    baseURL: requireEnv(
+      site === "uc" ? "UC_URL" : "CIPUTRA_URL",
+      ciputraSiteUrls()[site]
+    ),
     secret: requireEnv("CIPUTRA_AUTH_SECRET"),
     database: new Pool({
       connectionString: requireEnv("CIPUTRA_AUTH_DATABASE_URL"),
@@ -68,10 +72,15 @@ function createAuth() {
   })
 }
 
-let sharedAuth: ReturnType<typeof createAuth> | null = null
+type CiputraAuth = ReturnType<typeof createAuth>
+
+const authBySite = new Map<CiputraSite, CiputraAuth>()
 
 // lazy so the portfolio still builds and runs on deployments without this site's env vars
-export function getAuth() {
-  sharedAuth ??= createAuth()
-  return sharedAuth
+export function getAuth(site: CiputraSite): CiputraAuth {
+  const existing = authBySite.get(site)
+  if (existing) return existing
+  const auth = createAuth(site)
+  authBySite.set(site, auth)
+  return auth
 }

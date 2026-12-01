@@ -17,7 +17,7 @@ export default async function AdminResultsPage() {
         title={ADMIN_PAGES.results.title}
         description={ADMIN_PAGES.results.description}
       />
-      <ResultsPageView siteHost={siteHost()} />
+      <ResultsPageView siteHost={await siteHost()} />
     </div>
   )
 }

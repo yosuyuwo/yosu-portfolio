@@ -1,28 +1,35 @@
 import "server-only"
 
+import type { CiputraSite } from "@/lib/ciputra/host"
 import {
-  LIVE_CHANNEL,
+  liveChannel,
   teamChannel,
   type LiveEvent,
   type TeamEvent,
 } from "@/lib/ciputra/session"
 
 import { getCiputraDb } from "./db"
+import { getRequestSite } from "./site"
 
 // see docs/adr/0003-ciputra-realtime-signals-only.md
-async function send(channelName: string, event: string): Promise<void> {
+async function send(
+  channelName: (site: CiputraSite) => string,
+  event: string
+): Promise<void> {
   try {
-    const channel = getCiputraDb().channel(channelName)
+    const site = await getRequestSite()
+    if (!site) return
+    const channel = getCiputraDb(site).channel(channelName(site))
     await channel.httpSend(event, { at: Date.now() })
   } catch (error) {
-    console.error("[ciputra] realtime signal failed", channelName, event, error)
+    console.error("[ciputra] realtime signal failed", event, error)
   }
 }
 
 export function notifyLive(event: LiveEvent): Promise<void> {
-  return send(LIVE_CHANNEL, event)
+  return send(liveChannel, event)
 }
 
 export function notifyTeam(teamId: string, event: TeamEvent): Promise<void> {
-  return send(teamChannel(teamId), event)
+  return send(() => teamChannel(teamId), event)
 }

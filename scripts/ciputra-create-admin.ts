@@ -23,7 +23,8 @@ if (!isStaffRole(rawRole)) {
 const username = rawUsername.trim().toLowerCase()
 
 // Better Auth needs an email column; this placeholder is never mailed or shown
-await getAuth().api.createUser({
+// both sites share the presenter accounts, so either site's auth can create one
+await getAuth("ciputra").api.createUser({
   body: {
     email: `${username}@presenter.invalid`,
     password,

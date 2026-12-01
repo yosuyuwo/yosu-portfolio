@@ -22,7 +22,7 @@ import {
 } from "@/lib/ciputra/schemas"
 import { createTRPCRouter } from "@/server/trpc/init"
 
-import { FILES_BUCKET, type CiputraDb } from "../db"
+import { filesBucket, type CiputraDb } from "../db"
 import {
   assertOk,
   enforceRateLimit,
@@ -317,7 +317,7 @@ export const filesRouter = createTRPCRouter({
       )
       const signed = unwrap(
         "sign upload",
-        await ctx.db.storage.from(FILES_BUCKET).createSignedUploadUrl(path)
+        await ctx.db.storage.from(filesBucket(ctx.db)).createSignedUploadUrl(path)
       )
       return { fileId: file.id, path: signed.path, token: signed.token }
     }),
@@ -331,7 +331,7 @@ export const filesRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND" })
 
       const { data: stored, error } = await ctx.db.storage
-        .from(FILES_BUCKET)
+        .from(filesBucket(ctx.db))
         .info(file.storage_path)
       const actualSize = stored?.size ?? 0
       const problem = error

@@ -31,3 +31,22 @@ export function toCiputraRoutePath(pathname: string): string {
     ? CIPUTRA_ROUTE_PREFIX
     : `${CIPUTRA_ROUTE_PREFIX}${pathname}`
 }
+
+export const CIPUTRA_SITES = ["ciputra", "uc"] as const
+export type CiputraSite = (typeof CIPUTRA_SITES)[number]
+
+export type CiputraSiteUrls = Record<CiputraSite, string | undefined>
+
+export function ciputraSiteUrls(): CiputraSiteUrls {
+  return { ciputra: process.env.CIPUTRA_URL, uc: process.env.UC_URL }
+}
+
+export function resolveCiputraSite(
+  hostHeader: string | null,
+  siteUrls: CiputraSiteUrls
+): CiputraSite | null {
+  return (
+    CIPUTRA_SITES.find((site) => isCiputraHost(hostHeader, siteUrls[site])) ??
+    null
+  )
+}

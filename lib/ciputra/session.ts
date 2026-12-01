@@ -1,4 +1,5 @@
 import type { SlideTone } from "./deck"
+import type { CiputraSite } from "./host"
 
 export const PHASES = ["slides", "hackathon", "pitching", "reveal"] as const
 
@@ -46,7 +47,9 @@ export type SessionState = {
   timerSeconds: number | null
 }
 
-export const LIVE_CHANNEL = "ciputra:session"
+export function liveChannel(site: CiputraSite): string {
+  return `${site}:session`
+}
 
 export function teamChannel(teamId: string): string {
   return `ciputra:team:${teamId}`

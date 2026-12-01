@@ -1,6 +1,6 @@
 import "server-only"
 
-import { FILES_BUCKET, type CiputraDb } from "./db"
+import { filesBucket, type CiputraDb } from "./db"
 import { failInternal } from "./procedures"
 
 const SIGNED_URL_SECONDS = 600
@@ -12,7 +12,7 @@ export async function signedDownloadUrls(
 ): Promise<Map<string, string>> {
   if (paths.length === 0) return new Map()
   const { data, error } = await db.storage
-    .from(FILES_BUCKET)
+    .from(filesBucket(db))
     .createSignedUrls([...paths], SIGNED_URL_SECONDS)
   if (error) failInternal("sign download urls", error)
   return new Map(
@@ -29,13 +29,13 @@ export async function removeObjects(
   paths: readonly string[]
 ): Promise<void> {
   if (paths.length === 0) return
-  const { error } = await db.storage.from(FILES_BUCKET).remove([...paths])
+  const { error } = await db.storage.from(filesBucket(db)).remove([...paths])
   if (error) failInternal("remove storage objects", error)
 }
 
 async function listFolder(db: CiputraDb, prefix: string): Promise<string[]> {
   const { data, error } = await db.storage
-    .from(FILES_BUCKET)
+    .from(filesBucket(db))
     .list(prefix, { limit: LIST_PAGE_SIZE })
   if (error) failInternal("list storage", error)
   const entries = data ?? []

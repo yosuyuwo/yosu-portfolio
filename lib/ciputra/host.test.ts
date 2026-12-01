@@ -1,7 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { isCiputraHost, isCiputraRoutePath, toCiputraRoutePath } from "./host"
+import {
+  isCiputraHost,
+  isCiputraRoutePath,
+  resolveCiputraSite,
+  toCiputraRoutePath,
+} from "./host"
 
 const SITE_URL = "https://ciputra.example.com"
 
@@ -27,4 +32,18 @@ test("maps public paths onto the internal route group once", () => {
   assert.equal(toCiputraRoutePath("/"), "/ciputra")
   assert.equal(toCiputraRoutePath("/material"), "/ciputra/material")
   assert.equal(toCiputraRoutePath("/ciputra/material"), "/ciputra/material")
+})
+
+test("resolves which session site a host belongs to", () => {
+  const urls = {
+    ciputra: "https://ciputra.example.com",
+    uc: "https://uc.example.com",
+  }
+  assert.equal(resolveCiputraSite("ciputra.example.com", urls), "ciputra")
+  assert.equal(resolveCiputraSite("UC.example.com:3002", urls), "uc")
+  assert.equal(resolveCiputraSite("example.com", urls), null)
+  assert.equal(
+    resolveCiputraSite("uc.example.com", { ciputra: urls.ciputra, uc: undefined }),
+    null
+  )
 })

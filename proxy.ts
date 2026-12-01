@@ -2,8 +2,9 @@ import { getSessionCookie } from "better-auth/cookies"
 import { NextResponse, type NextRequest } from "next/server"
 
 import {
-  isCiputraHost,
+  ciputraSiteUrls,
   isCiputraRoutePath,
+  resolveCiputraSite,
   toCiputraRoutePath,
 } from "@/lib/ciputra/host"
 import {
@@ -36,7 +37,7 @@ function handleCiputraRequest(request: NextRequest): NextResponse {
 }
 
 export function proxy(request: NextRequest) {
-  if (isCiputraHost(request.headers.get("host"), process.env.CIPUTRA_URL)) {
+  if (resolveCiputraSite(request.headers.get("host"), ciputraSiteUrls())) {
     return handleCiputraRequest(request)
   }
   if (isCiputraRoutePath(request.nextUrl.pathname)) {

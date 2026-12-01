@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 
 import { TEAM_PATH } from "@/lib/ciputra/presenter"
 import { getCiputraDb } from "@/server/ciputra/db"
+import { requireRequestSite } from "@/server/ciputra/site"
 import { loadTeamSummary } from "@/server/ciputra/team-summary"
 
 import { PrintToolbar } from "../_components/print-toolbar"
@@ -25,7 +26,10 @@ export default async function SummaryDownloadPage({ searchParams }: Props) {
   if (viewer.kind === "student" && !teamId) redirect(TEAM_PATH)
   if (typeof teamId !== "string" || !UUID.test(teamId)) notFound()
 
-  const summary = await loadTeamSummary(getCiputraDb(), teamId)
+  const summary = await loadTeamSummary(
+    getCiputraDb(await requireRequestSite()),
+    teamId
+  )
   if (!summary) notFound()
 
   return (

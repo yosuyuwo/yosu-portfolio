@@ -18,4 +18,12 @@
 
 Older databases: run `supabase/ciputra-hackathon-visible.sql`, `supabase/ciputra-drop-team-code.sql`, `supabase/ciputra-slide-steps.sql`, `supabase/ciputra-present-screen.sql`, `supabase/ciputra-sessions.sql`, `supabase/ciputra-quiz.sql` and `supabase/ciputra-timer-style.sql` once.
 
-After the event, delete every row with `pnpm ciputra:purge`.
+## Second host (uc)
+
+The same app also answers on `UC_URL` with its own deck and its own data: the `uc` Postgres schema mirrors `public.ciputra_*`, uploads go to the `uc-files` bucket, and the live channel is `uc:session`. Presenter logins are shared between both hosts.
+
+1. Run `supabase/ciputra-uc.sql`.
+2. Supabase → Project Settings → Data API → Exposed schemas: add `uc`.
+3. Set `UC_URL` (local: `http://uc.localhost:3002`) and add the domain to the Vercel project.
+
+After the event, delete every row with `pnpm ciputra:purge --yes` (ciputra) and `pnpm ciputra:purge --yes uc`.

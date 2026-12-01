@@ -7,6 +7,7 @@ import {
   STUDENT_HOME_PATH,
   TEAM_PATH,
 } from "@/lib/ciputra/presenter"
+import { requireRequestSite } from "@/server/ciputra/site"
 import { getVisitor } from "@/server/ciputra/viewer"
 
 import { BRAND_LOCKUP_LABEL, BrandLockup } from "../_components/brand-lockup"
@@ -25,10 +26,11 @@ export default async function StudentLayout({
   if (!visitor) redirect(JOIN_PATH)
   if (!visitor.team) redirect(TEAM_PATH)
   const student = { ...visitor, team: visitor.team }
+  const site = await requireRequestSite()
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip [--bottom-nav:0rem] has-[[data-bottom-nav]]:[--bottom-nav:4rem]">
-      <LiveSync teamId={student.team.id} />
+      <LiveSync site={site} teamId={student.team.id} />
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
         <PhaseBanner />
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-8">

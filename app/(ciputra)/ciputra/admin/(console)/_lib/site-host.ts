@@ -1,8 +1,12 @@
 import "server-only"
 
-export function siteHost(): string {
+import { ciputraSiteUrls } from "@/lib/ciputra/host"
+import { requireRequestSite } from "@/server/ciputra/site"
+
+export async function siteHost(): Promise<string> {
+  const siteUrl = ciputraSiteUrls()[await requireRequestSite()]
   try {
-    return new URL(process.env.CIPUTRA_URL ?? "").host
+    return new URL(siteUrl ?? "").host
   } catch {
     return "this site"
   }
