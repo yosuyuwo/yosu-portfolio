@@ -33,10 +33,9 @@ const KONTEKS: ChatMark = { label: "Konteks", accent: "violet" }
 const TUGAS: ChatMark = { label: "Tugas", accent: "amber" }
 const FORMAT: ChatMark = { label: "Format", accent: "rose" }
 
-const BRIEF: ChatMark = { label: "Brief", accent: "blue" }
-const PEMBELI: ChatMark = { label: "Pembeli", accent: "violet" }
-const ISI: ChatMark = { label: "Isi", accent: "amber" }
-const FEEL: ChatMark = { label: "Tema & feel", accent: "rose" }
+const POSISI: ChatMark = { label: "Posisi", accent: "blue" }
+const DIDAPAT: ChatMark = { label: "Yang didapat", accent: "violet" }
+const FEEL: ChatMark = { label: "Feel", accent: "amber" }
 
 const KALA_CONTEXT =
   "Kala Keramik, studio keramik kecil di Surabaya. Workshop bikin mug tiap Sabtu, 3 jam, Rp350 ribu, 8 kursi. Booking lewat WhatsApp."
@@ -108,16 +107,12 @@ const BUILD_ASK: ChatMessage = {
   from: "user",
   parts: [
     {
-      text: "Halaman booking workshop Kala Keramik. Satu tujuan: pengunjung booking lewat tombol WhatsApp.",
-      mark: BRIEF,
+      text: "Halaman booking workshop Kala Keramik, buat Nadia, 26, yang cari kegiatan Sabtu bareng sahabatnya. Bedanya: kelas pemula, 3 jam tanpa HP, pulang bawa mug sendiri. Satu tujuan: booking lewat tombol WhatsApp.",
+      mark: POSISI,
     },
     {
-      text: "Buat Nadia, 26, karyawan di Surabaya yang cari kegiatan Sabtu bareng sahabatnya.",
-      mark: PEMBELI,
-    },
-    {
-      text: "Pakai teks ini apa adanya: judul, 3 alasan ikut, jadwal dan harga, FAQ, tombol.",
-      mark: ISI,
+      text: "Pakai susunan dan teks ini apa adanya: judul, jadwal dan harga, yang kamu dapat, FAQ, tombol.",
+      mark: DIDAPAT,
     },
     {
       text: "Hangat, buatan tangan, tenang. Terracotta, krem dan hijau sage. Judul serif, banyak ruang kosong, foto tangan berlumur tanah liat.",
@@ -488,7 +483,7 @@ export const UC_SLIDES: readonly Slide[] = [
       },
       {
         kind: "callout",
-        text: "Skill copywriting, brief dan tema sudah ada di tab Handout. Tinggal salin.",
+        text: "Skill tiap langkah, dari posisi sampai cek hasil, sudah ada di tab Handout. Tinggal salin.",
       },
     ],
     notes:
@@ -563,7 +558,7 @@ export const UC_SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "lead",
-        text: "Empat bahan yang saya siapkan dulu. Baru setelah itu satu prompt build.",
+        text: "Empat langkah yang saya kerjakan dulu. Tiap langkah dipakai langkah berikutnya.",
       },
       {
         kind: "figure",
@@ -574,92 +569,59 @@ export const UC_SLIDES: readonly Slide[] = [
       { kind: "map", items: PARTS, active: 0 },
     ],
     notes:
-      "Sampul bagian kedua dari cara kerja. Keempat bahan ini yang nanti dikerjakan tiap tim di hackathon. Sepuluh detik.",
+      "Sampul bagian kedua dari cara kerja. Gambarnya pas: cari slot kosong di rak pesaing dulu, baru bikin kotaknya. Keempat langkah ini yang nanti dikerjakan tiap tim di hackathon. Sepuluh detik.",
   },
   {
     id: "prep-steps",
-    title: "Empat bahan, satu prompt build",
+    title: "Empat langkah, tiap langkah dipakai berikutnya",
     blocks: [
       {
         kind: "framework",
         items: [
           {
-            label: "Brief",
+            label: "Posisi",
             accent: "blue",
-            text: "Apa yang dijual, dan satu hal yang harus dilakukan pengunjung.",
-            example: "Booking workshop lewat WhatsApp.",
+            text: "Siapa pembelinya, dan apa bedamu dari pesaing.",
+            example: "Kelas pemula, pulang bawa mug sendiri.",
           },
           {
-            label: "Pembeli",
+            label: "Yang didapat",
             accent: "violet",
-            text: "Satu orang yang jelas, bukan “anak muda 18–35”.",
-            example: "Nadia, 26, cari kegiatan Sabtu bareng sahabatnya.",
+            text: "Apa yang pembeli dapat, diurutkan, lalu jadi teks halaman.",
+            example: "Jadwal dan harga dulu, baru cerita studionya.",
           },
           {
-            label: "Isi",
+            label: "Feel",
             accent: "amber",
-            text: "Teks asli tiap bagian halaman, bukan lorem ipsum.",
-            example: "Dibikin pakai skill copywriter.",
+            text: "Tampilan yang cocok buat pembeli itu, dengan alasan.",
+            example: "Hangat dan tenang, karena Nadia cari Sabtu tanpa HP.",
           },
           {
-            label: "Tema & feel",
+            label: "Build",
             accent: "rose",
-            text: "Kata sifat, warna, huruf, dan 3 referensi.",
-            example: "Hangat, buatan tangan, tenang. Terracotta dan krem.",
+            text: "Satu prompt dari tiga langkah tadi, lalu cek hasilnya.",
+            example: "Claude Design, lalu skill Cek hasil.",
           },
         ],
       },
       {
         kind: "callout",
-        text: "Tiap bahan dibikin di chat sendiri, lalu disimpan di Files.",
+        text: "Tiap langkah punya skill di tab Handout. Hasilnya simpan di Files, lalu bawa ke langkah berikutnya.",
       },
     ],
     notes:
-      "Ini peta bagian ini; empat slide berikutnya satu bahan per slide. Tiap bahan di chat sendiri, sesuai slide context window tadi. Sekitar 1 menit.",
-  },
-  {
-    id: "prep-brief",
-    accent: "blue",
-    title: "Brief: satu halaman, satu tujuan",
-    blocks: [
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "Apa",
-            text: "Workshop bikin mug tiap Sabtu, 3 jam, Rp350 ribu, 8 kursi.",
-            example: "Fakta yang harus muncul di halaman.",
-          },
-          {
-            label: "Buat siapa",
-            text: "Orang yang cari kegiatan akhir pekan yang tenang dan beda.",
-            example: "Detailnya di bahan berikutnya.",
-          },
-          {
-            label: "Satu aksi",
-            text: "Pengunjung menekan tombol WhatsApp buat booking.",
-            example: "Semua bagian halaman mengarah ke sini.",
-          },
-        ],
-      },
-      {
-        kind: "callout",
-        text: "Kalau satu halaman punya lima tujuan, nggak ada yang jalan.",
-      },
-    ],
-    notes:
-      "Brief cukup tiga baris. Tujuannya satu aksi; AI cenderung menambah galeri, blog dan newsletter kalau tidak dibatasi. Tanya: kalau pengunjung cuma melakukan satu hal di halaman ini, apa? Sekitar 1 menit.",
+      "Ini peta bagian ini. Tekankan urutannya: posisi menentukan apa yang ditonjolkan, yang didapat menentukan isi halaman, feel diambil dari pembelinya. Kalau langsung lompat ke tampilan, AI pilih tampilan paling umum. Tiap langkah di chat sendiri, sesuai slide context window tadi. Sekitar 1 menit.",
   },
   {
     id: "prep-audience",
-    accent: "violet",
-    title: "Pembeli: biar AI yang wawancara kamu",
+    accent: "blue",
+    title: "Posisi: biar AI yang wawancara kamu dulu",
     blocks: [
       {
         kind: "chat",
         frames: [
           {
-            label: "Chat pembeli",
+            label: "Chat posisi",
             messages: [
               {
                 id: "ask",
@@ -679,7 +641,7 @@ export const UC_SLIDES: readonly Slide[] = [
             ],
           },
           {
-            label: "Chat pembeli",
+            label: "Chat posisi",
             note: "Setelah 5 jawaban, personanya datang dari pelanggan asli, bukan tebakan AI.",
             messages: [
               {
@@ -708,12 +670,85 @@ export const UC_SLIDES: readonly Slide[] = [
       },
     ],
     notes:
-      "Dua kali Next. Triknya: minta AI bertanya dulu, jangan langsung minta persona. Jawabanmu yang bikin personanya nyata. Pilih satu persona untuk halamannya; di sini Nadia. Sekitar 1,5 menit.",
+      "Langkah pertama: posisi dimulai dari pembelinya. Dua kali Next. Triknya: minta AI bertanya dulu, jangan langsung minta persona. Jawabanmu yang bikin personanya nyata. Pilih satu persona; di sini Nadia. Di skill Posisi, wawancara ini dan cek pesaing ada di satu chat. Sekitar 1,5 menit.",
+  },
+  {
+    id: "prep-position",
+    accent: "blue",
+    title: "Posisi: cari beda yang penting buat Nadia",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Pesaing",
+            text: "Cek 3 pesaing sendiri: harga, janji utama, keluhan pembelinya.",
+            example:
+              "Kelas lain Rp450 ribu, minimal 4 orang, jadwal nggak tetap.",
+          },
+          {
+            label: "Bedanya",
+            text: "Satu hal yang kamu punya dan mereka nggak, yang penting buat pembelimu.",
+            example: "Kelas pemula tiap Sabtu, boleh datang berdua.",
+          },
+          {
+            label: "Kalimat posisi",
+            text: "Buat Nadia yang cari Sabtu tanpa HP, Kala adalah workshop pemula yang pulang bawa mug sendiri, tidak seperti kelas yang minta pengalaman.",
+            example:
+              "Ganti Kala dengan nama pesaing. Masih cocok? Pertajam bedanya.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Pesaingnya dicek sendiri. AI gampang mengarang nama dan harga pesaing.",
+      },
+    ],
+    notes:
+      "Ini langkah yang bikin halamannya beda dari template: AI tahu apa yang harus ditonjolkan. Pesaing di sini karangan, sama seperti Kala. Di hackathon, mereka buka toko atau Instagram pesaing sendiri. Swap test: kalau kalimatnya tetap cocok setelah namanya diganti, bedanya belum ketemu. Sekitar 1,5 menit.",
+  },
+  {
+    id: "prep-offer",
+    accent: "violet",
+    title: "Yang didapat: urutkan dari yang paling ditanya Nadia",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Judul",
+            text: "Apa ini dan buat siapa, langsung di atas.",
+            example: "Bedanya dari kalimat posisi masuk ke sini.",
+          },
+          {
+            label: "Jadwal & harga",
+            text: "Tiap Sabtu, 3 jam, Rp350 ribu, 8 kursi.",
+            example: "Pertanyaan yang paling sering masuk DM.",
+          },
+          {
+            label: "Yang kamu dapat",
+            text: "Dipandu dari nol, semua bahan disiapkan, pulang bawa mug.",
+            example: "Menjawab: belum pernah pegang tanah liat, bisa?",
+          },
+          {
+            label: "Tombol",
+            text: "Satu tombol booking WhatsApp, diulang di akhir.",
+            example: "Semua bagian mengarah ke sini.",
+          },
+        ],
+      },
+      {
+        kind: "callout",
+        text: "Skill UI/UX menyusun urutannya. Skill copywriter menulis teksnya.",
+      },
+    ],
+    notes:
+      "Langkah kedua. Mulai dari apa yang pembeli dapat, bukan dari daftar bagian website. Urutannya ikut pertanyaan Nadia: dia mau tahu kapan dan berapa sebelum cerita studionya. AI cenderung menambah galeri, blog dan newsletter kalau tidak dibatasi. Sekitar 1,5 menit.",
   },
   {
     id: "prep-copy",
-    accent: "amber",
-    title: "Isi: teks asli dari skill copywriter",
+    accent: "violet",
+    title: "Yang didapat: teks asli dari skill copywriter",
     blocks: [
       {
         kind: "chat",
@@ -730,7 +765,7 @@ export const UC_SLIDES: readonly Slide[] = [
                 },
                 parts: [
                   {
-                    text: "Tulis isi halaman booking buat Nadia: judul, 3 alasan ikut, jadwal dan harga, 3 FAQ, tombol.",
+                    text: "Tulis teks buat susunan bagian tadi, buat Nadia.",
                     mark: TUGAS,
                   },
                 ],
@@ -743,11 +778,11 @@ export const UC_SLIDES: readonly Slide[] = [
                   columns: ["Bagian", "Teks"],
                   rows: [
                     ["Judul", "Sabtu ini, bikin mug sendiri"],
+                    ["Jadwal & harga", "Tiap Sabtu, 3 jam, Rp350 ribu"],
                     [
-                      "Alasan ikut",
-                      "3 jam tanpa HP · Ajak sahabat · Pulang bawa mug",
+                      "Yang kamu dapat",
+                      "Dipandu dari nol · Bahan disiapkan · Pulang bawa mug",
                     ],
-                    ["FAQ", "Belum pernah pegang tanah liat? Justru pas."],
                     ["Tombol", "Booking kursimu lewat WhatsApp"],
                   ],
                 },
@@ -762,24 +797,24 @@ export const UC_SLIDES: readonly Slide[] = [
       },
     ],
     notes:
-      "Skill copywriter yang sama dari tadi, sekarang dengan persona Nadia. Teks asli ini yang bikin prototipe tidak kelihatan template, karena AI tidak perlu mengarang isinya. Ingatkan: harga, jadwal dan janji dicek dulu. Sekitar 1,5 menit.",
+      "Skill copywriter yang sama dari tadi, sekarang konteksnya kalimat posisi dan susunan bagian. Teks asli ini yang bikin prototipe tidak kelihatan template, karena AI tidak perlu mengarang isinya. Ingatkan: harga, jadwal dan janji dicek dulu. Sekitar 1,5 menit.",
   },
   {
     id: "prep-feel",
-    accent: "rose",
-    title: "Tema & feel: kata sifat dan referensi, bukan “yang bagus”",
+    accent: "amber",
+    title: "Feel: dari pembelinya, bukan dari selera",
     blocks: [
       {
         kind: "framework",
         items: [
           {
             label: "Kata sifat",
-            text: "Tiga kata buat rasanya.",
+            text: "Apa yang Nadia rasakan waktu buka halamannya.",
             example: "Hangat, buatan tangan, tenang.",
           },
           {
             label: "Warna",
-            text: "Diambil dari dunia bisnisnya.",
+            text: "Diambil dari dunia bisnisnya, beda dari pesaing.",
             example: "Terracotta, krem, hijau sage.",
           },
           {
@@ -789,40 +824,42 @@ export const UC_SLIDES: readonly Slide[] = [
           },
           {
             label: "Referensi",
-            text: "3 contoh yang kamu suka, dan kenapa.",
-            example: "Screenshot dari Pinterest atau Instagram studio lain.",
+            text: "3 yang kamu suka, 1 yang jangan ditiru.",
+            example:
+              "Studio lain di Instagram, plus halaman pesaing yang terlalu ramai.",
           },
         ],
       },
       {
         kind: "callout",
-        text: "Tiap pilihan harus ada alasannya. Itu yang kalian jelaskan waktu pitch nanti.",
+        text: "Tiap pilihan harus ada alasannya, dan alasannya kembali ke pembeli. Itu yang kalian jelaskan waktu pitch.",
       },
     ],
     notes:
-      "Ini bagian yang paling sering dilewati. Tanpa kata sifat dan referensi, AI pilih tampilan paling umum: gradasi ungu, kartu-kartu, tombol bulat. Warnanya dari tanah liat dan glasir, jadi ada alasannya. Referensi boleh screenshot, asal kamu bisa bilang apa yang kamu ambil dari situ. Sekitar 2 menit.",
+      "Langkah ketiga, dan yang paling sering dilewati. Tanpa pembeli dan referensi, AI pilih tampilan paling umum: gradasi ungu, kartu-kartu, tombol bulat. Tenang karena Nadia cari Sabtu tanpa HP; terracotta dari tanah liat dan glasir. Skill Pedoman desain menulisnya jadi aturan: warna dengan tugasnya, huruf, yang boleh dan yang jangan. Sekitar 2 menit.",
   },
   {
     id: "build-prompt",
-    title: "Prompt build: empat bahan jadi satu",
+    accent: "rose",
+    title: "Build: tiga langkah jadi satu prompt",
     blocks: [
       {
         kind: "chat",
         frames: [
           {
             label: "Prompt build",
-            note: "Tiap bagian prompt datang dari satu bahan yang sudah disiapkan.",
+            note: "Tiap bagian prompt datang dari satu langkah yang sudah dikerjakan.",
             messages: [BUILD_ASK],
           },
         ],
       },
       {
         kind: "callout",
-        text: "Sekali jalan, karena semua yang perlu AI tahu sudah ada.",
+        text: "Setelah jadi, screenshot di HP dan cek pakai skill Cek hasil. Lalu maksimal 3 edit yang spesifik.",
       },
     ],
     notes:
-      "Ini prompt yang nanti kamu jalankan live. Di depan kelas, isi tabel teks dari slide Isi dimasukkan utuh di bagian Isi. Tunjuk label satu per satu: Brief, Pembeli, Isi, Tema & feel. Sekitar 1 menit.",
+      "Langkah keempat. Ini prompt yang nanti kamu jalankan live. Di depan kelas, tabel teks dari slide copywriter dimasukkan utuh di bagian Yang didapat. Tunjuk label satu per satu: Posisi, Yang didapat, Feel. Skill Cek hasil menggantikan review dari desainer: 8 pertanyaan ya atau tidak, lalu maksimal 3 edit. Sekitar 1,5 menit.",
   },
   {
     id: "build-tools",
@@ -872,7 +909,7 @@ export const UC_SLIDES: readonly Slide[] = [
           "“Welcome to Our Pottery Studio”, tiga kartu layanan, galeri, tombol Contact Us.",
       },
       b: {
-        prompt: "Prompt build dengan brief, pembeli, isi, serta tema & feel.",
+        prompt: "Prompt build dengan posisi, yang didapat, dan feel.",
         output:
           "“Sabtu ini, bikin mug sendiri”, jadwal dan harga di atas, satu tombol booking WhatsApp.",
       },
@@ -1015,17 +1052,16 @@ export const UC_SLIDES: readonly Slide[] = [
       {
         kind: "bullets",
         items: [
-          "Tulis brief: apa yang dijual, dan satu aksi buat pengunjung.",
-          "Kenali pembelinya: minta AI wawancara kalian, lalu pilih satu persona.",
-          "Bikin isi halaman pakai skill copywriter dari tab Handout.",
-          "Tentukan tema & feel: 3 kata sifat, warna, huruf dan 3 referensi.",
-          "Jalankan prompt build di Claude Design (cadangan: Gemini Canvas).",
+          "Posisi: cek 3 pesaing sendiri, lalu skill Posisi sampai ada satu kalimat posisi.",
+          "Yang didapat: skill UI/UX untuk susunan halaman, lalu skill copywriter untuk teksnya.",
+          "Feel: skill Pedoman desain dengan persona, 3 referensi dan 1 yang jangan ditiru.",
+          "Build: prompt build di Claude Design (cadangan: Gemini Canvas), lalu skill Cek hasil dan maksimal 3 edit.",
           "Kirim link prototipe, prompt build dan link chat lewat Submit.",
         ],
       },
     ],
     notes:
-      "Langkahnya sama dengan brief di tab Hackathon, jadi mereka bisa baca ulang di HP. Bagi tugas: satu orang pegang akun builder, yang lain menyiapkan bahan di chat masing-masing dan menyimpannya di Files. Pitch 1 menit per tim: tunjukkan prototipenya, lalu jelaskan tema, feel dan kenapa memilihnya. Habis scoring dan hadiah, pilih timer Build di halaman Timer lalu Start. Sekitar 2 menit.",
+      "Langkahnya sama dengan brief di tab Hackathon, dan semua skill-nya ada di tab Handout, jadi mereka bisa baca ulang di HP. Urutannya penting: tiap langkah pakai hasil langkah sebelumnya, jadi simpan hasilnya di Files. Satu orang pegang akun builder dan menyiapkan prompt build sambil menunggu. Pitch 1 menit per tim: tunjukkan prototipenya, lalu jelaskan posisi, feel dan kenapa memilihnya. Habis scoring dan hadiah, pilih timer Build di halaman Timer lalu Start. Sekitar 2 menit.",
   },
   {
     id: "scoring",
@@ -1055,7 +1091,7 @@ export const UC_SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "lead",
-        text: "Brief, pembeli, isi, tema & feel. Lalu satu prompt build.",
+        text: "Posisi, yang didapat, feel. Lalu satu prompt build.",
       },
     ],
     notes: "Slide terakhir. Biarkan tampil sambil kelas bubar.",

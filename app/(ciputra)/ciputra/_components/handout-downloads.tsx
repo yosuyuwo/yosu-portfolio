@@ -4,7 +4,7 @@ import {
   cheatsheetPath,
   DOWNLOAD_SLIDES_FILE_PATH,
 } from "@/lib/ciputra/handout"
-import { HANDOUT_SKILLS } from "@/lib/ciputra/skills"
+import { SKILL_STEPS, stepSkills } from "@/lib/ciputra/skills"
 import { requireRequestSite } from "@/server/ciputra/site"
 
 import { DownloadCard, DownloadLink } from "./download-card"
@@ -23,7 +23,7 @@ function SlidesCard() {
 
 function Skills() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <h2 className="font-serif text-3xl font-normal tracking-[-0.025em]">
           Skills
@@ -33,11 +33,23 @@ function Skills() {
           No Skills there yet? Copy it into the start of a new chat instead.
         </p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        {HANDOUT_SKILLS.map((skill) => (
-          <SkillCard key={skill.id} skill={skill} />
-        ))}
-      </div>
+      {SKILL_STEPS.map((step) => (
+        <section key={step.id} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h3 className="font-serif text-xl font-normal tracking-[-0.025em]">
+              {step.title}
+            </h3>
+            <p className="text-sm text-pretty text-muted-foreground">
+              {step.description}
+            </p>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {stepSkills(step.id).map((skill) => (
+              <SkillCard key={skill.id} skill={skill} />
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

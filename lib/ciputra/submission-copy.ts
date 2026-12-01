@@ -136,7 +136,7 @@ const SUBMISSION_COPY: Record<CiputraSite, SubmissionCopy> = {
       },
       prompt: {
         title: "Your build prompt",
-        hint: "The judges score how much of the brief, buyer, copy and feel it carried. Paste the prompt that built your prototype, word for word.",
+        hint: "The judges score how much of your position, what buyers get and the feel it carried. Paste the prompt that built your prototype, word for word.",
       },
     },
     linkField: "pricing",

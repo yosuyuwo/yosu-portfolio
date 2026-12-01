@@ -90,29 +90,24 @@ const UC_STEPS = [
       "Take one of the business ideas below, or use a teammate's real business.",
   },
   {
-    title: "Write the brief",
+    title: "Find your position",
     detail:
-      "What you sell, who it's for, and the one thing a visitor should do on the page. Three lines is enough.",
+      "Check 3 competitors yourself: price, main promise, what buyers complain about. Then run the Posisi skill from Handout: it interviews you about your buyer, you pick one persona, and you end with one line that says how you differ.",
   },
   {
-    title: "Meet your buyer",
+    title: "List what they get",
     detail:
-      "Ask AI to interview you with 5 questions, one at a time, then make 2 personas. Pick one for your page.",
+      "Run the UI/UX halaman skill with your position line: it ranks what your buyer gets and turns it into the page's sections. Then run the Copywriter halaman skill on those sections for real text.",
   },
   {
-    title: "Write the copy",
+    title: "Set the feel",
     detail:
-      "Copy the Copywriter skill from Handout into a new chat (or save it in Gemini Skills), add your brief, and get real text for every part of the page.",
+      "Run the Pedoman desain skill with your persona and 3 references, plus one page you don't want to look like. Pick one of its 2 directions. Every colour and font needs a reason tied to your buyer.",
   },
   {
-    title: "Pick the theme & feel",
+    title: "Build, check, submit, then pitch",
     detail:
-      "3 adjectives, colours, fonts and 3 references, each with a reason. Save them as a note in Files.",
-  },
-  {
-    title: "Build, submit, then pitch",
-    detail:
-      "One teammate runs the build prompt in Claude Design (backup: Gemini Canvas). In Submit, add the prototype link, the build prompt and every chat link. In your 1-minute pitch, show the page and explain its theme, feel and why.",
+      "One teammate fills in the Prompt build skill and runs it in Claude Design (backup: Gemini Canvas). Screenshot the page on a phone, run the Cek hasil skill, and make its edits once. In Submit, add the prototype link, the build prompt and every chat link. In your 1-minute pitch, show the page and explain its position, feel and why.",
   },
 ] as const satisfies readonly BriefItem[]
 
@@ -169,7 +164,7 @@ const BRIEF_COPY: Record<CiputraSite, BriefCopy> = {
   uc: {
     title: "Build the page for one business",
     description:
-      "About 35 minutes as a team to prepare the brief, buyer, copy and feel, then turn them into one prototype with a single build prompt. Here's the plan.",
+      "About 35 minutes as a team. Each step feeds the next: your position, what buyers get, the feel, then one build prompt. Save each result as a note in Files. Here's the plan.",
     steps: UC_STEPS,
     ideas: UC_IDEAS,
   },

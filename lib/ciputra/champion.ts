@@ -107,7 +107,7 @@ const CHAMPION_COPY: Record<CiputraSite, ChampionCopy> = {
       idea: "The prototype looks finished and a visitor knows what to do.",
       pitch: 'Every choice comes with a reason, not just "it looks nice".',
       prompt:
-        "Judges only: how much of the brief, audience, copy and feel your build prompt carried.",
+        "Judges only: how much of the position, what buyers get and the feel your build prompt carried.",
     },
     rankPoints: {
       moodboard: [40, 28, 12],
@@ -141,7 +141,7 @@ const CHAMPION_COPY: Record<CiputraSite, ChampionCopy> = {
       {
         id: "insight",
         label: "Brief",
-        hint: "The build prompt carried the brief, audience, real copy and feel.",
+        hint: "The build prompt carried the position, persona, real page text and feel.",
       },
       {
         id: "accuracy",
