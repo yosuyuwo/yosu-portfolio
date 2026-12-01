@@ -18,7 +18,7 @@ export function WorkCard({
         href={`/work/${work.slug}`}
         className="group flex w-full flex-col gap-3 focus-visible:outline-none"
       >
-        <span className="relative block aspect-video overflow-hidden rounded-md bg-muted ring-1 ring-border transition-[box-shadow] duration-normal group-focus-visible:ring-2 group-focus-visible:ring-brand">
+        <span className="relative block aspect-video overflow-hidden squircle-lg bg-muted ring-1 ring-border transition-[box-shadow] duration-normal group-focus-visible:ring-2 group-focus-visible:ring-brand">
           <span className="absolute inset-0 transition-transform duration-slow ease-out-expo group-hover:scale-[1.03]">
             <WorkCoverMedia
               work={work}

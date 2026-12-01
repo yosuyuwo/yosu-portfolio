@@ -1,12 +1,13 @@
-import { isPortalHost } from "@/lib/sentrasera/host"
-import { getAuth } from "@/server/sentrasera/auth"
+import { ciputraSiteUrls, resolveCiputraSite } from "@/lib/ciputra/host"
+import { getAuth } from "@/server/ciputra/auth"
 
 function handler(request: Request): Promise<Response> | Response {
-  const host = request.headers.get("host")
-  if (!isPortalHost(host, process.env.SENTRASERA_URL)) {
-    return new Response(null, { status: 404 })
-  }
-  return getAuth().handler(request)
+  const site = resolveCiputraSite(
+    request.headers.get("host"),
+    ciputraSiteUrls()
+  )
+  if (!site) return new Response(null, { status: 404 })
+  return getAuth(site).handler(request)
 }
 
 export { handler as GET, handler as POST }

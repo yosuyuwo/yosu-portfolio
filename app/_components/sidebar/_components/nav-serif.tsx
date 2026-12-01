@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { WorkList } from "./work-list"
 
 const LAYER_CLASS =
-  "absolute bottom-1.5 left-0 origin-bottom-left whitespace-nowrap transition-[opacity,translate,scale,filter,color] duration-slow ease-out-expo"
+  "absolute inset-y-0 left-0 flex origin-left items-center font-serif font-normal whitespace-nowrap transition-[opacity,translate,scale,filter,color] duration-slow ease-out-expo"
 
 export function NavSerif({
   active,
@@ -33,7 +33,7 @@ export function NavSerif({
               <span
                 className={cn(
                   LAYER_CLASS,
-                  "text-[15px] leading-none text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground",
+                  "text-base leading-none tracking-[-0.01em] text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground",
                   isActive
                     ? "translate-y-1 opacity-0 blur-[2px]"
                     : "translate-y-0 opacity-100 blur-none group-hover:translate-x-1"
@@ -45,7 +45,7 @@ export function NavSerif({
                 aria-hidden
                 className={cn(
                   LAYER_CLASS,
-                  "-bottom-px text-[1.75rem] leading-none font-medium tracking-[-0.035em] text-brand",
+                  "text-[1.375rem] leading-none tracking-[-0.025em] text-brand italic",
                   isActive
                     ? "translate-y-0 scale-100 opacity-100 blur-none"
                     : "translate-y-1 scale-75 opacity-0 blur-[2px]"

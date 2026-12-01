@@ -1,0 +1,140 @@
+import "server-only"
+
+import { randomInt } from "node:crypto"
+
+import { TRPCError } from "@trpc/server"
+
+import { toStudentDeck } from "@/lib/ciputra/deck"
+import { pickStudentColor, STUDENT_COLORS } from "@/lib/ciputra/identity"
+import { joinInput, renameStudentInput } from "@/lib/ciputra/schemas"
+import type { SessionState } from "@/lib/ciputra/session"
+import { createTRPCRouter } from "@/server/trpc/init"
+
+import {
+  ciputraProcedure,
+  enforceRateLimit,
+  unwrap,
+  unwrapMaybe,
+  visitorProcedure,
+} from "../procedures"
+import { notifyLive } from "../realtime"
+import { getSlides } from "../decks"
+import { readState } from "../state"
+import {
+  clearDeviceCookie,
+  createDeviceToken,
+  getStudent,
+  getVisitor,
+  hashDeviceToken,
+  setDeviceCookie,
+} from "../viewer"
+
+// the whole class shares one campus IP, so this only stops runaway scripts
+const JOIN_LIMIT_PER_IP = 80
+const JOIN_WINDOW_SECONDS = 600
+const WRONG_SESSION_CODE =
+  "That session code isn't right. Check the projector or ask Yosua."
+
+// the join code stays off this public query so nobody can read it without the projector
+function withoutSessionCode(
+  state: SessionState
+): Omit<SessionState, "sessionCode"> {
+  return Object.fromEntries(
+    Object.entries(state).filter(([key]) => key !== "sessionCode")
+  ) as Omit<SessionState, "sessionCode">
+}
+
+export const sessionRouter = createTRPCRouter({
+  state: ciputraProcedure.query(async ({ ctx }) => {
+    const visitor = await getVisitor()
+    const state = withoutSessionCode(
+      await readState(ctx.db, visitor?.sessionCode ?? undefined)
+    )
+    const pitchingTeam = state.pitchingTeamId
+      ? unwrapMaybe(
+          "load pitching team",
+          await ctx.db
+            .from("ciputra_teams")
+            .select("id, name, mascot")
+            .eq("id", state.pitchingTeamId)
+            .maybeSingle()
+        )
+      : null
+    return {
+      ...state,
+      pitchingTeam,
+      serverNow: new Date().toISOString(),
+    }
+  }),
+
+  deck: ciputraProcedure.query(async ({ ctx }) => {
+    const visitor = await getVisitor()
+    const state = await readState(ctx.db, visitor?.sessionCode ?? undefined)
+    return toStudentDeck(getSlides(ctx.site), state)
+  }),
+
+  me: ciputraProcedure.query(async ({ ctx }) => {
+    const student = await getStudent()
+    if (!student) return null
+    const teammates = unwrap(
+      "load teammates",
+      await ctx.db
+        .from("ciputra_students")
+        .select("id, name, color")
+        .eq("team_id", student.team.id)
+        .order("created_at")
+    )
+    return { ...student, teammates }
+  }),
+
+  join: ciputraProcedure.input(joinInput).mutation(async ({ ctx, input }) => {
+    await enforceRateLimit(
+      ctx.db,
+      `join:${ctx.ip}`,
+      JOIN_LIMIT_PER_IP,
+      JOIN_WINDOW_SECONDS
+    )
+    const { sessionCode, isJoiningOpen } = await readState(ctx.db)
+    if (!sessionCode || !isJoiningOpen || sessionCode !== input.sessionCode) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: WRONG_SESSION_CODE })
+    }
+
+    const token = createDeviceToken()
+    unwrap(
+      "create student",
+      await ctx.db
+        .from("ciputra_students")
+        .insert({
+          name: input.name,
+          color: pickStudentColor(randomInt(STUDENT_COLORS.length)),
+          token_hash: hashDeviceToken(token),
+          session_code: sessionCode,
+        })
+        .select("id")
+        .single()
+    )
+    await setDeviceCookie(token)
+    return { ok: true }
+  }),
+
+  rename: visitorProcedure
+    .input(renameStudentInput)
+    .mutation(async ({ ctx, input }) => {
+      unwrap(
+        "rename student",
+        await ctx.db
+          .from("ciputra_students")
+          .update({ name: input.name })
+          .eq("id", ctx.visitor.id)
+          .select("id")
+          .single()
+      )
+      await notifyLive("teams")
+      return { name: input.name }
+    }),
+
+  leave: ciputraProcedure.mutation(async () => {
+    await clearDeviceCookie()
+    return { ok: true }
+  }),
+})

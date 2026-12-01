@@ -6,30 +6,7 @@ import { MediaSkeleton } from "@/app/_components/media-skeleton"
 import { claimVideo, releaseVideo } from "@/app/_lib/video-handoff"
 import { cn } from "@/lib/utils"
 
-const UNREVEALED =
-  "[data-enter]:not([data-entered]), [data-hero]:not([data-entered])"
-
 type Reveal = "hidden" | "fade" | "instant"
-
-// covers behind the intro overlay would otherwise download several MB nobody can see yet
-function whenRevealed(
-  video: HTMLVideoElement,
-  callback: () => void
-): () => void {
-  const pending = video.closest<HTMLElement>(UNREVEALED)
-  if (!pending) {
-    callback()
-    return () => {}
-  }
-
-  const observer = new MutationObserver(() => {
-    if (!pending.hasAttribute("data-entered")) return
-    observer.disconnect()
-    callback()
-  })
-  observer.observe(pending, { attributeFilter: ["data-entered"] })
-  return () => observer.disconnect()
-}
 
 function whenFramePainted(video: HTMLVideoElement, callback: () => void): void {
   if (typeof video.requestVideoFrameCallback === "function") {
@@ -95,10 +72,10 @@ export function CoverVideo({
       if (entry.isIntersecting) void video.play().catch(() => {})
       else video.pause()
     })
-    const stopWaiting = whenRevealed(video, () => observer.observe(video))
+    // observing right away lets on-screen covers buffer behind the intro instead of after it
+    observer.observe(video)
     return () => {
       cancelTakeOver?.()
-      stopWaiting()
       observer.disconnect()
     }
   }, [src])

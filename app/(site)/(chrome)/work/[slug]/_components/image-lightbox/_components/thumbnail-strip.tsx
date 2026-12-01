@@ -35,7 +35,7 @@ export function ThumbnailStrip({
           aria-label={`Show ${image.alt}`}
           aria-current={index === activeIndex}
           onClick={() => onSelect(index)}
-          className="relative aspect-video h-14 shrink-0 overflow-hidden rounded-lg bg-muted opacity-60 ring-white transition-[opacity,box-shadow] duration-fast outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 aria-current:opacity-100 aria-current:ring-2"
+          className="relative aspect-video h-14 shrink-0 overflow-hidden squircle bg-muted opacity-60 ring-white transition-[opacity,box-shadow] duration-fast outline-none hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 aria-current:opacity-100 aria-current:ring-2"
         >
           <FadeInImage
             src={image.src}

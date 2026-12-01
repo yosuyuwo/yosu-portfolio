@@ -38,3 +38,6 @@ next-env.d.ts
 
 # raw career dossiers from other repos (may hold client-confidential detail)
 docs/career/
+
+# Ciputra session brief: names the class and university, kept local
+/ai-fluency-hackathon-brief.md
