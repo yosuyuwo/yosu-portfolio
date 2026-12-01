@@ -12,9 +12,8 @@ if (existing.includes("CIPUTRA_AUTH_DATABASE_URL=")) {
   )
 }
 
-// another restricted login on the same Supabase project gives us the pooler host and project ref
-const source =
-  process.env.SENTRASERA_AUTH_DATABASE_URL ?? process.env.DATABASE_URL
+// the project's DATABASE_URL gives us the pooler host and project ref
+const source = process.env.DATABASE_URL
 if (!source)
   throw new Error(
     "Need DATABASE_URL in .env.local to find the Supabase pooler host."
