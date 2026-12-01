@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Radio } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   pollOptions,
   slideStepCount,
@@ -16,9 +17,10 @@ import { PollControl } from "./poll-control"
 import type { TimerState } from "../../../_components/timer-badge"
 import { PresenterStage } from "./presenter-stage"
 import { TimerOverlay } from "./projector-canvas"
-import { SlideTimerPanel } from "./slide-timer-panel"
+import { RunningTimerPanel } from "./running-timer-panel"
 import { SlideList } from "./slide-list"
 import { SlideNotes } from "./slide-notes"
+import { TimersPanel } from "./timers-panel"
 
 const STEP_KEYS = new Set(["ArrowLeft", "ArrowRight", "PageUp", "PageDown"])
 
@@ -67,9 +69,9 @@ export function SlideControl({
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="z-10 flex flex-col gap-3 bg-background lg:sticky lg:top-36 lg:mb-8 lg:before:absolute lg:before:inset-x-0 lg:before:bottom-full lg:before:h-12 lg:before:bg-background lg:after:pointer-events-none lg:after:absolute lg:after:inset-x-0 lg:after:top-full lg:after:h-10 lg:after:bg-linear-to-b lg:after:from-background lg:after:to-transparent">
+    <div className="grid items-start gap-6 lg:grid-cols-[1fr_26rem]">
+      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-36 lg:max-h-[calc(100svh-10rem)]">
+        <div className="flex shrink-0 flex-col gap-3">
           <div className="flex min-h-9 items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
               {isPreviewing ? (
@@ -117,21 +119,13 @@ export function SlideControl({
           </TimerOverlay>
         </div>
 
-        <SlideList
-          slides={slides}
-          liveIndex={position.slideIndex}
-          previewIndex={shownIndex}
-          isSlideOnScreen={isSlideOnScreen}
-          isPending={deck.isPending}
-          onPreview={(index) =>
-            setPreviewIndex(index === position.slideIndex ? null : index)
-          }
-          onGoLive={goLive}
-        />
+        <div className="min-h-0 overflow-y-auto overscroll-contain">
+          <SlideNotes key={shown.id} slide={shown} />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-4 lg:sticky lg:top-36">
-        <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-36 lg:h-[calc(100svh-10rem)]">
+        <div className="flex shrink-0 flex-col gap-3 rounded-2xl border bg-card p-4">
           <p className="text-sm text-muted-foreground tabular-nums">
             Live slide{" "}
             <span className="text-lg font-semibold text-foreground">
@@ -171,16 +165,44 @@ export function SlideControl({
         </div>
 
         {shown.poll && (
-          <PollControl
-            slideId={shown.id}
-            showResults={poll.showResults}
-            options={pollOptions(shown.poll)}
-          />
+          <div className="shrink-0">
+            <PollControl
+              slideId={shown.id}
+              showResults={poll.showResults}
+              options={pollOptions(shown.poll)}
+            />
+          </div>
         )}
 
-        <SlideTimerPanel timer={timer} serverNow={serverNow} />
-
-        <SlideNotes key={shown.id} slide={shown} />
+        <Tabs defaultValue="slides" className="min-h-80 flex-1 gap-3">
+          <TabsList className="grid w-full shrink-0 grid-cols-2">
+            <TabsTrigger value="slides">Slides</TabsTrigger>
+            <TabsTrigger value="timers">Timers</TabsTrigger>
+          </TabsList>
+          <TabsContent
+            value="slides"
+            className="max-h-[32rem] min-h-0 overflow-y-auto overscroll-contain lg:max-h-none"
+          >
+            <SlideList
+              slides={slides}
+              liveIndex={position.slideIndex}
+              previewIndex={shownIndex}
+              isSlideOnScreen={isSlideOnScreen}
+              isPending={deck.isPending}
+              onPreview={(index) =>
+                setPreviewIndex(index === position.slideIndex ? null : index)
+              }
+              onGoLive={goLive}
+            />
+          </TabsContent>
+          <TabsContent
+            value="timers"
+            className="flex max-h-[32rem] min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain lg:max-h-none"
+          >
+            <RunningTimerPanel state={timer} serverNow={serverNow} />
+            <TimersPanel pickedLabel={timer.timerLabel} />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   )

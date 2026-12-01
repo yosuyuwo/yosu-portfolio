@@ -62,7 +62,9 @@ export function useDeckStepper({
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     if (
       event.target instanceof HTMLInputElement ||
-      event.target instanceof HTMLTextAreaElement
+      event.target instanceof HTMLTextAreaElement ||
+      (event.target instanceof Element &&
+        event.target.closest('[role="tablist"]'))
     )
       return
     onKey?.(event)

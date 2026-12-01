@@ -26,7 +26,7 @@ export function SlideList({
   onGoLive,
 }: Props) {
   return (
-    <ol className="grid gap-1.5 md:grid-cols-2" aria-label="Slides">
+    <ol className="flex flex-col gap-1.5" aria-label="Slides">
       {slides.map((slide, index) => {
         const isLive = index === liveIndex
         const isPreviewed = index === previewIndex
