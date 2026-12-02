@@ -6,7 +6,12 @@ import { VotesPanel } from "./votes-panel"
 
 export function ResultsPageView({ siteHost }: { siteHost: string }) {
   return (
-    <ScreenPage screen="results" siteHost={siteHost} below={<VotesPanel />}>
+    <ScreenPage
+      screen="results"
+      siteHost={siteHost}
+      tabLabel="Results"
+      below={<VotesPanel />}
+    >
       {({ state }) => <RevealPanel isRevealed={state.isRevealed} />}
     </ScreenPage>
   )

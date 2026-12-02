@@ -1,10 +1,9 @@
 "use client"
 
-import { ChevronLeft, ChevronRight, Radio } from "lucide-react"
-import { useState } from "react"
+import { ChevronLeft, ChevronRight, LocateFixed } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   pollOptions,
   slideStepCount,
@@ -13,18 +12,19 @@ import {
 } from "@/lib/ciputra/deck"
 
 import { useDeckStepper } from "../_hooks/use-deck-stepper"
+import { ConsoleTabs } from "./console-tabs"
 import { PollControl } from "./poll-control"
 import type { TimerState } from "../../../_components/timer-badge"
 import { PresenterStage } from "./presenter-stage"
 import { TimerOverlay } from "./projector-canvas"
-import { RunningTimerPanel } from "./running-timer-panel"
 import { SlideList } from "./slide-list"
 import { SlideNotes } from "./slide-notes"
-import { TimersPanel } from "./timers-panel"
 
 const STEP_KEYS = new Set(["ArrowLeft", "ArrowRight", "PageUp", "PageDown"])
 
 type Props = {
+  projector: ReactNode
+  timerTab: ReactNode
   timer: TimerState
   serverNow: string
   slides: readonly Slide[]
@@ -34,6 +34,8 @@ type Props = {
 }
 
 export function SlideControl({
+  projector,
+  timerTab,
   timer,
   serverNow,
   slides,
@@ -42,6 +44,7 @@ export function SlideControl({
   polls,
 }: Props) {
   const [previewIndex, setPreviewIndex] = useState<number | null>(null)
+  const listRef = useRef<HTMLOListElement>(null)
   const deck = useDeckStepper({
     slides,
     live,
@@ -63,6 +66,16 @@ export function SlideControl({
     setPreviewIndex(null)
     deck.moveTo({ slideIndex: index, slideStep: 0 })
   }
+  const jumpToLive = () => {
+    setPreviewIndex(null)
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+    listRef.current?.querySelector("[data-live]")?.scrollIntoView({
+      block: "center",
+      behavior: reduceMotion ? "auto" : "smooth",
+    })
+  }
   const step = (direction: 1 | -1) => {
     setPreviewIndex(null)
     deck.step(direction)
@@ -72,20 +85,12 @@ export function SlideControl({
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_26rem]">
       <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-36 lg:max-h-[calc(100svh-10rem)]">
         <div className="flex shrink-0 flex-col gap-3">
-          <div className="flex min-h-9 items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              {isPreviewing ? (
-                <>
-                  Previewing slide {shownIndex + 1}. The projector is still on
-                  slide {position.slideIndex + 1}.
-                </>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 font-medium text-live">
-                  <Radio className="size-3.5" /> Live slide
-                </span>
-              )}
-            </p>
-            {isPreviewing && (
+          {isPreviewing && (
+            <div className="flex min-h-9 items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                Previewing slide {shownIndex + 1}. The projector is still on
+                slide {position.slideIndex + 1}.
+              </p>
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -103,8 +108,8 @@ export function SlideControl({
                   Go live
                 </Button>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <TimerOverlay
             timer={isPreviewing ? null : timer}
             serverNow={serverNow}
@@ -124,85 +129,79 @@ export function SlideControl({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 lg:sticky lg:top-36 lg:h-[calc(100svh-10rem)]">
-        <div className="flex shrink-0 flex-col gap-3 rounded-2xl border bg-card p-4">
-          <p className="text-sm text-muted-foreground tabular-nums">
-            Live slide{" "}
-            <span className="text-lg font-semibold text-foreground">
-              {position.slideIndex + 1}
-            </span>{" "}
-            of {slides.length}
-            {steps > 1 && (
-              <span className="ml-2">
-                · Card{" "}
-                <span className="font-semibold text-foreground">
-                  {position.slideStep + 1}
-                </span>{" "}
-                of {steps}
-              </span>
-            )}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              disabled={deck.isFirst}
-              onClick={() => step(-1)}
-            >
-              <ChevronLeft /> Previous
-            </Button>
-            <Button
-              type="button"
-              size="lg"
-              className="bg-brand text-background hover:bg-brand/90"
-              disabled={deck.isLast}
-              onClick={() => step(1)}
-            >
-              Next <ChevronRight />
-            </Button>
-          </div>
-        </div>
-
-        {shown.poll && (
-          <div className="shrink-0">
+      <div className="flex flex-col gap-4">
+        <ConsoleTabs label="Slides" projector={projector} timer={timerTab}>
+          {shown.poll && (
             <PollControl
               slideId={shown.id}
               showResults={poll.showResults}
               options={pollOptions(shown.poll)}
             />
+          )}
+          <SlideList
+            ref={listRef}
+            slides={slides}
+            liveIndex={position.slideIndex}
+            previewIndex={shownIndex}
+            isSlideOnScreen={isSlideOnScreen}
+            isPending={deck.isPending}
+            onPreview={(index) =>
+              setPreviewIndex(index === position.slideIndex ? null : index)
+            }
+            onGoLive={goLive}
+          />
+          <div className="sticky bottom-0 z-10 -mt-3 bg-[linear-gradient(to_top,var(--background)_1rem,transparent)] pt-6 pb-4">
+            <div className="flex flex-col gap-3 squircle-lg border bg-card p-4 shadow-lg">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  Slide{" "}
+                  <span className="text-lg font-semibold text-foreground">
+                    {position.slideIndex + 1}
+                  </span>{" "}
+                  of {slides.length}
+                  {steps > 1 && (
+                    <span className="ml-2">
+                      · Card{" "}
+                      <span className="font-semibold text-foreground">
+                        {position.slideStep + 1}
+                      </span>{" "}
+                      of {steps}
+                    </span>
+                  )}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={jumpToLive}
+                  className="shrink-0 text-live hover:bg-live/10 hover:text-live"
+                >
+                  <LocateFixed /> Jump to live slide
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  disabled={deck.isFirst}
+                  onClick={() => step(-1)}
+                >
+                  <ChevronLeft /> Previous
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="bg-brand text-background hover:bg-brand/90"
+                  disabled={deck.isLast}
+                  onClick={() => step(1)}
+                >
+                  Next <ChevronRight />
+                </Button>
+              </div>
+            </div>
           </div>
-        )}
-
-        <Tabs defaultValue="slides" className="min-h-80 flex-1 gap-3">
-          <TabsList className="grid w-full shrink-0 grid-cols-2">
-            <TabsTrigger value="slides">Slides</TabsTrigger>
-            <TabsTrigger value="timers">Timers</TabsTrigger>
-          </TabsList>
-          <TabsContent
-            value="slides"
-            className="max-h-[32rem] min-h-0 overflow-y-auto overscroll-contain lg:max-h-none"
-          >
-            <SlideList
-              slides={slides}
-              liveIndex={position.slideIndex}
-              previewIndex={shownIndex}
-              isSlideOnScreen={isSlideOnScreen}
-              isPending={deck.isPending}
-              onPreview={(index) =>
-                setPreviewIndex(index === position.slideIndex ? null : index)
-              }
-              onGoLive={goLive}
-            />
-          </TabsContent>
-          <TabsContent
-            value="timers"
-            className="flex max-h-[32rem] min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain lg:max-h-none"
-          >
-            <RunningTimerPanel state={timer} serverNow={serverNow} />
-            <TimersPanel pickedLabel={timer.timerLabel} />
-          </TabsContent>
-        </Tabs>
+        </ConsoleTabs>
       </div>
     </div>
   )

@@ -1,6 +1,12 @@
 import Image from "next/image"
 
-import type { SlideBlock } from "@/lib/ciputra/deck"
+import {
+  frameworkColumns,
+  type ExampleBlock,
+  type FrameworkItem,
+  type RegionsBlock,
+  type SlideBlock,
+} from "@/lib/ciputra/deck"
 
 import { AccentMark } from "./accent-mark"
 import { SteppedVisual } from "./stepped-visual"
@@ -10,6 +16,9 @@ import { FinePrint } from "./fine-print"
 import { SlideChart } from "./slide-chart"
 import { HairlineFigure } from "./hairline-figure"
 import { LessonMap } from "./lesson-map"
+import { MockPage } from "./mock-page"
+import { PageSketch } from "./page-sketch"
+import { RegionSamples } from "./region-samples"
 import { StagePortrait } from "./stage-portrait"
 
 export function StageBlock({ block }: { block: SlideBlock }) {
@@ -40,44 +49,10 @@ export function StageBlock({ block }: { block: SlideBlock }) {
         </ul>
       )
     case "framework":
-      return (
-        <dl
-          className="grid gap-x-[2.4cqw]"
-          style={{
-            gridTemplateColumns: `repeat(${block.items.length}, minmax(0, 1fr))`,
-          }}
-        >
-          {block.items.map((item) => (
-            <div
-              key={item.label}
-              className="flex flex-col gap-[1cqw] border-t border-foreground/25 pt-[1.4cqw]"
-            >
-              {item.image && (
-                <Image
-                  src={item.image.src}
-                  alt={item.image.alt}
-                  width={item.image.width}
-                  height={item.image.height}
-                  sizes="30vw"
-                  unoptimized
-                  className="aspect-[16/10] w-full squircle-lg object-cover"
-                />
-              )}
-              <dt className="text-[2.4cqw] leading-none font-semibold tracking-[-0.04em]">
-                {item.accent && (
-                  <AccentMark accent={item.accent} className="mr-[0.3em]" />
-                )}
-                {item.label}
-              </dt>
-              <dd className="text-[1.6cqw] leading-[1.35] font-medium text-pretty">
-                {item.text}
-              </dd>
-              <dd className="mt-auto pt-[1cqw] text-[1.3cqw] leading-[1.45] text-pretty text-muted-foreground">
-                {item.example}
-              </dd>
-            </div>
-          ))}
-        </dl>
+      return block.isRows ? (
+        <StageFrameworkRows items={block.items} />
+      ) : (
+        <StageFramework items={block.items} />
       )
     case "callout":
       return (
@@ -168,9 +143,136 @@ export function StageBlock({ block }: { block: SlideBlock }) {
       )
     case "map":
       return <LessonMap items={block.items} active={block.active} isStage />
+    case "page":
+      return (
+        <PageSketch bands={block.bands} isFeatured={block.isFeatured} isStage />
+      )
+    case "regions":
+      return <StageRegions block={block} />
+    case "mock":
+      return <MockPage page={block.page} />
+    case "example":
+      return <StageExample block={block} />
     case "chat":
     case "app":
     case "context":
       return <SteppedVisual block={block} isStage />
   }
+}
+
+function StageFramework({ items }: { items: readonly FrameworkItem[] }) {
+  const columns = frameworkColumns(items.length)
+  return (
+    <dl
+      className="grid gap-x-[2.4cqw] gap-y-[2cqw]"
+      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+    >
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="flex flex-col gap-[0.8cqw] border-t border-foreground/25 pt-[1.2cqw]"
+        >
+          {item.image && (
+            <Image
+              src={item.image.src}
+              alt={item.image.alt}
+              width={item.image.width}
+              height={item.image.height}
+              sizes="30vw"
+              unoptimized
+              className="aspect-[16/10] w-full squircle-lg object-cover"
+            />
+          )}
+          <dt className="text-[2.2cqw] leading-none font-semibold tracking-[-0.04em]">
+            {item.accent && (
+              <AccentMark accent={item.accent} className="mr-[0.3em]" />
+            )}
+            {item.label}
+          </dt>
+          <dd className="text-[1.5cqw] leading-[1.35] font-medium text-pretty">
+            {item.text}
+          </dd>
+          <dd className="mt-auto text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
+            {item.example}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function StageFrameworkRows({ items }: { items: readonly FrameworkItem[] }) {
+  return (
+    <dl className="flex flex-col">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="grid grid-cols-8 gap-x-[2cqw] border-t border-foreground/25 py-[1.4cqw]"
+        >
+          <dt className="col-span-2 text-[2.2cqw] leading-none font-semibold tracking-[-0.04em]">
+            {item.accent && (
+              <AccentMark accent={item.accent} className="mr-[0.3em]" />
+            )}
+            {item.label}
+          </dt>
+          <dd className="col-span-3 text-[1.5cqw] leading-[1.35] font-medium text-pretty">
+            {item.text}
+          </dd>
+          <dd className="col-span-3 text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
+            {item.example}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function StageRegions({ block }: { block: RegionsBlock }) {
+  return (
+    <div className="grid h-full min-h-0 grid-cols-2 gap-x-[4cqw]">
+      {block.items.map((item) => (
+        <section
+          key={item.label}
+          className="flex min-h-0 flex-col gap-[1.4cqw] border-t border-foreground/25 pt-[1.4cqw]"
+        >
+          <h3 className="text-[2.6cqw] leading-none font-semibold tracking-[-0.04em]">
+            {item.accent && (
+              <AccentMark accent={item.accent} className="mr-[0.3em]" />
+            )}
+            {item.label}
+          </h3>
+          <p className="text-[1.6cqw] leading-[1.35] font-medium text-pretty">
+            {item.text}
+          </p>
+          <ul className="flex flex-col gap-[0.5cqw] text-[1.3cqw] leading-[1.35] text-muted-foreground">
+            {item.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          <RegionSamples region={item.region} className="mt-auto pt-[1cqw]" />
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function StageExample({ block }: { block: ExampleBlock }) {
+  return (
+    <figure className="flex h-full min-h-0 flex-col gap-[0.8cqw]">
+      <div className="flex min-h-0 flex-1 items-start justify-end">
+        <Image
+          src={block.src}
+          alt={block.alt}
+          width={block.width}
+          height={block.height}
+          sizes="70vw"
+          unoptimized
+          className="h-auto max-h-full w-auto max-w-full squircle-lg border border-foreground/15"
+        />
+      </div>
+      <figcaption className="text-right text-[1.1cqw] leading-snug text-muted-foreground">
+        {block.credit}
+      </figcaption>
+    </figure>
+  )
 }

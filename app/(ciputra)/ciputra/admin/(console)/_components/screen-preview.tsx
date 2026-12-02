@@ -5,7 +5,6 @@ import type { ReactNode } from "react"
 import type { Screen, SessionState } from "@/lib/ciputra/session"
 
 import { ScreenView } from "../present/_components/screen-view"
-import { ProjectorBar } from "./projector-bar"
 import { ProjectorFrame } from "./projector-frame"
 
 type Props = {
@@ -27,9 +26,7 @@ export function ScreenPreview({
 }: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <ProjectorBar target={screen} current={state.screen}>
-        {toolbar}
-      </ProjectorBar>
+      {toolbar && <div className="flex min-h-9 items-center">{toolbar}</div>}
       <ProjectorFrame>
         <ScreenView
           screen={screen}

@@ -40,10 +40,10 @@ const judge = (
   prompt: number
 ): JudgeScore => ({ teamId, judgeId, ...ratings(aspects, prompt) })
 
-test("structure pays the most rank points, then page, why and prompt", () => {
+test("proposition and design fit pay the most rank points, then pitch and prompt", () => {
   assert.equal(rankPoints("moodboard", 1), 40)
-  assert.equal(rankPoints("idea", 1), 30)
-  assert.equal(rankPoints("pitch", 1), 20)
+  assert.equal(rankPoints("idea", 1), 40)
+  assert.equal(rankPoints("pitch", 1), 10)
   assert.equal(rankPoints("prompt", 1), 10)
   assert.equal(rankPoints("moodboard", 3), 12)
 })
@@ -119,8 +119,8 @@ test("the total adds every section's rank points and the raw quiz points", () =>
   const alpha = ranking.find((entry) => entry.team.id === "a")
   const bravo = ranking.find((entry) => entry.team.id === "b")
 
-  assert.equal(alpha?.score, 40 + 30 + 20 + 10)
-  assert.equal(bravo?.score, 28 + 21 + 14 + 7 + 12)
+  assert.equal(alpha?.score, 40 + 40 + 10 + 10)
+  assert.equal(bravo?.score, 28 + 28 + 7 + 7 + 12)
   assert.equal(bravo?.quiz, 12)
   assert.equal(bravo?.points.moodboard, 28)
 })

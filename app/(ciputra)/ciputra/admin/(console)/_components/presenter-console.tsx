@@ -5,6 +5,7 @@ import { useOverview } from "../_hooks/use-overview"
 import { ProjectorBar } from "./projector-bar"
 import { ScreenPageSkeleton } from "./screen-page"
 import { SlideControl } from "./slide-control"
+import { TimerTab } from "./timer-tab"
 
 export function PresenterConsole() {
   const overview = useOverview()
@@ -16,16 +17,15 @@ export function PresenterConsole() {
 
   const { state, slides, polls, serverNow } = overview.data
   return (
-    <div className="flex flex-col gap-5">
-      <ProjectorBar target="slide" current={state.screen} />
-      <SlideControl
-        timer={state}
-        serverNow={serverNow}
-        slides={slides}
-        live={{ slideIndex: state.slideIndex, slideStep: state.slideStep }}
-        isSlideOnScreen={state.screen === "slide"}
-        polls={polls}
-      />
-    </div>
+    <SlideControl
+      projector={<ProjectorBar target="slide" current={state.screen} />}
+      timerTab={<TimerTab state={state} serverNow={serverNow} />}
+      timer={state}
+      serverNow={serverNow}
+      slides={slides}
+      live={{ slideIndex: state.slideIndex, slideStep: state.slideStep }}
+      isSlideOnScreen={state.screen === "slide"}
+      polls={polls}
+    />
   )
 }

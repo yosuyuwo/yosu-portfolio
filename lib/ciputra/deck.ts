@@ -108,6 +108,62 @@ export type ContextBlock = {
   steps: readonly ContextStep[]
 }
 
+export type PageRegion = "navbar" | "main" | "footer"
+
+export type PageBand = {
+  label: string
+  region: PageRegion
+  detail?: string
+  weight?: number
+  fill?: Accent | "ink"
+}
+
+export type ExampleBlock = {
+  kind: "example"
+  src: string
+  width: number
+  height: number
+  alt: string
+  credit: string
+  href?: string
+}
+
+export type ChromeRegion = "navbar" | "footer"
+
+export type RegionItem = {
+  label: string
+  region: ChromeRegion
+  accent?: Accent
+  text: string
+  points: readonly string[]
+}
+
+export type RegionsBlock = { kind: "regions"; items: readonly RegionItem[] }
+
+export type MockSection = {
+  title: string
+  text?: string
+  cards?: readonly string[]
+  tiles?: number
+  button?: string
+}
+
+export type MockPage = {
+  brand: string
+  nav: readonly string[]
+  hero: { title: string; text: string; button?: string }
+  sections: readonly MockSection[]
+  footer: string
+}
+
+export type MockBlock = { kind: "mock"; page: MockPage }
+
+export function frameworkColumns(count: number): number {
+  if (count >= 5) return 3
+  if (count === 4) return 2
+  return Math.max(count, 1)
+}
+
 export function chatFrameIndex(block: ChatBlock, revealed: number): number {
   return Math.min(Math.max(revealed, 1), block.frames.length) - 1
 }
@@ -116,7 +172,7 @@ export type SlideBlock =
   | { kind: "lead"; text: string }
   | { kind: "text"; text: string }
   | { kind: "bullets"; items: readonly string[] }
-  | { kind: "framework"; items: readonly FrameworkItem[] }
+  | { kind: "framework"; items: readonly FrameworkItem[]; isRows?: boolean }
   | { kind: "callout"; text: string }
   | { kind: "chart"; title: string; bars: readonly ChartBar[]; source: string }
   | { kind: "logos"; items: readonly CompanyLogo[] }
@@ -133,6 +189,10 @@ export type SlideBlock =
   | { kind: "weights"; items: readonly WeightItem[]; unit?: string }
   | { kind: "map"; items: readonly MapItem[]; active?: number }
   | { kind: "prizes"; items: readonly PrizeItem[] }
+  | { kind: "page"; bands: readonly PageBand[]; isFeatured?: boolean }
+  | ExampleBlock
+  | RegionsBlock
+  | MockBlock
   | ChatBlock
   | AppBlock
   | ContextBlock
@@ -474,6 +534,10 @@ export type SlideLayout =
   | "section"
   | "profile"
   | "weights"
+  | "page"
+  | "anatomy"
+  | "regions"
+  | "example"
   | "stat"
   | "grid"
   | "split"
@@ -491,6 +555,11 @@ export function slideLayout(slide: LayoutInput): SlideLayout {
   if (kinds.has("map") || kinds.has("figure")) return "section"
   if (kinds.has("portrait")) return "profile"
   if (kinds.has("weights")) return "weights"
+  if (kinds.has("regions")) return "regions"
+  if (kinds.has("example")) return "example"
+  if (slide.blocks.some((block) => block.kind === "page" && block.isFeatured))
+    return "anatomy"
+  if (kinds.has("page")) return "page"
   if (kinds.has("stat")) return "stat"
   if (kinds.has("framework") || kinds.has("chart") || kinds.has("logos"))
     return "grid"

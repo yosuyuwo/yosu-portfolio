@@ -5,7 +5,6 @@ import { PitchingPanel } from "./pitching-panel"
 import { PitchingSubmission } from "./pitching-submission"
 import { ScreenPage } from "./screen-page"
 import { SubmissionsPanel } from "./submissions-panel"
-import { TimerSection } from "./timer-section"
 
 export function PitchView({ siteHost }: { siteHost: string }) {
   const overview = useOverview()
@@ -15,12 +14,8 @@ export function PitchView({ siteHost }: { siteHost: string }) {
     <ScreenPage
       screen="pitch"
       siteHost={siteHost}
-      below={
-        <>
-          <TimerSection />
-          <PitchingSubmission teamId={pitchingTeamId} />
-        </>
-      }
+      tabLabel="Pitch"
+      below={<PitchingSubmission teamId={pitchingTeamId} />}
     >
       {({ state }) => (
         <>

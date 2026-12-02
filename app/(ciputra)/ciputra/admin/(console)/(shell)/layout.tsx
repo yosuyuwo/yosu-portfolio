@@ -1,8 +1,11 @@
 import type { ReactNode } from "react"
 
-import { LogoMark } from "@/app/_components/logo-mark"
 import { getStaff } from "@/server/ciputra/viewer"
 
+import {
+  BRAND_LOCKUP_LABEL,
+  BrandLockup,
+} from "../../../_components/brand-lockup"
 import { ThemeButton } from "../../../_components/theme-button"
 
 import { AdminNav } from "../_components/admin-nav"
@@ -20,8 +23,9 @@ export default async function AdminShellLayout({
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 md:px-8">
-          <span className="flex items-center gap-2.5">
-            <LogoMark className="h-5 w-auto text-current" />
+          <span className="flex items-center gap-3">
+            <BrandLockup />
+            <span className="sr-only">{BRAND_LOCKUP_LABEL}</span>
             <span className="text-sm font-semibold">
               {isAdmin ? "Admin" : "Judge"}
             </span>

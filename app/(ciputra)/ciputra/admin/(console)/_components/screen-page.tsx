@@ -7,11 +7,15 @@ import type { Screen } from "@/lib/ciputra/session"
 
 import { errorMessage } from "../../../_lib/errors"
 import { useOverview, type Overview } from "../_hooks/use-overview"
+import { ConsoleTabs } from "./console-tabs"
+import { ProjectorBar } from "./projector-bar"
 import { ScreenPreview } from "./screen-preview"
+import { TimerTab } from "./timer-tab"
 
 type Props = {
   screen: Exclude<Screen, "slide">
   siteHost: string
+  tabLabel: string
   toolbar?: ReactNode
   below?: ReactNode
   children: (overview: Overview) => ReactNode
@@ -20,6 +24,7 @@ type Props = {
 export function ScreenPage({
   screen,
   siteHost,
+  tabLabel,
   toolbar,
   below,
   children,
@@ -45,8 +50,14 @@ export function ScreenPage({
         />
         {below}
       </div>
-      <div className="flex flex-col gap-4 lg:sticky lg:top-36">
-        {children(overview.data)}
+      <div className="flex flex-col">
+        <ConsoleTabs
+          label={tabLabel}
+          projector={<ProjectorBar target={screen} current={state.screen} />}
+          timer={<TimerTab state={state} serverNow={serverNow} />}
+        >
+          {children(overview.data)}
+        </ConsoleTabs>
       </div>
     </div>
   )

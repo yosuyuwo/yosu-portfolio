@@ -1,11 +1,12 @@
 import Image from "next/image"
 import type { ReactNode } from "react"
 
-import type {
-  LevelsPoll,
-  PollChoice,
-  SlideBlock,
-  SlidePoll,
+import {
+  frameworkColumns,
+  type LevelsPoll,
+  type PollChoice,
+  type SlideBlock,
+  type SlidePoll,
 } from "@/lib/ciputra/deck"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +20,16 @@ import { CompanyLogos } from "./company-logos"
 import { CountUp } from "./count-up"
 import { FinePrint } from "./fine-print"
 import { LessonMap } from "./lesson-map"
+import { MockPage } from "./mock-page"
+import { PageSketch } from "./page-sketch"
+import { RegionSamples } from "./region-samples"
 import { SlideChart } from "./slide-chart"
+
+const WIDE_COLUMNS: Record<number, string> = {
+  1: "@4xl:grid-cols-1",
+  2: "@4xl:grid-cols-2",
+  3: "@4xl:grid-cols-3",
+}
 
 export function SlideBlockView({ block }: { block: SlideBlock }) {
   switch (block.kind) {
@@ -51,7 +61,14 @@ export function SlideBlockView({ block }: { block: SlideBlock }) {
     case "framework":
       return (
         <div className="@container">
-          <dl className="grid gap-x-4 gap-y-8 @md:grid-cols-2 @4xl:grid-cols-4">
+          <dl
+            className={cn(
+              "grid gap-x-4 gap-y-8 @md:grid-cols-2",
+              block.isRows
+                ? "@md:grid-cols-1"
+                : WIDE_COLUMNS[frameworkColumns(block.items.length)]
+            )}
+          >
             {block.items.map((item) => (
               <div key={item.label} className={cn("flex flex-col gap-2", RULE)}>
                 {item.image && (
@@ -183,6 +200,71 @@ export function SlideBlockView({ block }: { block: SlideBlock }) {
       )
     case "map":
       return <LessonMap items={block.items} active={block.active} />
+    case "page":
+      return <PageSketch bands={block.bands} isFeatured={block.isFeatured} />
+    case "regions":
+      return (
+        <div className="grid gap-10 md:grid-cols-2">
+          {block.items.map((item) => (
+            <section
+              key={item.label}
+              className={cn("flex flex-col gap-3", RULE)}
+            >
+              <h3 className={cn(DISPLAY, "text-2xl leading-none")}>
+                {item.accent && (
+                  <AccentMark accent={item.accent} className="mr-[0.3em]" />
+                )}
+                {item.label}
+              </h3>
+              <p className="text-base leading-snug font-medium text-pretty">
+                {item.text}
+              </p>
+              <ul className="flex flex-col gap-1 text-sm leading-relaxed text-muted-foreground">
+                {item.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              <div className="@container">
+                <RegionSamples region={item.region} className="gap-2" />
+              </div>
+            </section>
+          ))}
+        </div>
+      )
+    case "mock":
+      return (
+        <div className="h-[32rem] max-w-sm">
+          <MockPage page={block.page} />
+        </div>
+      )
+    case "example":
+      return (
+        <figure className="flex flex-col gap-2">
+          <Image
+            src={block.src}
+            alt={block.alt}
+            width={block.width}
+            height={block.height}
+            sizes="(min-width: 768px) 40vw, 100vw"
+            unoptimized
+            className="w-full squircle border border-foreground/15"
+          />
+          <figcaption className="text-sm text-muted-foreground">
+            {block.href ? (
+              <a
+                href={block.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4"
+              >
+                {block.credit}
+              </a>
+            ) : (
+              block.credit
+            )}
+          </figcaption>
+        </figure>
+      )
     case "chat":
     case "app":
     case "context":

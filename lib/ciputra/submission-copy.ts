@@ -37,7 +37,7 @@ const SECTIONS_SHARED = {
   },
 }
 
-// the stored columns predate the landing-page brief: pricing holds the page link, problem the structure and why
+// the stored columns predate the landing-page brief: pricing holds the page link, problem the value and where the page shows it
 export const SUBMISSION_COPY: SubmissionCopy = {
   fields: {
     companyName: { label: "Business name", placeholder: "e.g. Kala Keramik" },
@@ -47,9 +47,9 @@ export const SUBMISSION_COPY: SubmissionCopy = {
         "e.g. Office workers in their 20s looking for a Saturday plan",
     },
     problem: {
-      label: "Sections and button, and why",
+      label: "Your value, and where the page shows it",
       placeholder:
-        "e.g. Price sits right under the headline because it's the first thing people ask in DMs. One button, Booking via WhatsApp, at the top and the end.",
+        "e.g. Three hours away from screens in an 8-seat class, and you take your own mug home. Clay colours, hand photos and slow, friendly copy carry that.",
     },
     pricing: {
       label: "Landing page link",
@@ -81,7 +81,7 @@ export const SUBMISSION_COPY: SubmissionCopy = {
     ...SECTIONS_SHARED,
     basics: {
       title: "Your page",
-      hint: "The basics, the link to your landing page, and why it's laid out the way it is.",
+      hint: "The basics, the link to your landing page, and the value it's built on.",
     },
     prompt: {
       title: "Your brief",

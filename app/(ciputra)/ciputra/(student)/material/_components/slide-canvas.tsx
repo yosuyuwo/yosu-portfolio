@@ -94,7 +94,12 @@ function SlideLayout({ slide }: { slide: OpenSlide }) {
     return (
       <div className="flex flex-col gap-8">
         <Title className="max-w-4xl text-3xl md:text-5xl">{title}</Title>
-        <Blocks blocks={blocks} />
+        <Blocks blocks={omit(blocks, ["page"])} />
+        {blocks.some((block) => block.kind === "page") && (
+          <div className="h-96 max-w-sm">
+            <Blocks blocks={pick(blocks, ["page"])} />
+          </div>
+        )}
         {slide.poll.question !== slide.title && (
           <p className="text-lg leading-snug font-semibold">
             {slide.poll.question}
@@ -113,7 +118,14 @@ function SlideLayout({ slide }: { slide: OpenSlide }) {
   if (layout === "poll" && slide.poll) {
     return (
       <div className="flex flex-col gap-8">
-        <Title className="max-w-4xl text-4xl md:text-6xl">{title}</Title>
+        <Title
+          className={cn(
+            "max-w-4xl text-4xl md:text-6xl",
+            slide.isTitleHidden && "sr-only"
+          )}
+        >
+          {title}
+        </Title>
         <Blocks blocks={blocks} />
         <PollPanel
           key={slide.id}
@@ -214,6 +226,52 @@ function SlideLayout({ slide }: { slide: OpenSlide }) {
           </div>
         </div>
         <Blocks blocks={pick(blocks, ["weights"])} />
+      </div>
+    )
+  }
+
+  if (layout === "page") {
+    return (
+      <div className="grid gap-8 md:grid-cols-12">
+        <div className="flex flex-col gap-8 md:col-span-8 md:col-start-5 md:row-start-1">
+          <Title className="text-4xl md:text-6xl">{title}</Title>
+          <Blocks blocks={omit(blocks, ["page", "figure"])} />
+        </div>
+        <div className="h-80 md:col-span-4 md:col-start-1 md:row-start-1 md:h-auto md:min-h-[28rem]">
+          <Blocks blocks={pick(blocks, ["page"])} />
+        </div>
+      </div>
+    )
+  }
+
+  if (layout === "anatomy") {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="grid gap-6 md:grid-cols-12 md:items-end">
+          <Title className="text-4xl md:col-span-7 md:text-6xl">{title}</Title>
+          <div className="flex flex-col gap-4 md:col-span-5">
+            <Blocks blocks={omit(blocks, ["page", "figure"])} />
+          </div>
+        </div>
+        <div className="h-[34rem] w-full max-w-xs self-center">
+          <Blocks blocks={pick(blocks, ["page"])} />
+        </div>
+      </div>
+    )
+  }
+
+  if (layout === "regions") {
+    return (
+      <div className="flex flex-col gap-8">
+        <Title
+          className={cn(
+            "max-w-4xl text-4xl md:text-6xl",
+            slide.isTitleHidden && "sr-only"
+          )}
+        >
+          {title}
+        </Title>
+        <Blocks blocks={blocks} />
       </div>
     )
   }

@@ -22,7 +22,8 @@ export const SKILL_STEPS: readonly SkillStepCopy[] = [
   {
     id: "brief",
     title: "Brief",
-    description: "Five lines about your business. Fill in the [brackets].",
+    description:
+      "Six lines about your business, starting from its value. Fill in the [brackets].",
   },
   {
     id: "build",
@@ -52,7 +53,7 @@ Kalau tidak ada arahan lain, semua teks di halaman pakai bahasa Indonesia yang s
 
 Cek apakah pesan saya sudah menjawab 6 hal ini:
 
-1. Bisnisnya apa, jual apa, dan apa bedanya dari yang lain?
+1. Bisnisnya apa, jual apa, dan kenapa orang harus beli di sini, bukan di tempat lain?
 2. Pembelinya siapa? (umur, lagi butuh apa, biasanya buka dari mana)
 3. Satu aksi yang harus dilakukan pengunjung? (misalnya chat WhatsApp, isi form, beli tiket)
 4. Harganya berapa, atau paketnya apa saja?
@@ -69,8 +70,8 @@ Kalau saya bilang "langsung saja", bikin halamannya, dan tulis \`[ISI: ...]\` di
 
 Sebelum bikin, tulis 4 baris ini dan tunjukkan ke saya:
 
-- **Produk:** satu kalimat, jual apa untuk siapa.
-- **Karakter:** 2–3 kata yang konkret (misalnya "hangat, rame, jujur" atau "tenang, rapi, teliti"). Kata "modern", "clean", "elegan", "premium" dan "minimalis" tidak boleh, karena cocok untuk semua bisnis.
+- **Proposisi:** satu kalimat: buat siapa, mereka dapat apa, dan kenapa bisnis ini, bukan yang lain. Semua pilihan di bawah mengikuti kalimat ini.
+- **Karakter:** 2–3 kata yang konkret dan cocok dengan proposisinya (misalnya "hangat, rame, jujur" atau "tenang, rapi, teliti"). Kata "modern", "clean", "elegan", "premium" dan "minimalis" tidak boleh, karena cocok untuk semua bisnis. Produk mewah butuh karakter yang tenang dan berjarak, bukan lucu dan ramai; produk ceria jangan dibuat kaku dan dingin.
 - **Dunia:** tempat atau bahan yang dekat dengan bisnis ini (dapur kue, kain dan benang, lapangan futsal malam, kertas dan tinta). Warna, huruf dan gambar diambil dari sini.
 - **Warna:** 4–5 kode hex dengan tugasnya (latar, teks, tombol, aksen), diambil dari dunia tadi. Satu warna khusus untuk tombol utama.
 
@@ -126,8 +127,9 @@ Sebelum menunjukkan halaman, jawab daftar ini. Kalau ada yang "tidak", perbaiki 
 3. Kalau hanya membaca judul-judul bagiannya, ceritanya tetap nyambung?
 4. Semua harga, testimoni, angka dan kontak berasal dari saya? Sebutkan setiap \`[ISI: ...]\` yang masih ada.
 5. Kalau nama bisnis diganti nama pesaing, judul dan tampilannya masih cocok? Kalau ya, pertajam.
-6. Ada yang masuk daftar "Jangan pakai" di Langkah 4?
-7. Kontras teks dan tombol sudah dihitung dan lolos?
+6. Kalau orang hanya melihat warna, huruf dan fotonya, mereka menebak harga dan karakter yang benar? Kalau tidak, sesuaikan dengan proposisinya.
+7. Ada yang masuk daftar "Jangan pakai" di Langkah 4?
+8. Kontras teks dan tombol sudah dihitung dan lolos?
 
 Setelah itu, sarankan maksimal 3 perbaikan yang paling penting, dan tanya saya mau mengubah apa.
 
@@ -138,13 +140,14 @@ export const HANDOUT_SKILLS: readonly HandoutSkill[] = [
   {
     id: "brief",
     step: "brief",
-    name: "Brief lima baris",
+    name: "Brief enam baris",
     use: 'Isi semua kurung siku dengan fakta asli. Belum punya testimoni? Tulis "tidak ada".',
-    text: `Bisnis: [jual apa, di mana, apa bedanya dari yang lain]
+    text: `Nilai: [satu kalimat: buat siapa, mereka dapat apa, dan kenapa di sini, bukan di tempat lain]
+Bisnis: [jual apa, di mana]
 Pembeli: [siapa, umur berapa, kenapa mereka beli, biasanya buka link dari mana]
 Tujuan: [satu aksi, misalnya pesan lewat WhatsApp], tulisan tombolnya: "[misalnya Pesan lewat WhatsApp]"
 Fakta: [harga, jadwal atau jam buka, nomor WhatsApp atau link form, lokasi, testimoni asli atau "tidak ada"]
-Feel: [3 kata sifat], jangan seperti [halaman atau gaya yang tidak mau ditiru]`,
+Feel: [3 kata sifat yang cocok dengan nilainya], jangan seperti [halaman atau gaya yang tidak mau ditiru]`,
   },
   {
     id: "landing-page",
@@ -165,10 +168,11 @@ Feel: [3 kata sifat], jangan seperti [halaman atau gaya yang tidak mau ditiru]`,
 4. Tombol yang sama muncul lagi di bawah, dengan tulisan yang sama?
 5. Baca judul-judul bagiannya saja, ceritanya sudah nyambung?
 6. Yang ditulis apa yang pembeli dapat, bukan cuma spesifikasi?
-7. Semua harga, angka dan testimoni asli, nggak ada yang dikarang AI?
-8. Harganya tertulis, bukan "DM for price"?
-9. Ada kontak yang beneran bisa dihubungi?
-10. Kata-katanya seperti ngobrol sama teman: pendek, tanpa istilah, tanpa typo?
+7. Tampilannya cocok dengan nilainya? Yang mewah nggak lucu, yang ceria nggak kaku.
+8. Semua harga, angka dan testimoni asli, nggak ada yang dikarang AI?
+9. Harganya tertulis, bukan "DM for price"?
+10. Ada kontak yang beneran bisa dihubungi?
+11. Kata-katanya seperti ngobrol sama teman: pendek, tanpa istilah, tanpa typo?
 
 Perbaikan yang spesifik itu satu kalimat perintah, misalnya "Pindahkan harga ke bawah judul." Bukan "bikin lebih bagus".`,
   },

@@ -1,12 +1,14 @@
 "use client"
 
 import { Radio, Vote } from "lucide-react"
+import type { Ref } from "react"
 
 import { Button } from "@/components/ui/button"
 import type { Slide } from "@/lib/ciputra/deck"
 import { cn } from "@/lib/utils"
 
 type Props = {
+  ref?: Ref<HTMLOListElement>
   slides: readonly Slide[]
   liveIndex: number
   previewIndex: number
@@ -17,6 +19,7 @@ type Props = {
 }
 
 export function SlideList({
+  ref,
   slides,
   liveIndex,
   previewIndex,
@@ -26,13 +29,14 @@ export function SlideList({
   onGoLive,
 }: Props) {
   return (
-    <ol className="flex flex-col gap-1.5" aria-label="Slides">
+    <ol ref={ref} className="flex flex-col gap-1.5" aria-label="Slides">
       {slides.map((slide, index) => {
         const isLive = index === liveIndex
         const isPreviewed = index === previewIndex
         return (
           <li
             key={slide.id}
+            data-live={isLive || undefined}
             className={cn(
               "flex items-center gap-1 rounded-xl border bg-card p-1 transition-[border-color,background-color] duration-fast",
               isPreviewed && "border-foreground/30",

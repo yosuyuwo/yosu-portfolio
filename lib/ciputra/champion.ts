@@ -6,18 +6,18 @@ export const RATING_MAX = 5
 export const PEER_ASPECTS = [
   {
     id: "moodboard",
-    label: "Structure",
-    hint: "Do the sections answer a visitor's questions in order, with one clear main button?",
+    label: "Proposition",
+    hint: "Is the value clear, specific and true: who it's for, what they get, and why this one over the others?",
   },
   {
     id: "idea",
-    label: "Page",
-    hint: "Does it look finished on a phone, with real text and nothing made up?",
+    label: "Design fit",
+    hint: "Do the colours, type, photos and words match that value? Luxury looks calm and costly, not playful.",
   },
   {
     id: "pitch",
-    label: "Why",
-    hint: "Did they explain why each section and the button sit where they do?",
+    label: "Pitch",
+    hint: "Did they say the value in one sentence, then point to where the page shows it?",
   },
 ] as const
 
@@ -30,7 +30,7 @@ export const PROMPT_ASPECTS = [
   {
     id: "insight",
     label: "Brief",
-    hint: "The brief gave the business, buyer, one goal, real facts and a feel.",
+    hint: "The brief named the value, the buyer, one goal, real facts, and a feel that follows the value.",
   },
   {
     id: "accuracy",
@@ -52,17 +52,17 @@ export const SCORED_PARTS = ["moodboard", "idea", "pitch", "prompt"] as const
 export type ScoredPart = (typeof SCORED_PARTS)[number]
 
 export const PART_LABELS: Record<ScoredPart, string> = {
-  moodboard: "Structure",
-  idea: "Page",
-  pitch: "Why",
+  moodboard: "Proposition",
+  idea: "Design fit",
+  pitch: "Pitch",
   prompt: "Prompt",
 }
 
-// structure first: it's the lesson, and a plain page with the right order beats a pretty one without
+// the value and how faithfully the design follows it carry the score; pitch and brief only back them up
 export const RANK_POINTS: Record<ScoredPart, readonly number[]> = {
   moodboard: [40, 28, 12],
-  idea: [30, 21, 9],
-  pitch: [20, 14, 6],
+  idea: [40, 28, 12],
+  pitch: [10, 7, 3],
   prompt: [10, 7, 3],
 }
 
@@ -76,14 +76,14 @@ export type ChampionCopy = {
   promptAspects: readonly AspectCopy<PromptAspect>[]
 }
 
-// the stored idea/moodboard/pitch columns hold page, structure and why
+// the stored moodboard/idea/pitch columns hold proposition, design fit and pitch
 export const CHAMPION_COPY: ChampionCopy = {
   partLabels: PART_LABELS,
   partHints: {
     moodboard:
-      "Sections in the order a visitor asks, and one main button that's repeated at the end.",
-    idea: "The page looks finished on a phone and a visitor knows what to do.",
-    pitch: 'Every choice comes with a reason, not just "it looks nice".',
+      "A value proposition that's specific and true: who it's for, what they get, why you.",
+    idea: "The look follows the value. A luxury product never looks playful, a playful one never looks stiff.",
+    pitch: "The value in one sentence, then where the page shows it.",
     prompt:
       "Judges only: how complete your brief was, and how few edits the page needed.",
   },

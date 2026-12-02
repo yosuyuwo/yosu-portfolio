@@ -12,6 +12,7 @@ import {
   slideStepCount,
   stepDeck,
   slideLayout,
+  frameworkColumns,
   toStudentDeck,
   steppedNote,
   withSlideProgress,
@@ -262,6 +263,24 @@ test("a slide with score weights uses the weights layout", () => {
       ],
     }),
     "weights"
+  )
+})
+
+test("a slide with a page sketch uses the page layout, even with a framework", () => {
+  assert.equal(
+    slideLayout({
+      blocks: [
+        {
+          kind: "page",
+          bands: [{ label: "Navbar", region: "navbar", fill: "blue" }],
+        },
+        {
+          kind: "framework",
+          items: [{ label: "Navbar", text: "Logo", example: "Kala" }],
+        },
+      ],
+    }),
+    "page"
   )
 })
 
@@ -599,5 +618,64 @@ test("students only see the callouts and context steps shown so far", () => {
   assert.equal(
     steppedNote(app.blocks[0] as SteppedBlock, app.revealed),
     "first"
+  )
+})
+
+test("frameworks of four or more items wrap into a grid", () => {
+  assert.equal(frameworkColumns(2), 2)
+  assert.equal(frameworkColumns(3), 3)
+  assert.equal(frameworkColumns(4), 2)
+  assert.equal(frameworkColumns(5), 3)
+  assert.equal(frameworkColumns(6), 3)
+})
+
+test("a slide with a screenshot example gets the example layout", () => {
+  const example = {
+    kind: "example",
+    src: "/example.webp",
+    width: 1000,
+    height: 600,
+    alt: "A hero section",
+    credit: "Brand, dari unsection.com",
+    href: "https://unsection.com/section/brand",
+  } as const
+  assert.equal(
+    slideLayout({ blocks: [{ kind: "lead", text: "Lead" }, example] }),
+    "example"
+  )
+})
+
+test("a featured page sketch gets the anatomy layout, a plain one the page layout", () => {
+  const bands = [{ label: "Hero", region: "main" as const }]
+  assert.equal(
+    slideLayout({
+      blocks: [
+        { kind: "page", bands, isFeatured: true },
+        { kind: "callout", text: "Ask" },
+      ],
+    }),
+    "anatomy"
+  )
+  assert.equal(slideLayout({ blocks: [{ kind: "page", bands }] }), "page")
+})
+
+test("a navbar and footer slide gets the regions layout", () => {
+  assert.equal(
+    slideLayout({
+      blocks: [
+        {
+          kind: "regions",
+          items: [
+            {
+              label: "Navbar",
+              region: "navbar",
+              text: "Top",
+              points: ["Logo"],
+            },
+          ],
+        },
+      ],
+    }),
+    "regions"
   )
 })

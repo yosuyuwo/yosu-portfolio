@@ -10,7 +10,6 @@ import { DangerZone } from "./danger-zone"
 import { ScreenPage } from "./screen-page"
 import { SessionCodePanel } from "./session-code-panel"
 import { TeamsPanel } from "./teams-panel"
-import { TimerSection } from "./timer-section"
 
 const VIEWS: readonly { value: JoinScreenView; label: string }[] = [
   { value: "join", label: "Join code" },
@@ -31,6 +30,7 @@ export function JoinView({ siteHost }: { siteHost: string }) {
     <ScreenPage
       screen={view}
       siteHost={siteHost}
+      tabLabel="Session"
       toolbar={
         <ToggleGroup
           aria-label="Join screen view"
@@ -53,12 +53,7 @@ export function JoinView({ siteHost }: { siteHost: string }) {
           ))}
         </ToggleGroup>
       }
-      below={
-        <>
-          <TeamsPanel />
-          <TimerSection />
-        </>
-      }
+      below={<TeamsPanel />}
     >
       {({ state }) => (
         <>

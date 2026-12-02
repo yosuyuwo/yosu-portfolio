@@ -14,9 +14,9 @@ const STEPS = [
       "Take one of the business ideas below, or use a teammate's real business.",
   },
   {
-    title: "Write a five-line brief",
+    title: "Find your value, then write the brief",
     detail:
-      "Business: what you sell and where. Buyer: who it's for and why they come. Goal: one action and the button's words. Facts: real price, schedule, contact, testimonials if you have them. Feel: three adjectives, plus one look to avoid. Save it as a note in Files.",
+      "Value first: one sentence on who it's for, what they get, and why you over the others. Then Business: what you sell and where. Buyer: who it's for and why they come. Goal: one action and the button's words. Facts: real price, schedule, contact, testimonials if you have them. Feel: three adjectives that fit the value, plus one look to avoid. A luxury product shouldn't look playful. Save it as a note in Files.",
   },
   {
     title: "Build it with the skill",
@@ -31,7 +31,7 @@ const STEPS = [
   {
     title: "Submit, then pitch",
     detail:
-      "In Submit, add the page link, your brief and every chat link. In your 1-minute pitch, show the page on a phone and explain the order of its sections and its button.",
+      "In Submit, add the page link, your brief and every chat link. In your 1-minute pitch, say your value in one sentence, then show on a phone where the page's look and words carry it.",
   },
 ] as const satisfies readonly BriefItem[]
 
@@ -80,7 +80,7 @@ const IDEAS = [
 export const BRIEF_COPY: BriefCopy = {
   title: "Build a landing page for one business",
   description:
-    "About 35 minutes as a team: a short brief, one skill, one landing page, checked on a phone. Save your brief as a note in Files. Here's the plan.",
+    "About 35 minutes as a team: find your value, write a short brief, build one landing page with the skill, and check it on a phone. Save your brief as a note in Files. Here's the plan.",
   steps: STEPS,
   ideas: IDEAS,
 }

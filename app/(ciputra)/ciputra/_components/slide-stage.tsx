@@ -102,43 +102,59 @@ function SlideBody({ slide, results, revealed, quizRound }: BodyProps) {
       : blocks.flatMap((block) =>
           block.kind === "lead" || block.kind === "text" ? [block.text] : []
         )
+    const sketch = isCaseRevealed ? [] : pick(blocks, ["page", "mock"])
+    const isMock = sketch.some((block) => block.kind === "mock")
+    const sketchSpan = isMock ? "col-span-4" : "col-span-3"
+    const bodySpan = isMock ? "col-span-8" : "col-span-9"
     return (
-      <div className="col-span-12 flex min-h-0 flex-col gap-[2cqw]">
-        <div className="flex flex-col gap-[1.2cqw]">
-          <h2
-            className={cn(
-              DISPLAY,
-              "max-w-[80cqw] text-[3.4cqw] leading-[1.04]"
-            )}
-          >
-            {title}
-          </h2>
-          {setup.map((text) => (
-            <p
-              key={text}
-              className="max-w-[70cqw] text-[1.7cqw] leading-snug text-pretty text-muted-foreground"
-            >
-              {text}
-            </p>
-          ))}
-          {pick(blocks, ["chat"]).map((block, position) => (
-            <div key={`chat-${position}`} className="max-w-[62cqw]">
-              <StageBlock block={block} />
-            </div>
-          ))}
-          {poll.question !== slide.title && !isCaseRevealed && (
-            <p className="text-[1.9cqw] leading-snug font-semibold">
-              {poll.question}
-            </p>
+      <>
+        {sketch.length > 0 && (
+          <div className={cn(sketchSpan, "flex min-h-0 flex-col")}>
+            {renderBlocks(sketch)}
+          </div>
+        )}
+        <div
+          className={cn(
+            "flex min-h-0 flex-col gap-[2cqw]",
+            sketch.length > 0 ? bodySpan : "col-span-12"
           )}
+        >
+          <div className="flex flex-col gap-[1.2cqw]">
+            <h2
+              className={cn(
+                DISPLAY,
+                "max-w-[80cqw] text-[3.4cqw] leading-[1.04]"
+              )}
+            >
+              {title}
+            </h2>
+            {setup.map((text) => (
+              <p
+                key={text}
+                className="max-w-[70cqw] text-[1.7cqw] leading-snug text-pretty text-muted-foreground"
+              >
+                {text}
+              </p>
+            ))}
+            {pick(blocks, ["chat"]).map((block, position) => (
+              <div key={`chat-${position}`} className="max-w-[62cqw]">
+                <StageBlock block={block} />
+              </div>
+            ))}
+            {poll.question !== slide.title && !isCaseRevealed && (
+              <p className="text-[1.9cqw] leading-snug font-semibold">
+                {poll.question}
+              </p>
+            )}
+          </div>
+          <StagePoll
+            poll={poll}
+            results={results}
+            quizRound={quizRound}
+            slideAccent={toneAccent(slide.tone)}
+          />
         </div>
-        <StagePoll
-          poll={poll}
-          results={results}
-          quizRound={quizRound}
-          slideAccent={toneAccent(slide.tone)}
-        />
-      </div>
+      </>
     )
   }
 
@@ -287,6 +303,80 @@ function SlideBody({ slide, results, revealed, quizRound }: BodyProps) {
         <div className="col-span-12 row-start-2 self-end">
           {renderBlocks(pick(blocks, ["weights"]))}
         </div>
+      </div>
+    )
+  }
+
+  if (layout === "example") {
+    return (
+      <>
+        <div className="col-span-4 flex flex-col justify-end gap-[2.4cqw]">
+          <h2 className={cn(DISPLAY, "text-[4cqw] leading-[0.98]")}>{title}</h2>
+          {renderBlocks(omit(blocks, ["example"]))}
+        </div>
+        <div className="col-span-8 flex min-h-0 flex-col">
+          {renderBlocks(pick(blocks, ["example"]))}
+        </div>
+      </>
+    )
+  }
+
+  if (layout === "page") {
+    return (
+      <>
+        <div className="col-span-3 flex min-h-0 flex-col">
+          {renderBlocks(pick(blocks, ["page"]))}
+        </div>
+        <div className="col-span-8 col-start-5 flex flex-col justify-between gap-[3cqw]">
+          <h2 className={cn(DISPLAY, "text-[4.2cqw] leading-[0.95]")}>
+            {title}
+          </h2>
+          <div className="flex flex-col gap-[2.6cqw]">
+            {renderBlocks(omit(blocks, ["page", "figure"]))}
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  if (layout === "anatomy") {
+    return (
+      <>
+        <div className="col-span-4 flex flex-col justify-end">
+          <h2 className={cn(DISPLAY, "text-[4.2cqw] leading-[0.95]")}>
+            {title}
+          </h2>
+        </div>
+        <div className="col-span-4 flex min-h-0 flex-col">
+          {renderBlocks(pick(blocks, ["page"]))}
+        </div>
+        <div className="col-span-3 col-start-10 flex flex-col justify-end gap-[1.6cqw]">
+          {renderBlocks(omit(blocks, ["page", "figure"]))}
+        </div>
+      </>
+    )
+  }
+
+  if (layout === "regions") {
+    return (
+      <div
+        className={cn(
+          "col-span-12 grid min-h-0 gap-y-[2.6cqw]",
+          slide.isTitleHidden
+            ? "grid-rows-[minmax(0,1fr)]"
+            : "grid-rows-[auto_minmax(0,1fr)]"
+        )}
+      >
+        <h2
+          className={cn(
+            DISPLAY,
+            "max-w-[70cqw] text-[4.2cqw] leading-[0.95]",
+            slide.isTitleHidden && "sr-only"
+          )}
+        >
+          {title}
+        </h2>
+        <div className="min-h-0">{renderBlocks(pick(blocks, ["regions"]))}</div>
       </div>
     )
   }
