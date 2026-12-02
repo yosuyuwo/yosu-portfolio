@@ -14,7 +14,7 @@ export type SlideImage = {
 export type FrameworkItem = {
   label: string
   text: string
-  example: string
+  example?: string
   accent?: Accent
   image?: SlideImage
 }
@@ -116,6 +116,7 @@ export type PageBand = {
   detail?: string
   weight?: number
   fill?: Accent | "ink"
+  isFoldEnd?: boolean
 }
 
 export type ExampleBlock = {
@@ -126,6 +127,8 @@ export type ExampleBlock = {
   alt: string
   credit: string
   href?: string
+  label?: string
+  isFaded?: boolean
 }
 
 export type ChromeRegion = "navbar" | "footer"
@@ -530,6 +533,8 @@ export function clampSlideStep(
 
 export type SlideLayout =
   | "poll"
+  | "agenda"
+  | "showcase"
   | "cover"
   | "section"
   | "profile"
@@ -538,6 +543,7 @@ export type SlideLayout =
   | "anatomy"
   | "regions"
   | "example"
+  | "contrast"
   | "stat"
   | "grid"
   | "split"
@@ -552,10 +558,15 @@ export function slideLayout(slide: LayoutInput): SlideLayout {
   if (kinds.has("chat") || kinds.has("app") || kinds.has("context"))
     return "chat"
   if (kinds.has("meta")) return "cover"
+  if (kinds.has("map") && !kinds.has("figure")) return "agenda"
+  if (kinds.has("figure") && (kinds.has("bullets") || kinds.has("framework")))
+    return "showcase"
   if (kinds.has("map") || kinds.has("figure")) return "section"
   if (kinds.has("portrait")) return "profile"
   if (kinds.has("weights")) return "weights"
   if (kinds.has("regions")) return "regions"
+  if (slide.blocks.filter((block) => block.kind === "example").length > 1)
+    return "contrast"
   if (kinds.has("example")) return "example"
   if (slide.blocks.some((block) => block.kind === "page" && block.isFeatured))
     return "anatomy"

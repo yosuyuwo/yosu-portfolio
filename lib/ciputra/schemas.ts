@@ -65,7 +65,10 @@ const fileId = z.uuid().nullable()
 export const submissionFields = z.object({
   companyName: required("A name", 80),
   problem: required("This field", 400),
-  targetCountry: required("This field", 60),
+  targetCountry: required("This field", 200),
+  differentiator: required("This field", 400),
+  facts: required("This field", 600),
+  feel: required("This field", 400),
   pricing: required("This field", 200),
   pitchScript: trimmed(4000),
   bestPrompt: required("Your prompt", MAX_BEST_PROMPT),
@@ -99,11 +102,7 @@ export const pitchVoteInput = z.object({
   pitch: rating,
 })
 
-export const judgeScoreInput = pitchVoteInput.extend({
-  efficiency: rating,
-  insight: rating,
-  accuracy: rating,
-})
+export const judgeScoreInput = pitchVoteInput
 
 export const folderNameSchema = required("Folder name", 60)
 export const fileNameSchema = required("Name", 120)

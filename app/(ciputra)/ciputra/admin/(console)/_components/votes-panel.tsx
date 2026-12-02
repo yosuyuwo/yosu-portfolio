@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { JUDGE_VOTE_WEIGHT } from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { Mascot } from "../../../_components/mascot"
@@ -38,77 +37,52 @@ export function VotesPanel() {
   return (
     <Panel title="Votes">
       <p className="-mt-2 text-sm text-muted-foreground">
-        Only you see this. Ratings are 1 to 5; each judge counts as{" "}
-        {JUDGE_VOTE_WEIGHT} classmate votes, and only judges score the prompt
-        (efficiency · info gained · accuracy).
+        Only you see this. Ratings are 1 to 5, from you and the lecturer.
       </p>
-      {votes.data.map(({ team, classmates, judges }) => (
+      {votes.data.map(({ team, judges }) => (
         <section key={team.id} className="flex flex-col gap-2">
           <h3 className="flex items-center gap-2 font-medium">
             <Mascot mascot={team.mascot} className="size-7" />
             {team.name}
             <span className="text-sm font-normal text-muted-foreground">
-              {classmates.length} classmates · {judges.length} judges
+              {judges.length} judges
             </span>
           </h3>
-          {classmates.length + judges.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No votes yet.</p>
+          {judges.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No scores yet.</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Who</TableHead>
+                  <TableHead>Judge</TableHead>
                   <TableHead className="text-right">Idea</TableHead>
                   <TableHead className="text-right">Positioning</TableHead>
                   <TableHead className="text-right">Pitch</TableHead>
-                  <TableHead className="text-right">Prompt</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="tabular-nums">
                 {judges.map((judge) => (
-                  <TableRow key={judge.id} className="bg-brand/5">
-                    <TableCell className="font-medium">
-                      {judge.name}{" "}
-                      <span className="text-xs text-muted-foreground">
-                        judge
-                      </span>
-                    </TableCell>
+                  <TableRow key={judge.id}>
+                    <TableCell className="font-medium">{judge.name}</TableCell>
                     <TableCell className="text-right">{judge.idea}</TableCell>
                     <TableCell className="text-right">
                       {judge.positioning}
                     </TableCell>
                     <TableCell className="text-right">{judge.pitch}</TableCell>
-                    <TableCell className="text-right">
-                      {judge.efficiency} · {judge.insight} · {judge.accuracy}
-                    </TableCell>
                   </TableRow>
                 ))}
-                {classmates.map((vote) => (
-                  <TableRow key={vote.id}>
-                    <TableCell>{vote.name}</TableCell>
-                    <TableCell className="text-right">{vote.idea}</TableCell>
-                    <TableCell className="text-right">
-                      {vote.positioning}
-                    </TableCell>
-                    <TableCell className="text-right">{vote.pitch}</TableCell>
-                    <TableCell className="text-right text-muted-foreground">
-                      –
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {classmates.length > 1 && (
+                {judges.length > 1 && (
                   <TableRow className="text-muted-foreground">
-                    <TableCell>Classmate average</TableCell>
+                    <TableCell>Average</TableCell>
                     <TableCell className="text-right">
-                      {average(classmates, "idea")}
+                      {average(judges, "idea")}
                     </TableCell>
                     <TableCell className="text-right">
-                      {average(classmates, "positioning")}
+                      {average(judges, "positioning")}
                     </TableCell>
                     <TableCell className="text-right">
-                      {average(classmates, "pitch")}
+                      {average(judges, "pitch")}
                     </TableCell>
-                    <TableCell />
                   </TableRow>
                 )}
               </TableBody>

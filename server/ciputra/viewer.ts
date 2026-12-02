@@ -105,3 +105,14 @@ export async function getStudent(): Promise<Student | null> {
   const visitor = await getVisitor()
   return visitor?.team ? { ...visitor, team: visitor.team } : null
 }
+
+export type AppViewer =
+  { kind: "student"; student: Student } | { kind: "judge"; judge: Staff }
+
+// staff browse the student app as judges, without a team
+export const getAppViewer = cache(async (): Promise<AppViewer | null> => {
+  const student = await getStudent()
+  if (student) return { kind: "student", student }
+  const staff = await getStaff()
+  return staff ? { kind: "judge", judge: staff } : null
+})

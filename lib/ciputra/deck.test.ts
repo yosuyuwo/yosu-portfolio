@@ -242,6 +242,28 @@ test("a slide with the lesson map is a section slide, even with a figure", () =>
   )
 })
 
+test("a slide with only the lesson map is the agenda", () => {
+  assert.equal(
+    slideLayout({
+      blocks: [{ kind: "map", items: [{ label: "Part", tone: "ink" }] }],
+    }),
+    "agenda"
+  )
+})
+
+test("a figure with points beside it is a showcase, not a part cover", () => {
+  assert.equal(
+    slideLayout({
+      blocks: [
+        { kind: "lead", text: "Subtitle" },
+        { kind: "figure", name: "toko", label: "Shop" },
+        { kind: "bullets", items: ["x"] },
+      ],
+    }),
+    "showcase"
+  )
+})
+
 test("a slide with a portrait is the profile, even with logos", () => {
   assert.equal(
     slideLayout({
@@ -642,6 +664,23 @@ test("a slide with a screenshot example gets the example layout", () => {
   assert.equal(
     slideLayout({ blocks: [{ kind: "lead", text: "Lead" }, example] }),
     "example"
+  )
+})
+
+test("two screenshot examples side by side get the contrast layout", () => {
+  const shot = (label: string) =>
+    ({
+      kind: "example",
+      src: `/${label}.webp`,
+      width: 1000,
+      height: 600,
+      alt: label,
+      credit: label,
+      label,
+    }) as const
+  assert.equal(
+    slideLayout({ blocks: [shot("Jelek"), shot("Bagus")] }),
+    "contrast"
   )
 })
 

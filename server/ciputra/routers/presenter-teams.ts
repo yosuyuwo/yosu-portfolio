@@ -120,7 +120,6 @@ export const presenterTeamsRouter = createTRPCRouter({
         .eq("team_id", input.id)
     )
     await removeObjects(
-      ctx.db,
       files.flatMap((file) => (file.storage_path ? [file.storage_path] : []))
     )
     assertOk(

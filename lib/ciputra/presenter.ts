@@ -12,7 +12,7 @@ export function isStaffRole(role: unknown): role is StaffRole {
 }
 
 export function staffHomePath(role: StaffRole): string {
-  return role === "admin" ? PRESENTER_HOME_PATH : JUDGING_PATH
+  return role === "admin" ? PRESENTER_HOME_PATH : STUDENT_HOME_PATH
 }
 export const STUDENT_COOKIE = "ciputra_device"
 export const STUDENT_HOME_PATH = "/material"

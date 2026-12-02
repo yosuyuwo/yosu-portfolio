@@ -41,13 +41,11 @@ function Ballot({ teamId, saved }: BallotProps) {
   const [ratings, setRatings] = useState<Ratings>(saved ?? EMPTY)
   const { peerAspects } = CHAMPION_COPY
   const vote = useMutation(
-    trpc.ciputra.pitch.vote.mutationOptions({
+    trpc.ciputra.judging.score.mutationOptions({
       onSuccess: () => {
-        toast.success(
-          "Vote saved. You can change it until the next team starts."
-        )
+        toast.success("Score saved. You can change it until the reveal.")
         void queryClient.invalidateQueries({
-          queryKey: trpc.ciputra.pitch.current.queryKey(),
+          queryKey: trpc.ciputra.judging.pathKey(),
         })
       },
       onError: (error) => toast.error(errorMessage(error)),
@@ -85,12 +83,12 @@ function Ballot({ teamId, saved }: BallotProps) {
       >
         {isUnchanged ? (
           <>
-            <Check /> Vote saved
+            <Check /> Score saved
           </>
         ) : saved ? (
-          "Update my vote"
+          "Update my score"
         ) : (
-          "Send my vote"
+          "Send my score"
         )}
       </PendingButton>
       <p className="text-center text-xs text-muted-foreground">
@@ -103,7 +101,7 @@ function Ballot({ teamId, saved }: BallotProps) {
 export function PitchVote() {
   const trpc = useTRPC()
   const current = useQuery({
-    ...trpc.ciputra.pitch.current.queryOptions(),
+    ...trpc.ciputra.judging.current.queryOptions(),
     ...LIVE_QUERY_OPTIONS,
   })
 
@@ -116,7 +114,7 @@ export function PitchVote() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Vote"
-          description="Rate each team while they pitch. You can't rate your own team."
+          description="Score each team while they pitch. Only the judges vote."
         />
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-10 text-center">
           <Hourglass className="size-6 text-muted-foreground" />
@@ -124,8 +122,8 @@ export function PitchVote() {
             No one is pitching yet
           </h2>
           <p className="max-w-xs text-sm text-muted-foreground">
-            This page switches to the team on stage as soon as Yosua starts
-            their pitch.
+            This page switches to the team on stage as soon as Yosua calls them
+            up.
           </p>
         </div>
       </div>
@@ -134,7 +132,7 @@ export function PitchVote() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-12">
-      <header className="flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground md:sticky md:top-20">
+      <header className="flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground md:sticky md:top-[calc(var(--student-header,3.5rem)+5rem)]">
         <Mascot mascot={data.team.mascot} className="size-16" />
         <div className="min-w-0">
           <p className="text-sm opacity-80">Now pitching</p>
@@ -142,25 +140,11 @@ export function PitchVote() {
             {data.team.name}
           </h1>
           {data.companyName && (
-            <p className="truncate text-sm opacity-90">
-              {data.companyName}
-              {data.targetCountry && ` · ${data.targetCountry}`}
-            </p>
+            <p className="truncate text-sm opacity-90">{data.companyName}</p>
           )}
         </div>
       </header>
-      {data.isOwnTeam ? (
-        <div className="rounded-2xl border bg-card p-6 text-center">
-          <p className="font-serif text-2xl font-normal tracking-[-0.025em]">
-            This is your team. Good luck!
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            You can&apos;t vote for your own team. Cheer them on instead.
-          </p>
-        </div>
-      ) : (
-        <Ballot key={data.team.id} teamId={data.team.id} saved={data.myVote} />
-      )}
+      <Ballot key={data.team.id} teamId={data.team.id} saved={data.myScore} />
     </div>
   )
 }

@@ -4,11 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 
-import {
-  CHAMPION_COPY,
-  JUDGE_VOTE_WEIGHT,
-  SCORED_PARTS,
-} from "@/lib/ciputra/champion"
+import { CHAMPION_COPY, SCORED_PARTS } from "@/lib/ciputra/champion"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { Countdown } from "../../../_components/countdown"
@@ -118,10 +114,9 @@ export function HackathonBrief() {
           </dl>
           <p className="mt-4 text-sm text-muted-foreground">
             Each part ranks the teams and pays the top three, plus every quiz
-            point your team earned during the slides. Classmates rate{" "}
-            {peerLabels.slice(0, -1).join(", ")} and {peerLabels.at(-1)}. Yosua
-            and your lecturer rate them too, and each of their ratings counts as{" "}
-            {JUDGE_VOTE_WEIGHT} votes.
+            point your team earned during the slides. Only Yosua and your
+            lecturer vote: they rate {peerLabels.slice(0, -1).join(", ")} and{" "}
+            {peerLabels.at(-1)} while you pitch.
           </p>
           <p className="mt-3 border-t pt-3 text-sm">
             Prize: <span className="font-medium">Snacks</span>, and{" "}

@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { cn } from "@/lib/utils"
+
 import {
   frameworkColumns,
   type ExampleBlock,
@@ -20,6 +22,10 @@ import { MockPage } from "./mock-page"
 import { PageSketch } from "./page-sketch"
 import { RegionSamples } from "./region-samples"
 import { StagePortrait } from "./stage-portrait"
+import { STAGE_DISPLAY } from "./stage-frame"
+
+const FADE_BOTTOM =
+  "[mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
 
 export function StageBlock({ block }: { block: SlideBlock }) {
   switch (block.kind) {
@@ -192,9 +198,11 @@ function StageFramework({ items }: { items: readonly FrameworkItem[] }) {
           <dd className="text-[1.5cqw] leading-[1.35] font-medium text-pretty">
             {item.text}
           </dd>
-          <dd className="mt-auto text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
-            {item.example}
-          </dd>
+          {item.example && (
+            <dd className="mt-auto text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
+              {item.example}
+            </dd>
+          )}
         </div>
       ))}
     </dl>
@@ -218,9 +226,11 @@ function StageFrameworkRows({ items }: { items: readonly FrameworkItem[] }) {
           <dd className="col-span-3 text-[1.5cqw] leading-[1.35] font-medium text-pretty">
             {item.text}
           </dd>
-          <dd className="col-span-3 text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
-            {item.example}
-          </dd>
+          {item.example && (
+            <dd className="col-span-3 text-[1.25cqw] leading-[1.4] text-pretty text-muted-foreground">
+              {item.example}
+            </dd>
+          )}
         </div>
       ))}
     </dl>
@@ -257,6 +267,7 @@ function StageRegions({ block }: { block: RegionsBlock }) {
 }
 
 function StageExample({ block }: { block: ExampleBlock }) {
+  if (block.label) return <StageExamplePanel block={block} />
   return (
     <figure className="flex h-full min-h-0 flex-col gap-[0.8cqw]">
       <div className="flex min-h-0 flex-1 items-start justify-end">
@@ -273,6 +284,38 @@ function StageExample({ block }: { block: ExampleBlock }) {
       <figcaption className="text-right text-[1.1cqw] leading-snug text-muted-foreground">
         {block.credit}
       </figcaption>
+    </figure>
+  )
+}
+
+function StageExamplePanel({ block }: { block: ExampleBlock }) {
+  return (
+    <figure className="flex h-full min-h-0 flex-col gap-[1cqw]">
+      <figcaption className="flex items-baseline justify-between gap-[1.6cqw]">
+        <span className={cn(STAGE_DISPLAY, "text-[2.6cqw] leading-none")}>
+          {block.label}
+        </span>
+        {block.credit && (
+          <span className="text-[1.1cqw] text-muted-foreground">
+            {block.credit}
+          </span>
+        )}
+      </figcaption>
+      <div
+        className={cn(
+          "relative min-h-0 flex-1 overflow-hidden squircle-lg border border-foreground/15",
+          block.isFaded && FADE_BOTTOM
+        )}
+      >
+        <Image
+          src={block.src}
+          alt={block.alt}
+          fill
+          sizes="45vw"
+          unoptimized
+          className="object-cover object-top"
+        />
+      </div>
     </figure>
   )
 }

@@ -58,16 +58,15 @@ export function PitchingPanel({ pitchingTeamId }: Props) {
       </ul>
       {current && progress.data && (
         <div className="flex flex-col gap-2">
-          <Progress value={share} aria-label="Votes received" />
+          <Progress value={share} aria-label="Judges scored" />
           <p className="text-sm text-muted-foreground tabular-nums">
-            {progress.data.voted} of {progress.data.eligible} students voted.
+            {progress.data.voted} of {progress.data.eligible} judges scored.
             Scores stay hidden until Reveal.
           </p>
         </div>
       )}
       <p className="text-xs text-muted-foreground">
-        Picking a team opens voting for it. Votes for a team lock when you pick
-        the next one.
+        Picking a team puts it on the judges&apos; Vote tab.
       </p>
     </Panel>
   )

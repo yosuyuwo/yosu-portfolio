@@ -120,6 +120,9 @@ export type SubmissionRow = {
   slides_file_id: string | null
   screenshot_file_ids: string[]
   best_prompt: string
+  differentiator: string
+  facts: string
+  feel: string
   updated_by: string | null
   updated_at: string
 }
@@ -140,9 +143,9 @@ export type JudgeScoreRow = {
   idea: number
   moodboard: number
   pitch: number
-  efficiency: number
-  insight: number
-  accuracy: number
+  efficiency: number | null
+  insight: number | null
+  accuracy: number | null
   updated_at: string
 }
 
@@ -199,15 +202,7 @@ export type CiputraDatabase = {
       >
       ciputra_judge_scores: Table<
         JudgeScoreRow,
-        | "team_id"
-        | "judge_id"
-        | "judge_name"
-        | "idea"
-        | "moodboard"
-        | "pitch"
-        | "efficiency"
-        | "insight"
-        | "accuracy"
+        "team_id" | "judge_id" | "judge_name" | "idea" | "moodboard" | "pitch"
       >
     }
     Views: Record<string, never>

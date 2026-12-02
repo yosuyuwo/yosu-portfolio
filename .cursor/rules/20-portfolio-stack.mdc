@@ -57,7 +57,8 @@ UI is built **on** shadcn — never invent parallel components.
 - Public assets via `NEXT_PUBLIC_R2_CDN_URL` and `cdnUrl()` from `@/lib/cdn`; bucket keys mirror `public/`, and `cdnUrl()` falls back to the local path when the env var is unset
 - Work media is resolved once in `app/_lib/works.ts` — keep plain `/works/...` paths in `lib/site-content.ts`
 - `images.remotePatterns` in `next.config.ts` derives the CDN host from the env var
-- No upload SDK in this app — uploads go through `pnpm assets:sync` (rclone, credentials in rclone's config)
+- The site never writes to the CDN bucket — CDN assets go up through `pnpm assets:sync` (rclone, credentials in rclone's config)
+- Exception: session-site student uploads use a separate private R2 bucket through presigned URLs (`server/ciputra/storage.ts`, `R2_UPLOADS_BUCKET`)
 
 ## Layout reminder
 

@@ -173,6 +173,51 @@ function SlideLayout({ slide }: { slide: OpenSlide }) {
     )
   }
 
+  if (layout === "agenda") {
+    const parts = blocks.flatMap((block) =>
+      block.kind === "map" ? block.items : []
+    )
+    return (
+      <div className="grid gap-6 md:grid-cols-3">
+        <Title className="sr-only">{title}</Title>
+        {parts.map((part) => (
+          <p
+            key={part.label}
+            className={cn(
+              TITLE,
+              "border-t border-foreground/20 pt-4 text-4xl md:text-5xl"
+            )}
+          >
+            {part.label}
+          </p>
+        ))}
+      </div>
+    )
+  }
+
+  if (layout === "contrast") {
+    return (
+      <div className="flex flex-col gap-8">
+        <Title className="max-w-3xl text-4xl md:text-5xl">{title}</Title>
+        <div className="grid gap-8 md:grid-cols-2">
+          <Blocks blocks={pick(blocks, ["example"])} />
+        </div>
+      </div>
+    )
+  }
+
+  if (layout === "showcase") {
+    return (
+      <div className="grid gap-8 md:grid-cols-12 md:items-center">
+        <div className="flex flex-col gap-6 md:col-span-7">
+          <Title className="text-5xl md:text-7xl">{title}</Title>
+          <Blocks blocks={omit(blocks, ["figure"])} />
+        </div>
+        <Figure blocks={blocks} className="h-72 md:col-span-5 md:h-96" />
+      </div>
+    )
+  }
+
   if (layout === "section") {
     const isPartCover = blocks.some((block) => block.kind === "figure")
     return (

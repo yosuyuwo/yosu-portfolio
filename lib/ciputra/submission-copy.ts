@@ -2,9 +2,20 @@ export type SubmissionTextKey =
   | "companyName"
   | "targetCountry"
   | "problem"
+  | "differentiator"
+  | "facts"
+  | "feel"
   | "pricing"
   | "pitchScript"
   | "bestPrompt"
+
+export const BRIEF_FIELDS = [
+  "problem",
+  "targetCountry",
+  "differentiator",
+  "facts",
+  "feel",
+] as const satisfies readonly SubmissionTextKey[]
 
 export type SubmissionFileKey = "logoFileId" | "posterFileId" | "slidesFileId"
 
@@ -16,7 +27,7 @@ export type SubmissionCopy = {
   fields: Record<SubmissionTextKey, FieldCopy>
   files: Record<SubmissionFileKey, FileCopy>
   sections: Record<
-    "basics" | "pitch" | "prompt" | "links" | "extras",
+    "basics" | "brief" | "pitch" | "prompt" | "links" | "extras",
     SectionCopy
   >
   linkField: SubmissionTextKey | null
@@ -25,7 +36,7 @@ export type SubmissionCopy = {
 const SECTIONS_SHARED = {
   pitch: {
     title: "Your pitch",
-    hint: "About 1 minute when read out loud. Type it, or attach a file.",
+    hint: "5 to 15 minutes on stage. Type your script, or attach a file.",
   },
   links: {
     title: "AI chat links",
@@ -37,19 +48,34 @@ const SECTIONS_SHARED = {
   },
 }
 
-// the stored columns predate the landing-page brief: pricing holds the page link, problem the value and where the page shows it
+// the stored columns predate the brief slide: problem holds bisnis, target_country pembeli, pricing the page link
 export const SUBMISSION_COPY: SubmissionCopy = {
   fields: {
     companyName: { label: "Business name", placeholder: "e.g. Kala Keramik" },
-    targetCountry: {
-      label: "Who it's for",
-      placeholder:
-        "e.g. Office workers in their 20s looking for a Saturday plan",
-    },
     problem: {
-      label: "Your value, and where the page shows it",
+      label: "Bisnis",
       placeholder:
-        "e.g. Three hours away from screens in an 8-seat class, and you take your own mug home. Clay colours, hand photos and slow, friendly copy carry that.",
+        "e.g. Handmade stoneware cups, bowls and plates, plus a Saturday wheel workshop, from a small studio in Surabaya",
+    },
+    targetCountry: {
+      label: "Pembeli",
+      placeholder:
+        "e.g. Young working people who like handmade things, and want to know it's really made by hand",
+    },
+    differentiator: {
+      label: "Pembeda",
+      placeholder:
+        "e.g. You can come to the studio on Saturday and see, or make, the same pieces we sell",
+    },
+    facts: {
+      label: "Fakta",
+      placeholder:
+        "e.g. Gelas Pagi Rp165 ribu, Mug Senja Rp185 ribu. Workshop every Saturday 10.00–13.00, Rp350 ribu, 8 seats. Order on WhatsApp. No testimonials yet.",
+    },
+    feel: {
+      label: "Feel",
+      placeholder:
+        "e.g. Calm, tidy and handmade, not busy. Clay colours and real hand photos, like the reference we attached.",
     },
     pricing: {
       label: "Landing page link",
@@ -61,7 +87,7 @@ export const SUBMISSION_COPY: SubmissionCopy = {
         "e.g. This is Kala Keramik's booking page. The first screen answers what it is and who it's for…",
     },
     bestPrompt: {
-      label: "Brief",
+      label: "Prompt",
       placeholder:
         "e.g. Kala Keramik, studio keramik kecil di Surabaya. Workshop bikin mug tiap Sabtu, Rp350 ribu…",
     },
@@ -81,11 +107,15 @@ export const SUBMISSION_COPY: SubmissionCopy = {
     ...SECTIONS_SHARED,
     basics: {
       title: "Your page",
-      hint: "The basics, the link to your landing page, and the value it's built on.",
+      hint: "Your business name and the link to your landing page.",
+    },
+    brief: {
+      title: "Your document",
+      hint: "The five parts from the brief slide: bisnis, pembeli, pembeda, fakta, feel. Copy them from the document in your Files.",
     },
     prompt: {
-      title: "Your brief",
-      hint: "The judges score how complete your brief was and how few edits it took. Paste the brief you gave the AI with the skill, word for word.",
+      title: "Your prompt",
+      hint: "Paste the message you sent the AI, word for word.",
     },
   },
   linkField: "pricing",

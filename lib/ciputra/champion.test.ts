@@ -3,7 +3,6 @@ import { test } from "node:test"
 
 import { rankPoints, type JudgeRatings } from "./champion"
 import {
-  promptAverage,
   rankChampion,
   sharedRank,
   weightedAverage,
@@ -24,27 +23,22 @@ const peer = (teamId: string, rating: number): PeerVote => ({
   pitch: rating,
 })
 
-const ratings = (aspects: number, prompt: number): JudgeRatings => ({
+const ratings = (aspects: number): JudgeRatings => ({
   idea: aspects,
   moodboard: aspects,
   pitch: aspects,
-  efficiency: prompt,
-  insight: prompt,
-  accuracy: prompt,
 })
 
 const judge = (
   teamId: string,
   judgeId: string,
-  aspects: number,
-  prompt: number
-): JudgeScore => ({ teamId, judgeId, ...ratings(aspects, prompt) })
+  aspects: number
+): JudgeScore => ({ teamId, judgeId, ...ratings(aspects) })
 
-test("proposition and design fit pay the most rank points, then pitch and prompt", () => {
+test("proposition and design fit pay the most rank points, then pitch", () => {
   assert.equal(rankPoints("moodboard", 1), 40)
   assert.equal(rankPoints("idea", 1), 40)
-  assert.equal(rankPoints("pitch", 1), 10)
-  assert.equal(rankPoints("prompt", 1), 10)
+  assert.equal(rankPoints("pitch", 1), 20)
   assert.equal(rankPoints("moodboard", 3), 12)
 })
 
@@ -67,22 +61,11 @@ test("a judge's rating counts as five classmate votes", () => {
   assert.equal(weightedAverage([], []), null)
 })
 
-test("the prompt score averages the three criteria across judges", () => {
-  assert.equal(
-    promptAverage([
-      { ...ratings(3, 0), efficiency: 5, insight: 4, accuracy: 3 },
-      ratings(3, 2),
-    ]),
-    3
-  )
-  assert.equal(promptAverage([]), null)
-})
-
 test("teams are ranked by the combined score, unscored teams last", () => {
   const ranking = rankChampion(
     TEAMS,
     [peer("a", 3), peer("a", 3), peer("b", 5)],
-    [judge("a", "j1", 5, 5), judge("b", "j1", 3, 1)]
+    [judge("a", "j1", 5), judge("b", "j1", 3)]
   )
 
   assert.deepEqual(
@@ -95,7 +78,6 @@ test("teams are ranked by the combined score, unscored teams last", () => {
   )
   const alpha = ranking[0]
   assert.equal(alpha?.idea, 4.43)
-  assert.equal(alpha?.prompt, 5)
   assert.equal(alpha?.peerVotes, 2)
   assert.equal(alpha?.judgeVotes, 1)
 })
@@ -113,14 +95,14 @@ test("the total adds every section's rank points and the raw quiz points", () =>
   const ranking = rankChampion(
     TEAMS,
     [peer("a", 5), peer("b", 3)],
-    [judge("a", "j1", 5, 5), judge("b", "j1", 3, 3)],
+    [judge("a", "j1", 5), judge("b", "j1", 3)],
     { b: 12 }
   )
   const alpha = ranking.find((entry) => entry.team.id === "a")
   const bravo = ranking.find((entry) => entry.team.id === "b")
 
-  assert.equal(alpha?.score, 40 + 40 + 10 + 10)
-  assert.equal(bravo?.score, 28 + 28 + 7 + 7 + 12)
+  assert.equal(alpha?.score, 40 + 40 + 20)
+  assert.equal(bravo?.score, 28 + 28 + 14 + 12)
   assert.equal(bravo?.quiz, 12)
   assert.equal(bravo?.points.moodboard, 28)
 })

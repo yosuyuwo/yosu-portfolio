@@ -5,9 +5,22 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { checkUpload, resolveMime, UPLOAD_MESSAGES } from "@/lib/ciputra/files"
 import { useTRPC } from "@/lib/trpc/client"
 
-import { getBrowserSupabase } from "../../../../_lib/browser-supabase"
+const UPLOAD_FAILED =
+  "The upload didn't finish. Check your connection and try again."
 
-const BUCKET = "ciputra-files"
+async function putFile(url: string, file: File, mime: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: "PUT",
+      body: file,
+      headers: { "Content-Type": mime },
+    })
+  } catch {
+    throw new Error(UPLOAD_FAILED)
+  }
+  if (!response.ok) throw new Error(UPLOAD_FAILED)
+}
 
 export function useUpload(folderId: string | null) {
   const trpc = useTRPC()
@@ -25,24 +38,13 @@ export function useUpload(folderId: string | null) {
       const problem = checkUpload({ mime, size: file.size })
       if (problem) throw new Error(UPLOAD_MESSAGES[problem])
 
-      const supabase = getBrowserSupabase()
-      if (!supabase) throw new Error("Uploads aren't available right now.")
-
       const target = await createUpload.mutateAsync({
         folderId,
         name: file.name,
         mime,
         size: file.size,
       })
-      const { error } = await supabase.storage
-        .from(BUCKET)
-        .uploadToSignedUrl(target.path, target.token, file, {
-          contentType: mime,
-        })
-      if (error)
-        throw new Error(
-          "The upload didn't finish. Check your connection and try again."
-        )
+      await putFile(target.url, file, mime)
       await confirmUpload.mutateAsync({ id: target.fileId })
       return target.fileId
     },

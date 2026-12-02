@@ -14,7 +14,7 @@ import {
   type SubmissionFields,
   type SubmissionFormValues,
 } from "@/lib/ciputra/schemas"
-import { SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
+import { BRIEF_FIELDS, SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { quickNotify } from "../../../../_components/quick-notification"
@@ -35,6 +35,9 @@ const EMPTY: SubmissionFormValues = {
   pricing: "",
   pitchScript: "",
   bestPrompt: "",
+  differentiator: "",
+  facts: "",
+  feel: "",
   shareLinks: [""],
   pitchFileId: null,
   logoFileId: null,
@@ -120,33 +123,12 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
           title={copy.sections.basics.title}
           hint={copy.sections.basics.hint}
         >
-          <div className="grid gap-5 sm:grid-cols-2">
-            <form.Field name="companyName">
-              {(field) => (
-                <TextField
-                  field={field}
-                  label={copy.fields.companyName.label}
-                  placeholder={copy.fields.companyName.placeholder}
-                />
-              )}
-            </form.Field>
-            <form.Field name="targetCountry">
-              {(field) => (
-                <TextField
-                  field={field}
-                  label={copy.fields.targetCountry.label}
-                  placeholder={copy.fields.targetCountry.placeholder}
-                />
-              )}
-            </form.Field>
-          </div>
-          <form.Field name="problem">
+          <form.Field name="companyName">
             {(field) => (
-              <TextareaField
+              <TextField
                 field={field}
-                label={copy.fields.problem.label}
-                placeholder={copy.fields.problem.placeholder}
-                rows={3}
+                label={copy.fields.companyName.label}
+                placeholder={copy.fields.companyName.placeholder}
               />
             )}
           </form.Field>
@@ -159,6 +141,24 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
               />
             )}
           </form.Field>
+        </Section>
+
+        <Section
+          title={copy.sections.brief.title}
+          hint={copy.sections.brief.hint}
+        >
+          {BRIEF_FIELDS.map((name) => (
+            <form.Field key={name} name={name}>
+              {(field) => (
+                <TextareaField
+                  field={field}
+                  label={copy.fields[name].label}
+                  placeholder={copy.fields[name].placeholder}
+                  rows={name === "facts" ? 4 : 2}
+                />
+              )}
+            </form.Field>
+          ))}
         </Section>
 
         <Section
@@ -293,15 +293,16 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
         </Section>
       </fieldset>
 
-      <div className="sticky bottom-[calc(var(--bottom-nav)+1rem)] z-20 flex items-center justify-between gap-3 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur md:bottom-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="sticky bottom-[calc(var(--bottom-nav)+1rem)] z-20 flex flex-col gap-2 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur md:bottom-4">
+        <p className="text-center text-sm text-muted-foreground">
           {isOpen
-            ? "Anyone in your team can edit until submissions close."
+            ? "Your team can edit until close."
             : "Submissions are closed."}
         </p>
         <PendingButton
           type="submit"
           size="lg"
+          className="w-full"
           disabled={!isOpen}
           isPending={save.isPending}
           pendingLabel="Saving…"

@@ -10,7 +10,7 @@ import { useTRPC } from "@/lib/trpc/client"
 
 import { LIVE_QUERY_OPTIONS } from "../../_lib/live-query"
 
-export function PhaseBanner() {
+export function PhaseBanner({ isJudge }: { isJudge: boolean }) {
   const trpc = useTRPC()
   const pathname = usePathname()
   const state = useQuery({
@@ -21,13 +21,14 @@ export function PhaseBanner() {
   if (!data) return null
 
   if (
+    isJudge &&
     data.phase === "pitching" &&
     data.pitchingTeam &&
     pathname !== "/hackathon/vote"
   ) {
     return (
       <Banner href="/hackathon/vote">
-        {data.pitchingTeam.name} is pitching. Rate them now
+        {data.pitchingTeam.name} is pitching. Score them now
       </Banner>
     )
   }

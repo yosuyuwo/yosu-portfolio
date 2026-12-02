@@ -250,6 +250,76 @@ function SlideBody({ slide, results, revealed, quizRound }: BodyProps) {
     )
   }
 
+  if (layout === "agenda") {
+    const parts = blocks.flatMap((block) =>
+      block.kind === "map" ? block.items : []
+    )
+    return (
+      <div className="col-span-12 grid min-h-0 grid-cols-3 gap-x-[2cqw]">
+        <h2 className="sr-only">{slide.title}</h2>
+        {parts.map((part) => (
+          <p
+            key={part.label}
+            className={cn(
+              DISPLAY,
+              "flex items-end border-l border-foreground/20 pb-[1cqw] pl-[1.6cqw] text-[6cqw] leading-[0.92]"
+            )}
+          >
+            {part.label}
+          </p>
+        ))}
+      </div>
+    )
+  }
+
+  if (layout === "showcase") {
+    const subtitles = blocks.flatMap((block) =>
+      block.kind === "lead" ? [block.text] : []
+    )
+    const headings = blocks.flatMap((block) =>
+      block.kind === "text" ? [block.text] : []
+    )
+    return (
+      <>
+        <div className="col-span-6 flex min-h-0 flex-col justify-between gap-[2cqw]">
+          <div className="flex flex-col gap-[1cqw]">
+            <h2 className={cn(DISPLAY, "text-[7cqw] leading-[0.92]")}>
+              {title}
+            </h2>
+            {subtitles.map((text) => (
+              <p
+                key={text}
+                className={cn(
+                  DISPLAY,
+                  "text-[3.2cqw] leading-none text-muted-foreground"
+                )}
+              >
+                {text}
+              </p>
+            ))}
+          </div>
+          <div className="flex flex-col gap-[1cqw]">
+            {headings.map((text) => (
+              <p
+                key={text}
+                className={cn(
+                  DISPLAY,
+                  "pb-[0.6cqw] text-[2.8cqw] leading-[1.05]"
+                )}
+              >
+                {text}
+              </p>
+            ))}
+            {renderBlocks(pick(blocks, ["bullets", "framework"]))}
+          </div>
+        </div>
+        <div className="col-span-6 min-h-0">
+          {renderBlocks(pick(blocks, ["figure"]))}
+        </div>
+      </>
+    )
+  }
+
   if (layout === "section") {
     const isPartCover = blocks.some((block) => block.kind === "figure")
     return (
@@ -302,6 +372,24 @@ function SlideBody({ slide, results, revealed, quizRound }: BodyProps) {
         </div>
         <div className="col-span-12 row-start-2 self-end">
           {renderBlocks(pick(blocks, ["weights"]))}
+        </div>
+      </div>
+    )
+  }
+
+  if (layout === "contrast") {
+    return (
+      <div className="col-span-12 flex min-h-0 flex-col gap-[2.4cqw]">
+        <h2
+          className={cn(
+            DISPLAY,
+            "max-w-[70cqw] text-[3.6cqw] leading-[1.02] text-balance"
+          )}
+        >
+          {title}
+        </h2>
+        <div className="grid min-h-0 flex-1 grid-cols-2 gap-x-[2.4cqw]">
+          {renderBlocks(pick(blocks, ["example"]))}
         </div>
       </div>
     )

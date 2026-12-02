@@ -14,24 +14,19 @@ const STEPS = [
       "Take one of the business ideas below, or use a teammate's real business.",
   },
   {
-    title: "Find your value, then write the brief",
+    title: "Brainstorm each part with AI",
     detail:
-      "Value first: one sentence on who it's for, what they get, and why you over the others. Then Business: what you sell and where. Buyer: who it's for and why they come. Goal: one action and the button's words. Facts: real price, schedule, contact, testimonials if you have them. Feel: three adjectives that fit the value, plus one look to avoid. A luxury product shouldn't look playful. Save it as a note in Files.",
+      "Work through the document with AI, one part at a time: bisnis, pembeli, pembeda, fakta, feel. Save it in Files.",
   },
   {
-    title: "Build it with the skill",
+    title: "Build it in Gemini Canvas",
     detail:
-      "One teammate opens Gemini Canvas, Lovable or Claude Design. Copy the Landing page skill from Handout, then your brief, into the first message. Answer the AI's questions with real facts, and never let it make them up.",
-  },
-  {
-    title: "Check it on a phone",
-    detail:
-      'Open the page on a phone and go through the checklist in Handout. For every "no", ask for one specific edit. Three edits at most.',
+      "Get your files and references ready, then send them to Gemini Canvas.",
   },
   {
     title: "Submit, then pitch",
     detail:
-      "In Submit, add the page link, your brief and every chat link. In your 1-minute pitch, say your value in one sentence, then show on a phone where the page's look and words carry it.",
+      "Add your page link in Submit, then pitch for 5 to 15 minutes: who the page is for, and why it's laid out the way it is.",
   },
 ] as const satisfies readonly BriefItem[]
 
@@ -80,7 +75,7 @@ const IDEAS = [
 export const BRIEF_COPY: BriefCopy = {
   title: "Build a landing page for one business",
   description:
-    "About 35 minutes as a team: find your value, write a short brief, build one landing page with the skill, and check it on a phone. Save your brief as a note in Files. Here's the plan.",
+    "As a team: brainstorm your document with AI, build one landing page in Gemini Canvas, then pitch it. Here's the plan.",
   steps: STEPS,
   ideas: IDEAS,
 }

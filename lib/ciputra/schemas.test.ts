@@ -104,6 +104,9 @@ test("blank share link rows are allowed in the form and dropped on save", () => 
     pricing: "¥1,200 for 10 drip bags",
     pitchScript: "",
     bestPrompt: "Kamu brand strategist untuk UMKM sambal.",
+    differentiator: "Drip bags roasted the week they ship",
+    facts: "¥1,200 for 10 drip bags, ships from Osaka",
+    feel: "Warm and quiet, like a small kissaten",
     shareLinks: [
       "https://chatgpt.com/share/a",
       "",

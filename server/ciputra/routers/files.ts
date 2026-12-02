@@ -22,7 +22,7 @@ import {
 } from "@/lib/ciputra/schemas"
 import { createTRPCRouter } from "@/server/trpc/init"
 
-import { FILES_BUCKET, type CiputraDb } from "../db"
+import type { CiputraDb } from "../db"
 import {
   assertOk,
   enforceRateLimit,
@@ -32,7 +32,12 @@ import {
   unwrapMaybe,
 } from "../procedures"
 import { notifyTeam } from "../realtime"
-import { removeObjects, signedDownloadUrls } from "../storage"
+import {
+  removeObjects,
+  signedDownloadUrls,
+  signedUploadUrl,
+  storedSize,
+} from "../storage"
 import {
   isDuplicateName,
   requireTeamFile,
@@ -155,7 +160,6 @@ export const filesRouter = createTRPCRouter({
           .eq("folder_id", input.id)
       )
       await removeObjects(
-        ctx.db,
         inside.flatMap((file) => (file.storage_path ? [file.storage_path] : []))
       )
       assertOk(
@@ -315,11 +319,8 @@ export const filesRouter = createTRPCRouter({
           .select("id")
           .single()
       )
-      const signed = unwrap(
-        "sign upload",
-        await ctx.db.storage.from(FILES_BUCKET).createSignedUploadUrl(path)
-      )
-      return { fileId: file.id, path: signed.path, token: signed.token }
+      const url = await signedUploadUrl(path, input.mime)
+      return { fileId: file.id, url }
     }),
 
   confirmUpload: studentProcedure
@@ -330,15 +331,14 @@ export const filesRouter = createTRPCRouter({
       if (file.kind !== "upload" || !file.storage_path)
         throw new TRPCError({ code: "NOT_FOUND" })
 
-      const { data: stored, error } = await ctx.db.storage
-        .from(FILES_BUCKET)
-        .info(file.storage_path)
-      const actualSize = stored?.size ?? 0
-      const problem = error
-        ? "empty"
-        : checkUpload({ mime: file.mime ?? "", size: actualSize })
+      const stored = await storedSize(file.storage_path)
+      const actualSize = stored ?? 0
+      const problem =
+        stored === null
+          ? "empty"
+          : checkUpload({ mime: file.mime ?? "", size: actualSize })
       if (problem) {
-        await removeObjects(ctx.db, [file.storage_path])
+        await removeObjects([file.storage_path])
         assertOk(
           "drop bad upload",
           await ctx.db.from("ciputra_files").delete().eq("id", file.id)
@@ -388,7 +388,7 @@ export const filesRouter = createTRPCRouter({
   deleteFile: editProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const teamId = ctx.student.team.id
     const file = await requireTeamFile(ctx.db, teamId, input.id)
-    if (file.storage_path) await removeObjects(ctx.db, [file.storage_path])
+    if (file.storage_path) await removeObjects([file.storage_path])
     assertOk(
       "delete file",
       await ctx.db
@@ -407,7 +407,7 @@ export const filesRouter = createTRPCRouter({
       const file = await requireTeamFile(ctx.db, ctx.student.team.id, input.id)
       if (!file.storage_path || !file.is_ready)
         throw new TRPCError({ code: "NOT_FOUND" })
-      const urls = await signedDownloadUrls(ctx.db, [file.storage_path])
+      const urls = await signedDownloadUrls([file.storage_path])
       const url = urls.get(file.storage_path)
       if (!url) failInternal("sign download", "missing url")
       return { url }

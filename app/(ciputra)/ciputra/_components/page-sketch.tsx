@@ -1,3 +1,5 @@
+import { Fragment } from "react"
+
 import type { PageBand, PageRegion } from "@/lib/ciputra/deck"
 import { cn } from "@/lib/utils"
 
@@ -34,14 +36,26 @@ export function PageSketch({
       )}
     >
       {bands.map((band) => (
-        <SketchBand
-          key={band.label}
-          band={band}
-          isStage={isStage}
-          isFeatured={isFeatured}
-        />
+        <Fragment key={band.label}>
+          <SketchBand band={band} isStage={isStage} isFeatured={isFeatured} />
+          {band.isFoldEnd && <FoldLine isStage={isStage} />}
+        </Fragment>
       ))}
     </ol>
+  )
+}
+
+function FoldLine({ isStage }: { isStage: boolean }) {
+  return (
+    <li
+      aria-label="Batas layar pertama"
+      className={cn(
+        "flex shrink-0 items-center border-t-2 border-dashed border-foreground/70 font-semibold",
+        isStage ? "gap-[0.6cqw] text-[1cqw]" : "gap-2 text-xs"
+      )}
+    >
+      <span className="ml-auto pt-[0.2em]">fold</span>
+    </li>
   )
 }
 

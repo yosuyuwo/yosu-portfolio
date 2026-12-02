@@ -1,9 +1,11 @@
 import "server-only"
 
 import { TRPCError } from "@trpc/server"
+import { headers } from "next/headers"
 import { z } from "zod"
 
 import { clampSlideStep, moveToSlide } from "@/lib/ciputra/deck"
+import { isStaffRole } from "@/lib/ciputra/presenter"
 import {
   setFlagInput,
   setPitchingTeamInput,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/ciputra/schemas"
 import { createTRPCRouter } from "@/server/trpc/init"
 
+import { getAuth } from "../auth"
 import { countPollVotes, pollSessionKey, readPoll, readPolls } from "../polls"
 import {
   assertOk,
@@ -31,6 +34,8 @@ import {
 import { notifyLive, notifySlide } from "../realtime"
 import { SLIDES } from "../slides"
 import { openSession, readState, updateProgress, updateState } from "../state"
+
+const MAX_STAFF = 20
 
 export const presenterLiveRouter = createTRPCRouter({
   overview: presenterProcedure.query(async ({ ctx }) => {
@@ -87,39 +92,19 @@ export const presenterLiveRouter = createTRPCRouter({
     }),
 
   votes: presenterProcedure.query(async ({ ctx }) => {
-    const [teams, students, votes, judges] = await Promise.all([
+    const [teams, judges] = await Promise.all([
       ctx.db
         .from("ciputra_teams")
         .select("id, name, mascot")
         .order("created_at"),
-      ctx.db.from("ciputra_students").select("id, name"),
-      ctx.db
-        .from("ciputra_pitch_votes")
-        .select("team_id, student_id, idea, moodboard, pitch")
-        .order("updated_at"),
       ctx.db
         .from("ciputra_judge_scores")
-        .select(
-          "team_id, judge_id, judge_name, idea, moodboard, pitch, efficiency, insight, accuracy"
-        )
+        .select("team_id, judge_id, judge_name, idea, moodboard, pitch")
         .order("judge_name"),
     ])
-    const names = new Map(
-      unwrap("load voters", students).map((row) => [row.id, row.name])
-    )
-    const classmateVotes = unwrap("load pitch votes", votes)
     const judgeScores = unwrap("load judge scores", judges)
     return unwrap("load teams", teams).map((team) => ({
       team,
-      classmates: classmateVotes
-        .filter((vote) => vote.team_id === team.id)
-        .map((vote) => ({
-          id: vote.student_id,
-          name: names.get(vote.student_id) ?? "Removed student",
-          idea: vote.idea,
-          positioning: vote.moodboard,
-          pitch: vote.pitch,
-        })),
       judges: judgeScores
         .filter((score) => score.team_id === team.id)
         .map((score) => ({
@@ -128,9 +113,6 @@ export const presenterLiveRouter = createTRPCRouter({
           idea: score.idea,
           positioning: score.moodboard,
           pitch: score.pitch,
-          efficiency: score.efficiency,
-          insight: score.insight,
-          accuracy: score.accuracy,
         })),
     }))
   }),
@@ -138,19 +120,19 @@ export const presenterLiveRouter = createTRPCRouter({
   voteProgress: presenterProcedure.query(async ({ ctx }) => {
     const state = await readState(ctx.db)
     if (!state.pitchingTeamId) return null
-    const [votes, eligible] = await Promise.all([
+    const [scores, users] = await Promise.all([
       ctx.db
-        .from("ciputra_pitch_votes")
-        .select("student_id", { count: "exact", head: true })
+        .from("ciputra_judge_scores")
+        .select("judge_id", { count: "exact", head: true })
         .eq("team_id", state.pitchingTeamId),
-      ctx.db
-        .from("ciputra_students")
-        .select("id", { count: "exact", head: true })
-        .neq("team_id", state.pitchingTeamId),
+      getAuth().api.listUsers({
+        headers: await headers(),
+        query: { limit: MAX_STAFF },
+      }),
     ])
-    if (votes.error || eligible.error)
-      failInternal("vote progress", votes.error ?? eligible.error)
-    return { voted: votes.count ?? 0, eligible: eligible.count ?? 0 }
+    if (scores.error) failInternal("vote progress", scores.error)
+    const judges = users.users.filter((user) => isStaffRole(user.role)).length
+    return { voted: scores.count ?? 0, eligible: judges }
   }),
 
   setSlide: presenterProcedure

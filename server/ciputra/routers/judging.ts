@@ -3,7 +3,7 @@ import "server-only"
 import { judgeScoreInput } from "@/lib/ciputra/schemas"
 import { createTRPCRouter } from "@/server/trpc/init"
 
-import { assertOk, judgeProcedure, unwrap } from "../procedures"
+import { assertOk, judgeProcedure, unwrap, unwrapMaybe } from "../procedures"
 import { notifyLive } from "../realtime"
 import { readState } from "../state"
 import { signedDownloadUrls } from "../storage"
@@ -35,7 +35,6 @@ export const judgingRouter = createTRPCRouter({
     )
     const uploads = unwrap("load uploads", files)
     const urls = await signedDownloadUrls(
-      ctx.db,
       uploads.flatMap((file) => (file.storage_path ? [file.storage_path] : []))
     )
     const byTeam = new Map(
@@ -62,6 +61,41 @@ export const judgingRouter = createTRPCRouter({
     })
   }),
 
+  current: judgeProcedure.query(async ({ ctx }) => {
+    const state = await readState(ctx.db)
+    if (state.phase !== "pitching" || !state.pitchingTeamId) {
+      return { status: "waiting" as const }
+    }
+    const teamId = state.pitchingTeamId
+    const [team, submission, score] = await Promise.all([
+      ctx.db
+        .from("ciputra_teams")
+        .select("id, name, mascot")
+        .eq("id", teamId)
+        .maybeSingle(),
+      ctx.db
+        .from("ciputra_submissions")
+        .select("company_name")
+        .eq("team_id", teamId)
+        .maybeSingle(),
+      ctx.db
+        .from("ciputra_judge_scores")
+        .select("idea, moodboard, pitch")
+        .eq("team_id", teamId)
+        .eq("judge_id", ctx.judge.id)
+        .maybeSingle(),
+    ])
+    const pitchingTeam = unwrapMaybe("load pitching team", team)
+    if (!pitchingTeam) return { status: "waiting" as const }
+    return {
+      status: "pitching" as const,
+      team: pitchingTeam,
+      companyName:
+        unwrapMaybe("load pitching company", submission)?.company_name ?? null,
+      myScore: unwrapMaybe("load my score", score),
+    }
+  }),
+
   score: judgeProcedure
     .input(judgeScoreInput)
     .mutation(async ({ ctx, input }) => {
@@ -77,7 +111,7 @@ export const judgingRouter = createTRPCRouter({
         })
       )
       const state = await readState(ctx.db)
-      if (state.isRevealed) await notifyLive("state")
+      await notifyLive(state.isRevealed ? "state" : "votes")
       return ratings
     }),
 })

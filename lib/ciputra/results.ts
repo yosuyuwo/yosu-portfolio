@@ -1,6 +1,5 @@
 import {
   JUDGE_VOTE_WEIGHT,
-  PROMPT_ASPECTS,
   RANK_POINTS,
   rankPoints,
   SCORED_PARTS,
@@ -48,16 +47,6 @@ export function weightedAverage(
   return round2((sum(peer) + sum(judge) * JUDGE_VOTE_WEIGHT) / weight)
 }
 
-export function promptAverage(scores: readonly JudgeRatings[]): number | null {
-  if (scores.length === 0) return null
-  const perJudge = scores.map(
-    (score) =>
-      sum(PROMPT_ASPECTS.map((aspect) => score[aspect.id])) /
-      PROMPT_ASPECTS.length
-  )
-  return round2(sum(perJudge) / perJudge.length)
-}
-
 type Scored = {
   team: ResultTeam
   averages: PartAverages
@@ -83,7 +72,6 @@ function scoreTeam(
       moodboard: aspect("moodboard"),
       idea: aspect("idea"),
       pitch: aspect("pitch"),
-      prompt: promptAverage(judged),
     },
     peerVotes: peer.length,
     judgeVotes: judged.length,

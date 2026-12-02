@@ -13,6 +13,9 @@ export function toSubmissionFields(row: SubmissionRow): SubmissionFields {
     pricing: row.pricing,
     pitchScript: row.pitch_script,
     bestPrompt: row.best_prompt,
+    differentiator: row.differentiator,
+    facts: row.facts,
+    feel: row.feel,
     shareLinks: row.share_links,
     pitchFileId: row.pitch_file_id,
     logoFileId: row.logo_file_id,
@@ -43,8 +46,5 @@ export function toJudgeRatings(row: JudgeScoreRow): JudgeRatings {
     idea: row.idea,
     moodboard: row.moodboard,
     pitch: row.pitch,
-    efficiency: row.efficiency,
-    insight: row.insight,
-    accuracy: row.accuracy,
   }
 }

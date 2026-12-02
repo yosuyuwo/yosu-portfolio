@@ -58,7 +58,6 @@ export async function loadTeamSummary(
     (file) => file.kind === "upload" && file.is_ready
   )
   const urls = await signedDownloadUrls(
-    db,
     uploads.flatMap((file) => (file.storage_path ? [file.storage_path] : []))
   )
   const submissionRow = unwrapMaybe("load summary submission", submission)

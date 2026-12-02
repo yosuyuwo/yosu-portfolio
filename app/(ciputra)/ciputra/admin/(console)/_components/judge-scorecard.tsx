@@ -10,7 +10,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   CHAMPION_COPY,
   JUDGE_ASPECTS,
-  JUDGE_VOTE_WEIGHT,
   RATING_MAX,
   RATING_MIN,
   type JudgeRatings,
@@ -36,9 +35,6 @@ const EMPTY: Draft = {
   idea: null,
   moodboard: null,
   pitch: null,
-  efficiency: null,
-  insight: null,
-  accuracy: null,
 }
 
 function toRatings(draft: Draft): JudgeRatings | null {
@@ -97,7 +93,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
   const trpc = useTRPC()
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<Draft>(saved ?? EMPTY)
-  const { peerAspects, promptAspects } = CHAMPION_COPY
+  const { peerAspects } = CHAMPION_COPY
   const save = useMutation(
     trpc.ciputra.judging.score.mutationOptions({
       onSuccess: () => {
@@ -140,24 +136,7 @@ export function JudgeScorecard({ teamId, saved }: Props) {
         </p>
       </header>
       <div className="flex flex-col gap-3">
-        <p className="text-xs text-muted-foreground">
-          Same as the classmates&apos; ballot. Yours counts as{" "}
-          {JUDGE_VOTE_WEIGHT} votes.
-        </p>
         {peerAspects.map((aspect) => (
-          <AspectRow
-            key={aspect.id}
-            aspect={aspect}
-            value={draft[aspect.id]}
-            onPick={(value) => pick(aspect.id, value)}
-          />
-        ))}
-      </div>
-      <div className="flex flex-col gap-3 border-t pt-4">
-        <p className="text-xs text-muted-foreground">
-          Prompt, judges only. Read the best prompt and the chat links.
-        </p>
-        {promptAspects.map((aspect) => (
           <AspectRow
             key={aspect.id}
             aspect={aspect}

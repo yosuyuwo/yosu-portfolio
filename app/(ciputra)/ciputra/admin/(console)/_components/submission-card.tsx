@@ -4,7 +4,7 @@ import type { inferRouterOutputs } from "@trpc/server"
 import { ExternalLink, FileDown } from "lucide-react"
 
 import type { AppRouter } from "@/server/trpc/root"
-import { SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
+import { BRIEF_FIELDS, SUBMISSION_COPY } from "@/lib/ciputra/submission-copy"
 import { cn } from "@/lib/utils"
 
 import { Mascot } from "../../../_components/mascot"
@@ -60,10 +60,7 @@ export function SubmissionCard({
           <h2 className="font-serif text-2xl font-normal tracking-[-0.025em]">
             {fields?.companyName ?? "Not submitted yet"}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {team.name}
-            {fields?.targetCountry && ` · ${fields.targetCountry}`}
-          </p>
+          <p className="text-sm text-muted-foreground">{team.name}</p>
         </div>
       </header>
       {fields && (
@@ -74,7 +71,13 @@ export function SubmissionCard({
               value={fields.pricing}
               isLink={copy.linkField === "pricing"}
             />
-            <Detail label={copy.fields.problem.label} value={fields.problem} />
+            {BRIEF_FIELDS.map((key) => (
+              <Detail
+                key={key}
+                label={copy.fields[key].label}
+                value={fields[key]}
+              />
+            ))}
             <Detail
               label={copy.fields.pitchScript.label}
               value={fields.pitchScript}

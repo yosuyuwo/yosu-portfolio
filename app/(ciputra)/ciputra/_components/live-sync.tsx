@@ -54,6 +54,7 @@ export function LiveSync({ teamId, isPresenter = false }: Props) {
       if (event === "state") {
         void invalidate(trpc.ciputra.session.pathKey())
         void invalidate(trpc.ciputra.pitch.pathKey())
+        void invalidate(trpc.ciputra.judging.current.queryKey())
         void invalidate(trpc.ciputra.submission.pathKey())
         if (isPresenter) void invalidate(trpc.ciputra.presenter.pathKey())
       }

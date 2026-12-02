@@ -1,11 +1,18 @@
 import type { ReactNode } from "react"
 
+import { getAppViewer } from "@/server/ciputra/viewer"
+
 import { HackathonTabs } from "./_components/hackathon-tabs"
 
-export default function HackathonLayout({ children }: { children: ReactNode }) {
+export default async function HackathonLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const viewer = await getAppViewer()
   return (
     <>
-      <HackathonTabs />
+      <HackathonTabs isJudge={viewer?.kind === "judge"} />
       {children}
     </>
   )

@@ -1,8 +1,10 @@
 import Image from "next/image"
 import type { ReactNode } from "react"
+import { ArrowUpRight } from "lucide-react"
 
 import {
   frameworkColumns,
+  type ExampleBlock,
   type LevelsPoll,
   type PollChoice,
   type SlideBlock,
@@ -91,14 +93,16 @@ export function SlideBlockView({ block }: { block: SlideBlock }) {
                 <dd className="text-base leading-snug font-medium text-pretty">
                   {item.text}
                 </dd>
-                <dd
-                  className={cn(
-                    "mt-auto pt-2 text-sm leading-relaxed text-pretty text-muted-foreground",
-                    HAIRLINE
-                  )}
-                >
-                  {item.example}
-                </dd>
+                {item.example && (
+                  <dd
+                    className={cn(
+                      "mt-auto pt-2 text-sm leading-relaxed text-pretty text-muted-foreground",
+                      HAIRLINE
+                    )}
+                  >
+                    {item.example}
+                  </dd>
+                )}
               </div>
             ))}
           </dl>
@@ -237,34 +241,53 @@ export function SlideBlockView({ block }: { block: SlideBlock }) {
           <MockPage page={block.page} />
         </div>
       )
-    case "example":
+    case "example": {
+      if (block.label) return <LabelledExample block={block} />
+      const image = (
+        <Image
+          src={block.src}
+          alt={block.alt}
+          width={block.width}
+          height={block.height}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          unoptimized
+          className="w-full squircle border border-foreground/15"
+        />
+      )
+      if (!block.href) {
+        return (
+          <figure className="flex flex-col gap-2">
+            {image}
+            <figcaption className="text-sm text-muted-foreground">
+              {block.credit}
+            </figcaption>
+          </figure>
+        )
+      }
       return (
-        <figure className="flex flex-col gap-2">
-          <Image
-            src={block.src}
-            alt={block.alt}
-            width={block.width}
-            height={block.height}
-            sizes="(min-width: 768px) 40vw, 100vw"
-            unoptimized
-            className="w-full squircle border border-foreground/15"
-          />
-          <figcaption className="text-sm text-muted-foreground">
-            {block.href ? (
-              <a
-                href={block.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4"
-              >
-                {block.credit}
-              </a>
-            ) : (
-              block.credit
-            )}
+        <figure className="flex flex-col gap-3">
+          <a
+            href={block.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Buka ${block.credit}`}
+          >
+            {image}
+          </a>
+          <figcaption>
+            <a
+              href={block.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-base font-semibold underline underline-offset-4"
+            >
+              Buka {block.credit}
+              <ArrowUpRight aria-hidden className="size-4" />
+            </a>
           </figcaption>
         </figure>
       )
+    }
     case "chat":
     case "app":
     case "context":
@@ -532,5 +555,43 @@ export function SlideView({
       ))}
       {poll && (pollSlot ?? <PollOptions poll={poll} />)}
     </section>
+  )
+}
+
+function LabelledExample({ block }: { block: ExampleBlock }) {
+  const caption = block.href ? (
+    <a
+      href={block.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+    >
+      Buka {block.credit}
+      <ArrowUpRight aria-hidden className="size-4" />
+    </a>
+  ) : (
+    <span className="text-sm text-muted-foreground">{block.credit}</span>
+  )
+  return (
+    <figure className="flex flex-col gap-3">
+      <p className={cn(DISPLAY, "text-3xl leading-none")}>{block.label}</p>
+      <div
+        className={cn(
+          "relative aspect-[4/3] overflow-hidden squircle border border-foreground/15",
+          block.isFaded &&
+            "[mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+        )}
+      >
+        <Image
+          src={block.src}
+          alt={block.alt}
+          fill
+          sizes="(min-width: 768px) 45vw, 100vw"
+          unoptimized
+          className="object-cover object-top"
+        />
+      </div>
+      {block.credit && <figcaption>{caption}</figcaption>}
+    </figure>
   )
 }

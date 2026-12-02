@@ -6,13 +6,23 @@ import { Mascot } from "../../../_components/mascot"
 
 type TextField = keyof Pick<
   SubmissionFields,
-  "problem" | "targetCountry" | "pricing" | "pitchScript" | "bestPrompt"
+  | "problem"
+  | "targetCountry"
+  | "differentiator"
+  | "facts"
+  | "feel"
+  | "pricing"
+  | "pitchScript"
+  | "bestPrompt"
 >
 
 const TEXT_FIELDS: readonly TextField[] = [
-  "targetCountry",
-  "problem",
   "pricing",
+  "problem",
+  "targetCountry",
+  "differentiator",
+  "facts",
+  "feel",
   "pitchScript",
   "bestPrompt",
 ]

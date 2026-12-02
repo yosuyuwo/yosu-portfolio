@@ -6,8 +6,6 @@ import type { CiputraDatabase } from "./database.types"
 
 export type CiputraDb = SupabaseClient<CiputraDatabase, "uc">
 
-export const FILES_BUCKET = "uc-files"
-
 export function requireEnv(
   name: string,
   value: string | undefined = process.env[name]

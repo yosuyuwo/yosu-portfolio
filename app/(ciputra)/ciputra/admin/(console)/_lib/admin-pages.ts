@@ -1,5 +1,3 @@
-import { JUDGE_VOTE_WEIGHT } from "@/lib/ciputra/champion"
-
 export type AdminPage = "slides" | "join" | "pitch" | "results" | "submissions"
 
 export const ADMIN_PAGES: Record<
@@ -19,7 +17,7 @@ export const ADMIN_PAGES: Record<
   pitch: {
     title: "Pitch",
     description:
-      "Close submissions, then call each team up. Students rate the team on their phones.",
+      "Close submissions, then call each team up. You and the lecturer score the team on stage.",
   },
   results: {
     title: "Results",
@@ -28,6 +26,7 @@ export const ADMIN_PAGES: Record<
   },
   submissions: {
     title: "Submissions",
-    description: `Updates live as teams save. Score each team after its pitch: your ratings count as ${JUDGE_VOTE_WEIGHT} classmate votes, and only judges score the prompt.`,
+    description:
+      "Updates live as teams save. Score each team after its pitch; only you and the lecturer vote.",
   },
 }
