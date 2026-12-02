@@ -12,7 +12,7 @@ The case the UC deck (`server/ciputra/slides.ts`) builds in front of the class. 
 - **One goal:** order on WhatsApp. Product orders and workshop seats both go through the same button, **"Pesan lewat WhatsApp"**.
 - **Feel:** calm, tidy, handmade. Not busy.
 
-## Story (deck slides 4–7)
+## Story (deck slides 4–8)
 
 - **Before:** Kala sells through Instagram, with one link in the bio. Every order goes to Rani's WhatsApp.
 - **One night:** a buyer shares a video of Gelas Pagi, and by morning there are about a hundred DMs asking the same things: is it really handmade, how much, can it ship out of town, are there workshop seats, how do I order.

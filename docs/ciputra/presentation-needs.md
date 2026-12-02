@@ -6,11 +6,11 @@ The deck (`server/ciputra/slides.ts`) already tells the story. These are the rea
 
 ### 1.1 The page itself
 
-- **A live URL** that opens on a phone. Slide 33 (demo poll, option B) and slide 34 (phone checklist) are shown live from it.
-- **Sections in this order:** navbar, hero, tentang, testimoni, koleksi dan harga, CTA, footer. Slide 10 teaches exactly this order, so don't reorder.
-- **One button, "Pesan lewat WhatsApp".** It sits in the navbar and the hero, and again in the CTA. Slide 19 says it appears three times with the same words.
+- **A live URL** that opens on a phone. Slide 34 (demo poll, option B) and slide 35 (phone checklist) are shown live from it.
+- **Sections in this order:** navbar, hero, tentang, testimoni, koleksi dan harga, CTA, footer. Slide 11 teaches exactly this order, so don't reorder.
+- **One button, "Pesan lewat WhatsApp".** It sits in the navbar and the hero, and again in the CTA. Slide 20 says it appears three times with the same words.
 
-### 1.2 Section screenshots (slides 12, 14, 16, 18, 20)
+### 1.2 Section screenshots (slides 13, 15, 17, 19, 21)
 
 Desktop crops, **1600×1000**, WebP, saved over the placeholders in `public/ciputra/kala/`. Each one has to show what its slide says:
 
@@ -24,9 +24,9 @@ Desktop crops, **1600×1000**, WebP, saved over the placeholders in `public/cipu
 
 If a crop isn't 1600×1000, tell me the size (or change `KALA_DESIGN` in `slides.ts`). If the real design makes a different decision, tell me and I'll update that slide's line.
 
-### 1.3 Navbar and footer (slide 9)
+### 1.3 Navbar and footer (slide 10)
 
-Slide 9 draws a coded Kala navbar and footer. Send the final navbar links and footer lines (address, hours, contacts) so it matches your page. You don't need a screenshot for this one.
+Slide 10 draws a coded Kala navbar and footer. Send the final navbar links and footer lines (address, hours, contacts) so it matches your page. You don't need a screenshot for this one.
 
 ### 1.4 Behind the scenes (the "Bikin pakai AI" section)
 
@@ -43,7 +43,7 @@ These need to be what you actually did, because the slides present them as your 
 | 33 demo poll | Two tabs ready: A is the lazy result, B is the final Kala page. Also one specific edit you made, e.g. "Pindahkan harga ke bawah foto produk" |
 | notes | How many fix rounds it took to finish. The checklist says "maksimal tiga kali", so the number makes a good spoken point |
 
-## 2. Rupa Konveksi: the flawed page for the quizzes (slides 21–23)
+## 2. Rupa Konveksi: the flawed page for the quizzes (slides 22–24)
 
 Rupa makes class T-shirts and event merch in Surabaya, minimum 24 pcs. It is a different brand from Kala, and it should look like a believable, generic AI template rather than a joke. Each quiz asks about specific mistakes, so **all of these must be visible**:
 
@@ -57,7 +57,7 @@ Rupa makes class T-shirts and event merch in Surabaya, minimum 24 pcs. It is a d
 | Footer with only "© 2026 Rupa Konveksi. All rights reserved.", no address or contact | 23 Q3 |
 | Spoken in the notes, not asked: "Kenapa Kami?" with three generic cards (Kualitas Terbaik, Cepat, Terpercaya) and a grey gallery with no real product photos | 23 notes |
 
-**Export:** one full-page **phone** screenshot (390px wide, at 2× = 780px wide, full height) to `public/ciputra/rupa/page.webp`. On the projector it sits in a tall, narrow column next to the questions, so a phone layout fits better than desktop. Once it exists, I'll swap the coded mock on slides 21–23 for the image. Until then, the coded mock already shows every mistake above.
+**Export:** one full-page **phone** screenshot (390px wide, at 2× = 780px wide, full height) to `public/ciputra/rupa/page.webp`. On the projector it sits in a tall, narrow column next to the questions, so a phone layout fits better than desktop. Once it exists, I'll swap the coded mock on slides 22–24 for the image. Until then, the coded mock already shows every mistake above.
 
 ## 3. Already in place
 

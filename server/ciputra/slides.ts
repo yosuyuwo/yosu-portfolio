@@ -343,8 +343,8 @@ export const SLIDES: readonly Slide[] = [
       "Bacakan pertanyaannya pelan-pelan. Rani cuma satu orang, jadi banyak DM yang baru dibalas besoknya, dan kelas Sabtu tetap nggak penuh. Yang paling mahal: orang yang ragu tapi malas nanya, lalu pergi. Ada dua jenis pertanyaan di sini: ‘Rani itu siapa, beneran buatan tangan?’ dan ‘berapa, caranya pesan?’. Slide berikutnya memberi nama dua-duanya. Sekitar 1 menit.",
   },
   {
-    id: "quiz-kala",
-    title: "Kala butuh yang mana?",
+    id: "profile-vs-landing",
+    title: "Company profile atau landing page?",
     blocks: [
       {
         kind: "framework",
@@ -362,6 +362,18 @@ export const SLIDES: readonly Slide[] = [
             example: "Menjawab “Berapa? Pesannya gimana?”",
           },
         ],
+      },
+    ],
+    notes:
+      "Dua jenis pertanyaan di DM tadi, dua jenis halaman. Company profile (sering disingkat compro) itu profil bisnis versi online: tujuannya dikenal dan dipercaya. Orang datang untuk cari tahu dan bebas jalan-jalan ke halaman mana saja. Landing page kebalikannya: orang datang dari satu link (bio Instagram, QR di poster, broadcast WhatsApp, iklan), sudah penasaran, dan tugas halamannya tinggal mengarahkan ke satu aksi. Jangan kasih tahu dulu Kala butuh yang mana: itu kuis berikutnya. Sekitar 1,5 menit.",
+  },
+  {
+    id: "quiz-kala",
+    title: "Satu link di bio buat Rani",
+    blocks: [
+      {
+        kind: "lead",
+        text: "Rani mau satu halaman di bio Instagram-nya, supaya DM tadi terjawab sebelum orang sempat bertanya.",
       },
     ],
     poll: {
@@ -396,7 +408,7 @@ export const SLIDES: readonly Slide[] = [
       ],
     },
     notes:
-      "Kuis pertama, jadi jelaskan caranya: satu jawaban per tim, tap anggota tercepat yang dikunci, jawaban benar yang lebih cepat dapat poin lebih banyak (10 turun sampai 5). Company profile (sering disingkat compro) itu profil bisnis versi online: tujuannya dikenal dan dipercaya. Landing page mengarahkan orang yang datang dari satu link ke satu aksi. Bisnis kecil biasanya cuma punya satu link di bio, jadi satu halaman itu harus menjawab dua-duanya. Ini pengamatan, bukan statistik: jangan sebut angka. Setelah jawabannya keluar: halaman Rani jadi satu, kenalan dulu, lalu pesan. Pertanyaan DM tadi dijawab di halamannya sebelum orang sempat bertanya, jadi yang sampai ke WhatsApp Rani sudah yakin dan tinggal pesan. Sekarang kita bongkar halamannya, mulai dari kerangkanya. Sekitar 3 menit.",
+      "Kuis pertama, jadi jelaskan caranya: satu jawaban per tim, tap anggota tercepat yang dikunci, jawaban benar yang lebih cepat dapat poin lebih banyak (10 turun sampai 5). Bisnis kecil biasanya cuma punya satu link di bio, jadi satu halaman itu harus menjawab dua-duanya. Ini pengamatan, bukan statistik: jangan sebut angka. Setelah jawabannya keluar: halaman Rani jadi satu, kenalan dulu, lalu pesan. Pertanyaan DM tadi dijawab di halamannya sebelum orang sempat bertanya, jadi yang sampai ke WhatsApp Rani sudah yakin dan tinggal pesan. Sekarang kita bongkar halamannya, mulai dari kerangkanya. Sekitar 3 menit.",
   },
   {
     id: "structure",
