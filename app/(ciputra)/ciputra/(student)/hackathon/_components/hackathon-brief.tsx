@@ -122,7 +122,7 @@ export function HackathonBrief() {
             Prize: <span className="font-medium">Snacks</span>, and{" "}
             <span className="inline-flex flex-col align-top leading-tight">
               <span className="font-medium">a trip to Thailand</span>
-              <FinePrint text="from Google Images" className="text-[7px]" />
+              <FinePrint text="from Google streetview" className="text-[7px]" />
             </span>
           </p>
         </div>

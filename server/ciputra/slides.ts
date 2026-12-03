@@ -593,12 +593,12 @@ export const SLIDES: readonly Slide[] = [
         kind: "prizes",
         items: [
           { label: "Snack" },
-          { label: "Trip ke Thailand", fineprint: "dari Google Images" },
+          { label: "Trip ke Thailand", fineprint: "dari Google streetview" },
         ],
       },
     ],
     notes:
-      "Trip ke Thailand itu bercanda: tunjuk tulisan kecil 'dari Google Images'. Umumkan juaranya dari halaman Results, lalu lanjut ke slide terakhir.",
+      "Trip ke Thailand itu bercanda: tunjuk tulisan kecil 'dari Google streetview'. Umumkan juaranya dari halaman Results, lalu lanjut ke slide terakhir.",
   },
   {
     id: "happy-building",
