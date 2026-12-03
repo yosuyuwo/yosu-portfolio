@@ -293,22 +293,24 @@ export function SubmissionForm({ initial, uploads, isOpen }: Props) {
         </Section>
       </fieldset>
 
-      <div className="sticky bottom-[calc(var(--bottom-nav)+1rem)] z-20 flex flex-col gap-2 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur md:bottom-4">
-        <p className="text-center text-sm text-muted-foreground">
-          {isOpen
-            ? "Your team can edit until close."
-            : "Submissions are closed."}
-        </p>
-        <PendingButton
-          type="submit"
-          size="lg"
-          className="w-full"
-          disabled={!isOpen}
-          isPending={save.isPending}
-          pendingLabel="Saving…"
-        >
-          Save submission
-        </PendingButton>
+      <div className="sticky bottom-[calc(var(--bottom-nav)+1rem)] z-20 rounded-2xl border bg-background/95 p-3 shadow-lg backdrop-blur md:static md:grid md:grid-cols-[14rem_1fr] md:gap-8 md:rounded-none md:border-x-0 md:border-b-0 md:bg-transparent md:p-0 md:pt-6 md:shadow-none md:backdrop-blur-none lg:grid-cols-[20rem_minmax(0,44rem)] lg:gap-16">
+        <div className="flex flex-col gap-2 md:col-start-2 md:flex-row-reverse md:items-center md:justify-end md:gap-4">
+          <p className="text-center text-sm text-muted-foreground md:text-left">
+            {isOpen
+              ? "Your team can edit until close."
+              : "Submissions are closed."}
+          </p>
+          <PendingButton
+            type="submit"
+            size="lg"
+            className="w-full md:w-auto"
+            disabled={!isOpen}
+            isPending={save.isPending}
+            pendingLabel="Saving…"
+          >
+            Save submission
+          </PendingButton>
+        </div>
       </div>
     </form>
   )
