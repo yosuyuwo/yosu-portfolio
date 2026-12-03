@@ -114,7 +114,7 @@ export function HtmlField({ field, htmlFiles, isDisabled }: Props) {
           ref={fileInput}
           type="file"
           accept=".html,.htm,text/html"
-          className="sr-only"
+          className="hidden"
           tabIndex={-1}
           aria-hidden
           onChange={handleUpload}
