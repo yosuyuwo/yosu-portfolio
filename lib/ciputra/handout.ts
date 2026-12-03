@@ -3,8 +3,6 @@ import type { Slide } from "./deck"
 export const HACKATHON_SLIDE_IDS: readonly string[] = [
   "part-hackathon",
   "hackathon",
-  "scoring",
-  "prize",
 ]
 
 export const HANDOUT_PATH = "/handout"

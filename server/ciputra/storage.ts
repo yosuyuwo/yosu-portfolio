@@ -137,3 +137,14 @@ export async function removeAllObjects(): Promise<number> {
   await removeObjects(keys)
   return keys.length
 }
+
+export async function readObjectText(path: string): Promise<string> {
+  try {
+    const object = await getR2().send(
+      new GetObjectCommand({ Bucket: uploadsBucket(), Key: path })
+    )
+    return (await object.Body?.transformToString("utf-8")) ?? ""
+  } catch (error) {
+    failInternal("read stored object text", error)
+  }
+}

@@ -4,8 +4,6 @@ import type { Screen, SessionState } from "@/lib/ciputra/session"
 
 import { ProjectorCanvas } from "../../_components/projector-canvas"
 import { JoinScreen } from "./join-screen"
-import { PitchScreen } from "./pitch-screen"
-import { ResultsScreen } from "./results-screen"
 import { TimerScreen } from "./timer-screen"
 
 type Props = {
@@ -51,11 +49,5 @@ function ScreenBody({
       <JoinScreen view={screen} siteHost={siteHost} sessionCode={sessionCode} />
     )
   }
-  if (screen === "timer") {
-    return <TimerScreen state={state} serverNow={serverNow} />
-  }
-  if (screen === "pitch") {
-    return <PitchScreen pitchingTeamId={state.pitchingTeamId} />
-  }
-  return <ResultsScreen />
+  return <TimerScreen state={state} serverNow={serverNow} />
 }

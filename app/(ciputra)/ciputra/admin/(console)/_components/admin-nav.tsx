@@ -17,8 +17,6 @@ const NAV_ITEMS = [
     matches: [PRESENTER_HOME_PATH],
   },
   page("join", "Join"),
-  page("pitch", "Pitch"),
-  page("results", "Results"),
   { href: JUDGING_PATH, label: "Submissions", matches: [JUDGING_PATH] },
 ] as const
 

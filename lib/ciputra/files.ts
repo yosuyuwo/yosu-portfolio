@@ -11,6 +11,7 @@ export const UPLOAD_LIMITS: Readonly<Record<string, number>> = {
     10 * MB,
   "text/plain": 1 * MB,
   "text/markdown": 1 * MB,
+  "text/html": 2 * MB,
 }
 
 export const UPLOAD_ACCEPT = Object.keys(UPLOAD_LIMITS).join(",")
@@ -28,6 +29,7 @@ export const UPLOAD_EXTENSIONS: Readonly<Record<string, readonly string[]>> = {
   ],
   "text/plain": [".txt"],
   "text/markdown": [".md"],
+  "text/html": [".html", ".htm"],
 }
 
 export const MAX_FILES_PER_TEAM = 150
@@ -36,6 +38,8 @@ export const MAX_FOLDERS_PER_TEAM = 30
 const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   md: "text/markdown",
   txt: "text/plain",
+  html: "text/html",
+  htm: "text/html",
 }
 
 // some browsers report an empty type for .md files
@@ -59,8 +63,8 @@ export function checkUpload(file: {
 }
 
 export const UPLOAD_MESSAGES: Record<UploadProblem, string> = {
-  type: "That file type isn't allowed. Use an image, PDF, PowerPoint, Word or text file.",
-  size: "That file is too big. Images up to 5 MB, PDF and slides up to 20 MB.",
+  type: "That file type isn't allowed. Use an image, PDF, PowerPoint, Word, text or HTML file.",
+  size: "That file is too big. Images up to 5 MB, HTML up to 2 MB, PDF and slides up to 20 MB.",
   empty: "That file is empty.",
 }
 

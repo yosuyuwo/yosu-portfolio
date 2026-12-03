@@ -15,7 +15,7 @@ export function staffHomePath(role: StaffRole): string {
   return role === "admin" ? PRESENTER_HOME_PATH : STUDENT_HOME_PATH
 }
 export const STUDENT_COOKIE = "ciputra_device"
-export const STUDENT_HOME_PATH = "/material"
+export const STUDENT_HOME_PATH = "/brief"
 export const JOIN_PATH = "/"
 export const TEAM_PATH = "/team"
 

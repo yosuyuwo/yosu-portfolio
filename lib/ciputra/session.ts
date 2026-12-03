@@ -4,14 +4,7 @@ export const PHASES = ["slides", "hackathon", "pitching", "reveal"] as const
 
 export type Phase = (typeof PHASES)[number]
 
-export const SCREENS = [
-  "slide",
-  "join",
-  "teams",
-  "timer",
-  "pitch",
-  "results",
-] as const
+export const SCREENS = ["slide", "join", "teams", "timer"] as const
 
 export type Screen = (typeof SCREENS)[number]
 
@@ -20,8 +13,6 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   join: "Join",
   teams: "Teams",
   timer: "Timer",
-  pitch: "Pitch",
-  results: "Results",
 }
 
 export function toScreen(value: string | null | undefined): Screen {
@@ -36,9 +27,6 @@ export type SessionState = {
   slideIndex: number
   slideStep: number
   maxSlideReached: number
-  submissionsOpen: boolean
-  pitchingTeamId: string | null
-  isRevealed: boolean
   timerLabel: string | null
   timerSubtitle: string | null
   timerTone: SlideTone
@@ -59,5 +47,5 @@ export function noteChannel(fileId: string): string {
   return `ciputra:note:${fileId}`
 }
 
-export type LiveEvent = "state" | "poll" | "votes" | "teams"
-export type TeamEvent = "files" | "submission"
+export type LiveEvent = "state" | "poll" | "teams"
+export type TeamEvent = "files"

@@ -1,12 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { canSeePollResults, canSeeScores, canVoteInPoll } from "./voting"
-
-test("scores stay hidden until reveal, for everyone", () => {
-  assert.equal(canSeeScores({ isRevealed: false }), false)
-  assert.equal(canSeeScores({ isRevealed: true }), true)
-})
+import { canSeePollResults, canVoteInPoll } from "./voting"
 
 test("students can vote on any slide already shown, not ahead", () => {
   const state = { phase: "slides" as const, maxSlideReached: 3 }

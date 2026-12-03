@@ -13,7 +13,6 @@ import { BRAND_LOCKUP_LABEL, BrandLockup } from "../_components/brand-lockup"
 import { LiveSync } from "../_components/live-sync"
 import { ThemeButton } from "../_components/theme-button"
 import { JudgeMenu } from "./_components/judge-menu"
-import { PhaseBanner } from "./_components/phase-banner"
 import { StickyHeader } from "./_components/sticky-header"
 import { StudentNav } from "./_components/student-nav"
 import { UserMenu } from "./_components/user-menu"
@@ -31,7 +30,6 @@ export default async function StudentLayout({
     <div className="flex min-h-dvh flex-col overflow-x-clip [--bottom-nav:0rem] has-[[data-bottom-nav]]:[--bottom-nav:4rem]">
       <LiveSync teamId={isJudge ? undefined : viewer.student.team.id} />
       <StickyHeader className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-        <PhaseBanner isJudge={isJudge} />
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
           <div className="flex items-center gap-3">
             <Link
@@ -41,7 +39,7 @@ export default async function StudentLayout({
             >
               <BrandLockup />
             </Link>
-            <StudentNav variant="top" />
+            <StudentNav variant="top" isJudge={isJudge} />
           </div>
           <div className="flex items-center gap-2">
             <ThemeButton />
@@ -56,7 +54,7 @@ export default async function StudentLayout({
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-6 pb-[calc(var(--bottom-nav)+3rem+env(safe-area-inset-bottom))] md:px-8 md:pb-12">
         {children}
       </main>
-      <StudentNav variant="bottom" />
+      <StudentNav variant="bottom" isJudge={isJudge} />
     </div>
   )
 }

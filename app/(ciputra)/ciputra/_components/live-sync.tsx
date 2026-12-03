@@ -53,9 +53,6 @@ export function LiveSync({ teamId, isPresenter = false }: Props) {
       }
       if (event === "state") {
         void invalidate(trpc.ciputra.session.pathKey())
-        void invalidate(trpc.ciputra.pitch.pathKey())
-        void invalidate(trpc.ciputra.judging.current.queryKey())
-        void invalidate(trpc.ciputra.submission.pathKey())
         if (isPresenter) void invalidate(trpc.ciputra.presenter.pathKey())
       }
       if (event === "slide") {
@@ -74,10 +71,6 @@ export function LiveSync({ teamId, isPresenter = false }: Props) {
         void invalidate(trpc.ciputra.session.me.queryKey())
         void invalidate(trpc.ciputra.membership.teams.queryKey())
         if (isPresenter) void invalidate(trpc.ciputra.teams.pathKey())
-        if (isPresenter) void invalidate(trpc.ciputra.judging.pathKey())
-      }
-      if (event === "votes" && isPresenter) {
-        void invalidate(trpc.ciputra.presenter.voteProgress.queryKey())
       }
     },
     [applySlideProgress, invalidate, isPresenter, trpc]
@@ -87,9 +80,6 @@ export function LiveSync({ teamId, isPresenter = false }: Props) {
     (event: string) => {
       if (event === "files" || event === RECONNECTED) {
         void invalidate(trpc.ciputra.files.pathKey())
-      }
-      if (event === "submission" || event === RECONNECTED) {
-        void invalidate(trpc.ciputra.submission.pathKey())
       }
     },
     [invalidate, trpc]

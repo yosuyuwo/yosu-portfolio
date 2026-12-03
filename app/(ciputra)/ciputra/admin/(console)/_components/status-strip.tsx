@@ -20,9 +20,7 @@ const SCREEN_PAGES: Record<Screen, string> = {
   slide: PRESENTER_HOME_PATH,
   join: `${PRESENTER_HOME_PATH}/join`,
   teams: `${PRESENTER_HOME_PATH}/join`,
-  timer: `${PRESENTER_HOME_PATH}/pitch`,
-  pitch: `${PRESENTER_HOME_PATH}/pitch`,
-  results: `${PRESENTER_HOME_PATH}/results`,
+  timer: PRESENTER_HOME_PATH,
 }
 
 const EXTERNAL_LINKS = [

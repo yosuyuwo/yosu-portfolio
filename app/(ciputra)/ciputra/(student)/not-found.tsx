@@ -15,7 +15,7 @@ export default function StudentNotFound() {
         href={STUDENT_HOME_PATH}
         className="font-medium text-brand underline-offset-4 hover:underline"
       >
-        Go to the material
+        Go to the brief
       </Link>
     </div>
   )

@@ -1,14 +1,10 @@
 import "server-only"
 
 import { TRPCError } from "@trpc/server"
-import { headers } from "next/headers"
 import { z } from "zod"
 
 import { clampSlideStep, moveToSlide } from "@/lib/ciputra/deck"
-import { isStaffRole } from "@/lib/ciputra/presenter"
 import {
-  setFlagInput,
-  setPitchingTeamInput,
   setPollInput,
   setScreenInput,
   setSessionCodeInput,
@@ -16,15 +12,8 @@ import {
 } from "@/lib/ciputra/schemas"
 import { createTRPCRouter } from "@/server/trpc/init"
 
-import { getAuth } from "../auth"
 import { countPollVotes, pollSessionKey, readPoll, readPolls } from "../polls"
-import {
-  assertOk,
-  failInternal,
-  presenterProcedure,
-  unwrap,
-  unwrapMaybe,
-} from "../procedures"
+import { assertOk, presenterProcedure } from "../procedures"
 import {
   countQuizChoices,
   listQuizAnswers,
@@ -34,8 +23,6 @@ import {
 import { notifyLive, notifySlide } from "../realtime"
 import { SLIDES } from "../slides"
 import { openSession, readState, updateProgress, updateState } from "../state"
-
-const MAX_STAFF = 20
 
 export const presenterLiveRouter = createTRPCRouter({
   overview: presenterProcedure.query(async ({ ctx }) => {
@@ -90,50 +77,6 @@ export const presenterLiveRouter = createTRPCRouter({
       }
       return countPollVotes(ctx.db, input.slideId, state.sessionCode)
     }),
-
-  votes: presenterProcedure.query(async ({ ctx }) => {
-    const [teams, judges] = await Promise.all([
-      ctx.db
-        .from("ciputra_teams")
-        .select("id, name, mascot")
-        .order("created_at"),
-      ctx.db
-        .from("ciputra_judge_scores")
-        .select("team_id, judge_id, judge_name, idea, moodboard, pitch")
-        .order("judge_name"),
-    ])
-    const judgeScores = unwrap("load judge scores", judges)
-    return unwrap("load teams", teams).map((team) => ({
-      team,
-      judges: judgeScores
-        .filter((score) => score.team_id === team.id)
-        .map((score) => ({
-          id: score.judge_id,
-          name: score.judge_name,
-          idea: score.idea,
-          positioning: score.moodboard,
-          pitch: score.pitch,
-        })),
-    }))
-  }),
-
-  voteProgress: presenterProcedure.query(async ({ ctx }) => {
-    const state = await readState(ctx.db)
-    if (!state.pitchingTeamId) return null
-    const [scores, users] = await Promise.all([
-      ctx.db
-        .from("ciputra_judge_scores")
-        .select("judge_id", { count: "exact", head: true })
-        .eq("team_id", state.pitchingTeamId),
-      getAuth().api.listUsers({
-        headers: await headers(),
-        query: { limit: MAX_STAFF },
-      }),
-    ])
-    if (scores.error) failInternal("vote progress", scores.error)
-    const judges = users.users.filter((user) => isStaffRole(user.role)).length
-    return { voted: scores.count ?? 0, eligible: judges }
-  }),
 
   setSlide: presenterProcedure
     .input(setSlideInput)
@@ -193,46 +136,5 @@ export const presenterLiveRouter = createTRPCRouter({
       )
       await notifyLive("poll")
       return { ok: true }
-    }),
-
-  setPitchingTeam: presenterProcedure
-    .input(setPitchingTeamInput)
-    .mutation(async ({ ctx, input }) => {
-      if (input.teamId) {
-        const team = unwrapMaybe(
-          "find pitching team",
-          await ctx.db
-            .from("ciputra_teams")
-            .select("id")
-            .eq("id", input.teamId)
-            .maybeSingle()
-        )
-        if (!team) throw new TRPCError({ code: "NOT_FOUND" })
-      }
-      const next = await updateState(ctx.db, {
-        pitching_team_id: input.teamId,
-        ...(input.teamId ? { phase: "pitching" as const } : {}),
-      })
-      await notifyLive("state")
-      return next
-    }),
-
-  setSubmissionsOpen: presenterProcedure
-    .input(setFlagInput)
-    .mutation(async ({ ctx, input }) => {
-      const next = await updateState(ctx.db, { submissions_open: input.value })
-      await notifyLive("state")
-      return next
-    }),
-
-  setRevealed: presenterProcedure
-    .input(setFlagInput)
-    .mutation(async ({ ctx, input }) => {
-      const next = await updateState(ctx.db, {
-        is_revealed: input.value,
-        ...(input.value ? { phase: "reveal" as const } : {}),
-      })
-      await notifyLive("state")
-      return next
     }),
 })

@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, Download, Rocket } from "lucide-react"
+import { ClipboardList, Download, FolderOpen, Send } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -8,11 +8,17 @@ import { buttonVariants } from "@/components/ui/button"
 import { HANDOUT_PATH } from "@/lib/ciputra/handout"
 import { cn } from "@/lib/utils"
 
-const NAV_ITEMS = [
-  { href: "/material", label: "Material", icon: BookOpen },
-  { href: "/hackathon", label: "Hackathon", icon: Rocket },
-  { href: HANDOUT_PATH, label: "Handout", icon: Download },
+const BRIEF = { href: "/brief", label: "Brief", icon: ClipboardList }
+const HANDOUT = { href: HANDOUT_PATH, label: "Handout", icon: Download }
+
+const STUDENT_ITEMS = [
+  BRIEF,
+  { href: "/files", label: "Files", icon: FolderOpen },
+  { href: "/submit", label: "Submit", icon: Send },
+  HANDOUT,
 ] as const
+
+const JUDGE_ITEMS = [BRIEF, HANDOUT] as const
 
 function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
@@ -20,11 +26,12 @@ function isActive(pathname: string, href: string): boolean {
 
 type Props = {
   variant: "top" | "bottom"
+  isJudge: boolean
 }
 
-export function StudentNav({ variant }: Props) {
+export function StudentNav({ variant, isJudge }: Props) {
   const pathname = usePathname()
-  const items = NAV_ITEMS
+  const items = isJudge ? JUDGE_ITEMS : STUDENT_ITEMS
 
   if (variant === "top") {
     return (
@@ -53,7 +60,12 @@ export function StudentNav({ variant }: Props) {
       data-bottom-nav
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-3">
+      <div
+        className={cn(
+          "mx-auto grid max-w-md",
+          isJudge ? "grid-cols-2" : "grid-cols-4"
+        )}
+      >
         {items.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href)
           return (

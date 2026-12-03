@@ -13,8 +13,6 @@ test("handoutSlides drops the hackathon slides and keeps the order", () => {
     "title",
     "part-hackathon",
     "hackathon",
-    "scoring",
-    "prize",
     "happy-prompting",
   ].map(slide)
 

@@ -14,7 +14,6 @@ import {
   ciputraProcedure,
   enforceRateLimit,
   unwrap,
-  unwrapMaybe,
   visitorProcedure,
 } from "../procedures"
 import { notifyLive } from "../realtime"
@@ -51,20 +50,9 @@ export const sessionRouter = createTRPCRouter({
     const isActiveSession =
       !visitor?.sessionCode || visitor.sessionCode === fullState.sessionCode
     const state = withoutSessionCode(fullState)
-    const pitchingTeam = state.pitchingTeamId
-      ? unwrapMaybe(
-          "load pitching team",
-          await ctx.db
-            .from("ciputra_teams")
-            .select("id, name, mascot")
-            .eq("id", state.pitchingTeamId)
-            .maybeSingle()
-        )
-      : null
     return {
       ...state,
       isActiveSession,
-      pitchingTeam,
       serverNow: new Date().toISOString(),
     }
   }),

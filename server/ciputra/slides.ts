@@ -1,6 +1,6 @@
 import "server-only"
 
-import { CHAMPION_COPY, SCORED_PARTS } from "@/lib/ciputra/champion"
+import { cdnUrl } from "@/lib/cdn"
 import type { CompanyLogo, MapItem, Slide } from "@/lib/ciputra/deck"
 import {
   CONTACT_EMAIL,
@@ -8,8 +8,6 @@ import {
   SITE_HANDLE,
   SITE_NAME,
 } from "@/lib/site-content"
-
-const SCORING = CHAMPION_COPY
 
 const PARTS = [
   { label: "Company profile", tone: "ink" },
@@ -23,8 +21,8 @@ const COMPANIES: readonly CompanyLogo[] = [
     role: "Co-founder",
     period: "2026–sekarang",
     logo: {
-      light: "/ciputra/logos/techova-mark.webp",
-      dark: "/ciputra/logos/techova-mark.webp",
+      light: cdnUrl("/ciputra/logos/techova-mark.webp"),
+      dark: cdnUrl("/ciputra/logos/techova-mark.webp"),
       width: 588,
       height: 618,
     },
@@ -34,8 +32,8 @@ const COMPANIES: readonly CompanyLogo[] = [
     role: "Co-founder",
     period: "2026",
     logo: {
-      light: "/ciputra/logos/quanta-on-light.svg",
-      dark: "/ciputra/logos/quanta-on-dark.svg",
+      light: cdnUrl("/ciputra/logos/quanta-on-light.svg"),
+      dark: cdnUrl("/ciputra/logos/quanta-on-dark.svg"),
       width: 958,
       height: 958,
     },
@@ -45,8 +43,8 @@ const COMPANIES: readonly CompanyLogo[] = [
     role: "Product Engineer",
     period: "2023–2026",
     logo: {
-      light: "/ciputra/logos/morfolabs-on-light.svg",
-      dark: "/ciputra/logos/morfolabs-on-dark.svg",
+      light: cdnUrl("/ciputra/logos/morfolabs-on-light.svg"),
+      dark: cdnUrl("/ciputra/logos/morfolabs-on-dark.svg"),
       width: 358,
       height: 426,
     },
@@ -85,7 +83,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "portrait",
-        src: "/ciputra/profile/portrait.webp",
+        src: cdnUrl("/ciputra/profile/portrait.webp"),
         width: 1086,
         height: 1448,
         alt: "Yosua Yuwono",
@@ -211,7 +209,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/examples/kopicat.webp",
+        src: cdnUrl("/ciputra/examples/kopicat.webp"),
         width: 495,
         height: 619,
         alt: "Kafe kucing dengan lantai kayu, menara garukan, dan beberapa kucing bersantai",
@@ -220,7 +218,7 @@ export const SLIDES: readonly Slide[] = [
       },
       {
         kind: "example",
-        src: "/ciputra/examples/tansan-magnesium.webp",
+        src: cdnUrl("/ciputra/examples/tansan-magnesium.webp"),
         width: 447,
         height: 447,
         alt: "Toko tansanmagnesium berfasad putih dengan batu raksasa di balik kaca depan",
@@ -237,7 +235,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/examples/bad-shop.webp",
+        src: cdnUrl("/ciputra/examples/bad-shop.webp"),
         width: 1000,
         height: 566,
         alt: "Butik dengan dinding batu gelap dan etalase yang penuh sesak",
@@ -246,7 +244,7 @@ export const SLIDES: readonly Slide[] = [
       },
       {
         kind: "example",
-        src: "/ciputra/examples/good-shop.webp",
+        src: cdnUrl("/ciputra/examples/good-shop.webp"),
         width: 1600,
         height: 900,
         alt: "Butik terang dengan etalase lapang dan beberapa manekin",
@@ -294,7 +292,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/examples/site-bad.webp",
+        src: cdnUrl("/ciputra/examples/site-bad.webp"),
         width: 1200,
         height: 1250,
         alt: "Halaman depan banchmarketing.com",
@@ -305,7 +303,7 @@ export const SLIDES: readonly Slide[] = [
       },
       {
         kind: "example",
-        src: "/ciputra/examples/site-good.webp",
+        src: cdnUrl("/ciputra/examples/site-good.webp"),
         width: 1200,
         height: 1250,
         alt: "Halaman depan doubleplay.studio",
@@ -365,7 +363,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/works/terbit.webp",
+        src: cdnUrl("/ciputra/works/terbit.webp"),
         ...WORK_COVER,
         alt: "Halaman depan Terbit: judul di atas lukisan langit dan perbukitan",
         credit: "terbit.techovalabs.com",
@@ -414,7 +412,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/works/gaiana.webp",
+        src: cdnUrl("/ciputra/works/gaiana.webp"),
         ...WORK_COVER,
         alt: "Halaman depan Gaiana",
         credit: "gaiana.id",
@@ -463,7 +461,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "example",
-        src: "/ciputra/works/wilmots.webp",
+        src: cdnUrl("/ciputra/works/wilmots.webp"),
         width: 1584,
         height: 891,
         alt: "Halaman depan Wilmot's Warehouse",
@@ -562,43 +560,6 @@ export const SLIDES: readonly Slide[] = [
     ],
     notes:
       "Langkahnya sama dengan brief di tab Hackathon, dan di tab Handout ada cheatsheet istilah, cara menyusun prompt, dan situs referensi untuk cari feel, jadi mereka bisa baca ulang di HP. Satu orang pegang akun builder; yang lain menulis brief dan mengecek hasil di HP. Pitch 5–15 menit per tim: tunjukkan halamannya di HP, lalu jawab empat pertanyaan tadi: siapa yang datang, suasananya, apa yang dipajang di depan, apa yang disimpan. Habis scoring dan hadiah, pilih timer Build di halaman Timer lalu Start. Sekitar 2 menit.",
-  },
-  {
-    id: "scoring",
-    tone: "brand",
-    title: "Cara juara dipilih",
-    blocks: [
-      {
-        kind: "weights",
-        unit: "poin",
-        items: SCORED_PARTS.map((part) => ({
-          label: SCORING.partLabels[part],
-          value: SCORING.rankPoints[part][0],
-        })),
-      },
-      {
-        kind: "callout",
-        text: "Tiga tim teratas tiap bagian dapat poin. Yang menilai cuma juri: saya dan dosen kalian.",
-      },
-    ],
-    notes: `Poin untuk peringkat 1/2/3: ${SCORED_PARTS.map((part) => `${SCORING.partLabels[part]} ${SCORING.rankPoints[part].join("/")}`).join(", ")}. Prompt-nya tidak dinilai. Sekitar 1 menit.`,
-  },
-  {
-    id: "prize",
-    tone: "brand",
-    title: "Hadiahnya",
-    blocks: [
-      { kind: "lead", text: "Tim dengan poin terbanyak dapat:" },
-      {
-        kind: "prizes",
-        items: [
-          { label: "Snack" },
-          { label: "Trip ke Thailand", fineprint: "dari Google streetview" },
-        ],
-      },
-    ],
-    notes:
-      "Trip ke Thailand itu bercanda: tunjuk tulisan kecil 'dari Google streetview'. Umumkan juaranya dari halaman Results, lalu lanjut ke slide terakhir.",
   },
   {
     id: "happy-building",

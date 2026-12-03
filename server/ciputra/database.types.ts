@@ -171,6 +171,20 @@ export type QuickNoteRow = {
   updated_at: string
 }
 
+export type StudentPageRow = {
+  id: string
+  student_id: string | null
+  name: string
+  company_name: string | null
+  slug: string | null
+  html: string | null
+  show_on_blog: boolean
+  enjoyment: string
+  missing: string
+  created_at: string
+  updated_at: string
+}
+
 export type CiputraDatabase = {
   uc: {
     Tables: {
@@ -196,6 +210,7 @@ export type CiputraDatabase = {
         SubmissionRow,
         "team_id" | "company_name" | "problem" | "target_country" | "pricing"
       >
+      ciputra_student_pages: Table<StudentPageRow, "name">
       ciputra_pitch_votes: Table<
         PitchVoteRow,
         "team_id" | "student_id" | "idea" | "moodboard" | "pitch"

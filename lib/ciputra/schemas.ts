@@ -93,17 +93,6 @@ export const pollVoteInput = z.object({
     .optional(),
 })
 
-const rating = z.number().int().min(1).max(5)
-
-export const pitchVoteInput = z.object({
-  teamId: z.uuid(),
-  idea: rating,
-  moodboard: rating,
-  pitch: rating,
-})
-
-export const judgeScoreInput = pitchVoteInput
-
 export const folderNameSchema = required("Folder name", 60)
 export const fileNameSchema = required("Name", 120)
 
@@ -153,8 +142,6 @@ export const setPollInput = z.object({
   slideId: z.string().min(1).max(60),
   showResults: z.boolean(),
 })
-export const setPitchingTeamInput = z.object({ teamId: z.uuid().nullable() })
-export const setFlagInput = z.object({ value: z.boolean() })
 export const TIMER_LABEL_MAX = 40
 export const PRESENTER_NOTE_MAX = 4000
 const timerMinutes = z.number().int().min(1).max(120)
@@ -198,21 +185,3 @@ export const updateStudentInput = z.object({
 })
 export const PURGE_CONFIRMATION = "DELETE"
 export const purgeInput = z.object({ confirm: z.literal(PURGE_CONFIRMATION) })
-
-// the form keeps blank link rows while typing; they're dropped before saving
-export const submissionFormSchema = submissionFields.extend({
-  shareLinks: z
-    .array(z.union([z.literal(""), shareLinkSchema]))
-    .max(MAX_SHARE_LINKS),
-})
-
-export type SubmissionFormValues = z.infer<typeof submissionFormSchema>
-
-export function toSubmissionInput(
-  values: SubmissionFormValues
-): SubmissionFields {
-  return {
-    ...values,
-    shareLinks: values.shareLinks.map((link) => link.trim()).filter(Boolean),
-  }
-}

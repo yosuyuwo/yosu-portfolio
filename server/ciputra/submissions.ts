@@ -1,9 +1,8 @@
 import "server-only"
 
-import type { JudgeRatings } from "@/lib/ciputra/champion"
 import type { SubmissionFields } from "@/lib/ciputra/schemas"
 
-import type { JudgeScoreRow, SubmissionRow } from "./database.types"
+import type { SubmissionRow } from "./database.types"
 
 export function toSubmissionFields(row: SubmissionRow): SubmissionFields {
   return {
@@ -22,29 +21,5 @@ export function toSubmissionFields(row: SubmissionRow): SubmissionFields {
     posterFileId: row.poster_file_id,
     slidesFileId: row.slides_file_id,
     screenshotFileIds: row.screenshot_file_ids,
-  }
-}
-
-export function referencedFileIds(fields: SubmissionFields): string[] {
-  const single = [
-    fields.pitchFileId,
-    fields.logoFileId,
-    fields.posterFileId,
-    fields.slidesFileId,
-  ]
-  return [
-    ...new Set(
-      [...single, ...fields.screenshotFileIds].filter((id): id is string =>
-        Boolean(id)
-      )
-    ),
-  ]
-}
-
-export function toJudgeRatings(row: JudgeScoreRow): JudgeRatings {
-  return {
-    idea: row.idea,
-    moodboard: row.moodboard,
-    pitch: row.pitch,
   }
 }
