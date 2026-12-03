@@ -85,7 +85,7 @@ export const SLIDES: readonly Slide[] = [
     blocks: [
       {
         kind: "portrait",
-        src: "/profile/portrait-cutout-fix.webp",
+        src: "/ciputra/profile/portrait.webp",
         width: 1086,
         height: 1448,
         alt: "Yosua Yuwono",
