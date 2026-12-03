@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { STUDENT_PAGE_SANDBOX } from "@/lib/ciputra/student-page"
 import { useTRPC } from "@/lib/trpc/client"
 
 import { errorMessage } from "../../../_lib/errors"
@@ -161,7 +162,8 @@ export function HtmlField({ field, htmlFiles, isDisabled }: Props) {
       {isPreviewOpen && value.trim() && (
         <iframe
           title="Preview of your page"
-          sandbox="allow-scripts"
+          sandbox={STUDENT_PAGE_SANDBOX}
+          referrerPolicy="no-referrer"
           srcDoc={value}
           className="h-[32rem] w-full squircle border bg-white"
         />

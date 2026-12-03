@@ -6,6 +6,7 @@ import { formatDistanceToNowStrict } from "date-fns"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { STUDENT_PAGE_SANDBOX } from "@/lib/ciputra/student-page"
 import { useTRPC } from "@/lib/trpc/client"
 import type { AppRouter } from "@/server/trpc/root"
 
@@ -35,7 +36,8 @@ function Preview({ id }: { id: string }) {
   return (
     <iframe
       title="Preview of the student's page"
-      sandbox="allow-scripts"
+      sandbox={STUDENT_PAGE_SANDBOX}
+      referrerPolicy="no-referrer"
       srcDoc={html.data}
       className="h-[36rem] w-full squircle border bg-white"
     />

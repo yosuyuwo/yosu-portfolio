@@ -3,6 +3,9 @@ import { z } from "zod"
 export const MAX_PAGE_HTML = 2_000_000
 export const HTML_MIME = "text/html"
 
+// never add allow-same-origin or allow-popups-to-escape-sandbox: student pages must not reach the site or its tab
+export const STUDENT_PAGE_SANDBOX = "allow-scripts allow-popups"
+
 const MAX_SLUG = 80
 const HTML_MARKER = /<[a-z!][^>]*>/i
 
