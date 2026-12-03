@@ -1,5 +1,4 @@
-import Image from "next/image"
-
+import { FadeInImage } from "@/app/_components/fade-in-image"
 import type { SlideBlock } from "@/lib/ciputra/deck"
 import { cn } from "@/lib/utils"
 
@@ -15,7 +14,7 @@ export function StagePortrait({ block, className }: Props) {
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-[64%] bg-brand"
       />
-      <Image
+      <FadeInImage
         src={block.src}
         alt={block.alt}
         width={block.width}

@@ -42,26 +42,25 @@ declare global {
   }
 }
 
-const BASE = "/ciputra/hairline"
+const FIGURE_MODULES: Readonly<Record<string, () => Promise<unknown>>> = {
+  cip: () => import("./hairline/cip.js"),
+  formulir: () => import("./hairline/formulir.js"),
+  jendela: () => import("./hairline/jendela.js"),
+  mixer: () => import("./hairline/mixer.js"),
+  rak: () => import("./hairline/rak.js"),
+  syuting: () => import("./hairline/syuting.js"),
+  tangga: () => import("./hairline/tangga.js"),
+  toko: () => import("./hairline/toko.js"),
+}
+
 const figures = new Map<string, Promise<Figure>>()
 const waiting = new Map<string, (figure: Figure) => void>()
 let kernel: Promise<Kernel> | null = null
 
-function loadScript(src: string, isModule: boolean): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script")
-    script.src = src
-    if (isModule) script.type = "module"
-    script.onload = () => resolve()
-    script.onerror = () => reject(new Error(`Could not load ${src}`))
-    document.head.appendChild(script)
-  })
-}
-
 function loadKernel(): Promise<Kernel> {
-  kernel ??= loadScript(`${BASE}/kernel.js`, false).then(() => {
-    const hl = window.HL
-    if (!hl) throw new Error("Hairline kernel did not load")
+  kernel ??= import("./hairline/kernel.js").then(({ default: hl }) => {
+    // figures read the kernel as the global HL
+    window.HL = hl
     hl.inject(document)
     window.hairline = (figure) => waiting.get(figure.name)?.(figure)
     return hl
@@ -72,11 +71,13 @@ function loadKernel(): Promise<Kernel> {
 function loadFigure(name: string): Promise<Figure> {
   const cached = figures.get(name)
   if (cached) return cached
+  const load = FIGURE_MODULES[name]
+  if (!load) return Promise.reject(new Error(`No hairline figure "${name}"`))
   const promise = loadKernel().then(
     () =>
       new Promise<Figure>((resolve, reject) => {
         waiting.set(name, resolve)
-        loadScript(`${BASE}/${name}.js`, true).catch(reject)
+        load().catch(reject)
       })
   )
   figures.set(name, promise)

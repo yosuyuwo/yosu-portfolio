@@ -234,5 +234,5 @@ Net: same count, **numbering of 8–24 unchanged**. Removed outright: the Sambal
 **Local files (read 2026-12-02)**
 
 - `server/ciputra/slides.ts` (working tree), `lib/ciputra/deck.ts`, `app/(ciputra)/ciputra/_components/slide-stage.tsx`
-- `docs/ciputra/kala-keramik-brief.md`, `docs/ciputra/presentation-needs.md`, `public/ciputra/kala/CREDITS.md`
+- `docs/ciputra/kala-keramik-brief.md`, `docs/ciputra/presentation-needs.md`, `docs/ciputra/kala-credits.md`
 - `docs/research/company-profile-vs-landing-page.md`, `docs/research/landing-page-basics-for-laymen.md`, `docs/research/engaging-slide-structure.md`

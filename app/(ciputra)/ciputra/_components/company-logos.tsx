@@ -1,5 +1,6 @@
-import Image from "next/image"
 import type { CSSProperties } from "react"
+
+import { FadeInImage } from "@/app/_components/fade-in-image"
 
 import type { CompanyLogo } from "@/lib/ciputra/deck"
 import { cn } from "@/lib/utils"
@@ -39,23 +40,25 @@ export function CompanyLogos({ items, isStage = false }: Props) {
     >
       {items.map((item) => (
         <li key={item.name} className={cn("flex flex-col", size.card)}>
-          <div className={cn("flex items-center", size.mark)}>
+          <div className={cn("relative flex items-center", size.mark)}>
             {item.logo ? (
               <>
-                <Image
+                <FadeInImage
                   src={item.logo.light}
                   alt={item.name}
                   width={item.logo.width}
                   height={item.logo.height}
                   unoptimized
+                  skeletonClassName="squircle dark:hidden [&>svg]:hidden"
                   className="h-full w-auto max-w-full object-contain object-left dark:hidden"
                 />
-                <Image
+                <FadeInImage
                   src={item.logo.dark}
                   alt={item.name}
                   width={item.logo.width}
                   height={item.logo.height}
                   unoptimized
+                  skeletonClassName="hidden squircle dark:flex [&>svg]:hidden"
                   className="hidden h-full w-auto max-w-full object-contain object-left dark:block"
                 />
               </>

@@ -1,5 +1,4 @@
-import Image from "next/image"
-
+import { FadeInImage } from "@/app/_components/fade-in-image"
 import { cn } from "@/lib/utils"
 
 import {
@@ -179,15 +178,17 @@ function StageFramework({ items }: { items: readonly FrameworkItem[] }) {
           className="flex flex-col gap-[0.8cqw] border-t border-foreground/25 pt-[1.2cqw]"
         >
           {item.image && (
-            <Image
-              src={item.image.src}
-              alt={item.image.alt}
-              width={item.image.width}
-              height={item.image.height}
-              sizes="30vw"
-              unoptimized
-              className="aspect-[16/10] w-full squircle-lg object-cover"
-            />
+            <div className="relative aspect-[16/10] w-full overflow-hidden squircle-lg">
+              <FadeInImage
+                src={item.image.src}
+                alt={item.image.alt}
+                width={item.image.width}
+                height={item.image.height}
+                sizes="30vw"
+                unoptimized
+                className="size-full object-cover"
+              />
+            </div>
           )}
           <dt className="text-[2.2cqw] leading-none font-semibold tracking-[-0.04em]">
             {item.accent && (
@@ -270,14 +271,15 @@ function StageExample({ block }: { block: ExampleBlock }) {
   if (block.label) return <StageExamplePanel block={block} />
   return (
     <figure className="flex h-full min-h-0 flex-col gap-[0.8cqw]">
-      <div className="flex min-h-0 flex-1 items-start justify-end">
-        <Image
+      <div className="relative flex min-h-0 flex-1 items-start justify-end">
+        <FadeInImage
           src={block.src}
           alt={block.alt}
           width={block.width}
           height={block.height}
           sizes="70vw"
           unoptimized
+          skeletonClassName="squircle-lg"
           className="h-auto max-h-full w-auto max-w-full squircle-lg border border-foreground/15"
         />
       </div>
@@ -307,7 +309,7 @@ function StageExamplePanel({ block }: { block: ExampleBlock }) {
           block.isFaded && FADE_BOTTOM
         )}
       >
-        <Image
+        <FadeInImage
           src={block.src}
           alt={block.alt}
           fill

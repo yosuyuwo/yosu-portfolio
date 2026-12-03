@@ -23,13 +23,13 @@ The case the UC deck (`server/ciputra/slides.ts`) builds in front of the class. 
 
 | Name          | What                                     | Price      | Photo                                 |
 | ------------- | ---------------------------------------- | ---------- | ------------------------------------- |
-| Gelas Pagi    | Speckled green stoneware tumbler, 300 ml | Rp165 ribu | `public/ciputra/kala/gelas-pagi.webp` |
+| Gelas Pagi    | Speckled green stoneware tumbler, 300 ml | Rp165 ribu | `ciputra/kala/gelas-pagi.webp` |
 | Mug Senja     | White mug with handle                    | Rp185 ribu | `mug-senja.webp`                      |
 | Mangkuk Lumut | Pale green glaze, brown rim              | Rp210 ribu | `mangkuk-lumut.webp`                  |
 | Piring Tepi   | 24 cm plate, brown rim                   | Rp195 ribu | `piring-tepi.webp`                    |
 | Botol Bunga   | Glazed bottle vases                      | Rp240 ribu | `botol-bunga.webp`                    |
 
-Process and studio photos: `workshop-putar.webp`, `workshop-tangan.webp`, `workshop-meja.webp`, `rak-studio.webp`. Every photo is a free Unsplash stand-in; credits are in `public/ciputra/kala/CREDITS.md`.
+Process and studio photos: `workshop-putar.webp`, `workshop-tangan.webp`, `workshop-meja.webp`, `rak-studio.webp`. Every photo is a free Unsplash stand-in; credits are in `docs/ciputra/kala-credits.md`.
 
 ## Sections (the order the slides teach)
 
@@ -59,7 +59,7 @@ These values were read from the site's CSS (`/assets/css/0.styles.86973b18.css`)
 
 Replace these placeholders with screenshots of your design at 1600×1000 (or update the sizes in `KALA_DESIGN` in `slides.ts`):
 
-- `public/ciputra/kala/design-hero.webp`: slide "Kala Keramik: judul yang bikin berhenti, foto produk asli"
+- `ciputra/kala/design-hero.webp`: slide "Kala Keramik: judul yang bikin berhenti, foto produk asli"
 - `design-tentang.webp`: "Kala Keramik: studio dan workshop jadi buktinya"
 - `design-testimoni.webp`: "Kala Keramik: kutipan, orangnya, angkanya"
 - `design-koleksi.webp`: "Kala Keramik: tiap produk ada foto, nama, harga"

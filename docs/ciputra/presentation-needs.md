@@ -15,5 +15,5 @@ The three work slides are short cues. The walkthrough happens on the live sites,
 ## To check before the class
 
 - Each work cover is followed by its document slide (bisnis, pembeli, pembeda, fakta, feel). Correct any line that isn't what you actually decided; Morfolabs and Wilmot's "Feel" describe the finished look, not named references.
-- The bad/good examples after "Depan toko" and "Sama seperti website" live in `public/ciputra/examples/`: your two shop images (webp copies of `public/ciputra/bad-shop.png` and `good-shop.png`) and two home-page screenshots (banchmarketing.com, doubleplay.studio) taken on 2026-12-03.
-- The work covers are copies in `public/ciputra/works/`, because the session host only serves public files under `/ciputra/`.
+- The bad/good examples after "Depan toko" and "Sama seperti website" live on the R2 CDN under `ciputra/examples/`: your two shop images (webp copies of `ciputra/bad-shop.png` and `good-shop.png`) and two home-page screenshots (banchmarketing.com, doubleplay.studio) taken on 2026-12-03.
+- The work covers are copies under `ciputra/works/` on the R2 CDN.

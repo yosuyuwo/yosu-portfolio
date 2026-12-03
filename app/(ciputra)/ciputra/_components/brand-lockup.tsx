@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 
 import { LogoMark } from "@/app/_components/logo-mark"
 import { cn } from "@/lib/utils"
-import ucSeal from "@/public/ciputra/uc-seal.png"
+import ucSeal from "./uc-seal.png"
 
 export const BRAND_LOCKUP_LABEL = "Yosua Yuwono × Universitas Ciputra"
 

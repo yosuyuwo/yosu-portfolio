@@ -1,6 +1,6 @@
 # Kala Keramik demo photos
 
-Free Unsplash photos (Unsplash License) standing in for a fictional studio's own product photos.
+Free Unsplash photos (Unsplash License) standing in for a fictional studio's own product photos. The files live on the R2 CDN under `ciputra/kala/`.
 
 | File | Photo | Photographer |
 | --- | --- | --- |
