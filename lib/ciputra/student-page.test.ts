@@ -15,7 +15,9 @@ const FEEDBACK_ONLY = {
   companyName: "",
   html: "",
   showOnBlog: false,
-  enjoyment: "The live quiz",
+  funRating: 4,
+  fun: "Bikin halaman sendiri",
+  dragged: "",
   missing: "",
 }
 
@@ -65,9 +67,22 @@ test("feedback alone is enough; the page is optional", () => {
   assert.equal(hasPage(parsed), false)
 })
 
-test("an empty form asks for feedback or a page", () => {
-  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, enjoyment: "" }), [
-    "enjoyment",
+test("the fun rating is required, the written answers are not", () => {
+  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, funRating: null }), [
+    "funRating",
+  ])
+  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, fun: "" }), [])
+})
+
+test("the fun rating is a whole number from 1 to 5", () => {
+  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, funRating: 0 }), [
+    "funRating",
+  ])
+  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, funRating: 6 }), [
+    "funRating",
+  ])
+  assert.deepEqual(errorPaths({ ...FEEDBACK_ONLY, funRating: 2.5 }), [
+    "funRating",
   ])
 })
 

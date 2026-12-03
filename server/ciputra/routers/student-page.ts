@@ -26,7 +26,7 @@ import { requireTeamFile } from "../team-files"
 
 const SAVES_PER_MINUTE = 10
 const LIST_COLUMNS =
-  "id, name, company_name, slug, show_on_blog, enjoyment, missing, updated_at"
+  "id, name, company_name, slug, show_on_blog, fun_rating, enjoyment, dragged, missing, updated_at"
 
 async function uniqueSlug(
   db: CiputraDb,
@@ -67,7 +67,9 @@ export const studentPageRouter = createTRPCRouter({
             companyName: row.company_name ?? "",
             html: row.html ?? "",
             showOnBlog: row.show_on_blog,
-            enjoyment: row.enjoyment,
+            funRating: row.fun_rating,
+            fun: row.enjoyment,
+            dragged: row.dragged,
             missing: row.missing,
           }
         : null,
@@ -104,7 +106,9 @@ export const studentPageRouter = createTRPCRouter({
               slug,
               html: withPage ? input.html : null,
               show_on_blog: withPage && input.showOnBlog,
-              enjoyment: input.enjoyment,
+              fun_rating: input.funRating,
+              enjoyment: input.fun,
+              dragged: input.dragged,
               missing: input.missing,
               updated_at: new Date().toISOString(),
             },
@@ -154,7 +158,9 @@ export const studentPageRouter = createTRPCRouter({
       companyName: row.company_name,
       slug: row.slug,
       showOnBlog: row.show_on_blog,
-      enjoyment: row.enjoyment,
+      funRating: row.fun_rating,
+      fun: row.enjoyment,
+      dragged: row.dragged,
       missing: row.missing,
       updatedAt: row.updated_at,
     }))

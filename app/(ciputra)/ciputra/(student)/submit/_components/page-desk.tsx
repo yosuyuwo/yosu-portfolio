@@ -46,7 +46,9 @@ export function PageDesk() {
             companyName: "",
             html: "",
             showOnBlog: false,
-            enjoyment: "",
+            funRating: null,
+            fun: "",
+            dragged: "",
             missing: "",
           }
         }

@@ -179,7 +179,9 @@ export type StudentPageRow = {
   slug: string | null
   html: string | null
   show_on_blog: boolean
+  fun_rating: number | null
   enjoyment: string
+  dragged: string
   missing: string
   created_at: string
   updated_at: string

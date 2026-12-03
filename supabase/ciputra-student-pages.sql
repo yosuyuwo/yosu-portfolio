@@ -7,7 +7,9 @@ create table if not exists uc.ciputra_student_pages (
   slug text unique,
   html text,
   show_on_blog boolean not null default false,
+  fun_rating smallint check (fun_rating between 1 and 5),
   enjoyment text not null default '',
+  dragged text not null default '',
   missing text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()

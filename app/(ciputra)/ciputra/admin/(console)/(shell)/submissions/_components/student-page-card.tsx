@@ -74,10 +74,12 @@ export function StudentPageCard({ entry }: { entry: StudentPageEntry }) {
 
       <dl className="grid gap-4 text-sm md:grid-cols-2">
         <Feedback
-          label="Which part was fun, and which part dragged?"
-          value={entry.enjoyment}
+          label="How fun was it?"
+          value={entry.funRating ? `${entry.funRating} / 5` : ""}
         />
-        <Feedback label="What was missing?" value={entry.missing} />
+        <Feedback label="Most fun part" value={entry.fun} />
+        <Feedback label="What dragged" value={entry.dragged} />
+        <Feedback label="What was missing" value={entry.missing} />
       </dl>
 
       {entry.slug && (

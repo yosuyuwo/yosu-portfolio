@@ -23,6 +23,7 @@ import { quickNotify } from "../../../_components/quick-notification"
 import { TextareaField, TextField } from "../../../_components/form-fields"
 import { PendingButton } from "../../../_components/pending-button"
 import { errorMessage } from "../../../_lib/errors"
+import { FunRatingField } from "./fun-rating-field"
 import { HtmlField } from "./html-field"
 
 export type HtmlFileOption = { id: string; name: string }
@@ -110,14 +111,34 @@ export function PageForm({ initial, htmlFiles }: Props) {
       >
         <Section
           title="Your feedback"
-          hint="Only Yosua reads this. Be honest, it helps the next class."
+          hint="Cuma Yosua yang baca. Jawab jujur ya, ini membantu kelas berikutnya."
         >
-          <form.Field name="enjoyment">
+          <form.Field name="funRating">
+            {(field) => (
+              <FunRatingField
+                field={field}
+                label="Seberapa seru kelas ini?"
+                lowLabel="Membosankan"
+                highLabel="Seru banget"
+              />
+            )}
+          </form.Field>
+          <form.Field name="fun">
             {(field) => (
               <TextareaField
                 field={field}
-                label="Which part was fun, and which part dragged?"
-                placeholder="e.g. Building my own page was fun. The quiz felt too long."
+                label="Bagian mana yang paling seru?"
+                placeholder="mis. Waktu bikin halaman sendiri dan langsung lihat hasilnya."
+                rows={3}
+              />
+            )}
+          </form.Field>
+          <form.Field name="dragged">
+            {(field) => (
+              <TextareaField
+                field={field}
+                label="Bagian mana yang terasa lama atau membosankan?"
+                placeholder="mis. Kuisnya kepanjangan."
                 rows={3}
               />
             )}
@@ -126,8 +147,8 @@ export function PageForm({ initial, htmlFiles }: Props) {
             {(field) => (
               <TextareaField
                 field={field}
-                label="What was missing?"
-                placeholder="e.g. When I built my own page I still didn't know how to pick photos or fix the colours."
+                label="Apa yang masih kurang?"
+                placeholder="mis. Waktu bikin halaman sendiri, aku masih bingung pilih foto dan warna."
                 rows={3}
               />
             )}

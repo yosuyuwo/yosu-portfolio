@@ -42,19 +42,19 @@ export const studentPageInput = z
       .trim()
       .max(MAX_PAGE_HTML, "This page is over 2 MB. Use smaller images."),
     showOnBlog: z.boolean(),
-    enjoyment: feedback,
+    funRating: z.number().int().min(1).max(5).nullable(),
+    fun: feedback,
+    dragged: feedback,
     missing: feedback,
   })
   .superRefine((value, ctx) => {
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: "custom", path: [path], message })
 
-    if (!hasPage(value)) {
-      if (!value.enjoyment && !value.missing) {
-        issue("enjoyment", "Answer at least one question, or add your page.")
-      }
-      return
+    if (value.funRating === null) {
+      issue("funRating", "Pilih seberapa seru kelasnya")
     }
+    if (!hasPage(value)) return
     if (!value.companyName) {
       issue("companyName", "Add your company name")
     } else if (!toSlug(value.companyName)) {
