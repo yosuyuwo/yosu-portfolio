@@ -40,6 +40,21 @@ export const INSPIRATION_GROUPS: readonly InspirationGroup[] = [
         href: "https://saaspo.com",
         use: "Software and startup pages",
       },
+      {
+        name: "Browsing Mode",
+        href: "https://browsingmode.com",
+        use: "Hand-picked sites and internet finds",
+      },
+      {
+        name: "Unbound by default",
+        href: "https://unboundbydefault.com",
+        use: "Curated directory of remarkable sites",
+      },
+      {
+        name: "Minimal Gallery",
+        href: "https://minimal.gallery",
+        use: "Clean, minimal sites, new ones daily",
+      },
     ],
   },
   {
