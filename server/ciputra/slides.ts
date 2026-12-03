@@ -206,6 +206,32 @@ export const SLIDES: readonly Slide[] = [
       "Tanya ke ruangan dulu: kalau kalian buka toko, apa yang disiapkan di depannya? Biarkan beberapa orang jawab, lalu tunjuk tiga poin ini. Gambarnya ikut urutan yang sama: kanopi digelar (dekor), papan jam buka dipasang di pintu (detail toko), poster promo masuk ke kaca (promo). Kafe buat mahasiswa beda dekornya dengan kafe buat eksekutif, walau kopinya sama: dekor ikut siapa yang mau diajak masuk. Sekitar 2 menit.",
   },
   {
+    id: "storefront-customers",
+    title: "Dekornya ikut target customernya",
+    blocks: [
+      {
+        kind: "example",
+        src: "/ciputra/examples/kopicat.webp",
+        width: 495,
+        height: 619,
+        alt: "Kafe kucing dengan lantai kayu, menara garukan, dan beberapa kucing bersantai",
+        credit: "",
+        label: "Kopicat",
+      },
+      {
+        kind: "example",
+        src: "/ciputra/examples/tansan-magnesium.webp",
+        width: 447,
+        height: 447,
+        alt: "Toko tansanmagnesium berfasad putih dengan batu raksasa di balik kaca depan",
+        credit: "",
+        label: "Tansan Magnesium",
+      },
+    ],
+    notes:
+      "Tanya dulu: dua tempat ini buat siapa? Kopicat: dari menara garukan sampai gambar di dinding, semuanya buat pecinta kucing; yang tidak suka kucing juga langsung tahu ini bukan tempatnya. Tansan Magnesium: fasad putih bersih dengan satu batu raksasa di balik kaca, buat orang yang datang karena penasaran dan mau foto. Dua-duanya memutuskan siapa yang diajak masuk sebelum orang lihat menunya. Setengah menit.",
+  },
+  {
     id: "storefront-contrast",
     title: "Toko yang depannya saja sudah jelek, pasti customer ogah mau masuk",
     blocks: [
@@ -334,6 +360,55 @@ export const SLIDES: readonly Slide[] = [
       "Bisnis: jual apa, di mana. Pembeli: siapa target customernya, dan apa yang mereka cari. Pembeda: lihat dua atau tiga kompetitor, lalu cari yang belum mereka lakukan; itu yang ditonjolkan di halaman. Fakta: harga, jadwal, kontak, testimoni asli; kalau belum ada testimoni, bilang belum ada, jangan biarkan AI mengarang. Feel: cari satu atau dua website referensi yang suasananya pas, boleh dari bisnis lain, lalu ambil tema, warna dan style-nya. Ditambah foto asli. Tiga website setelah ini masing-masing punya dokumen seperti ini, dan ini yang tim kalian siapkan nanti. Sekitar 1,5 menit.",
   },
   {
+    id: "work-terbit",
+    title: "Terbit",
+    blocks: [
+      {
+        kind: "example",
+        src: "/ciputra/works/terbit.webp",
+        ...WORK_COVER,
+        alt: "Halaman depan Terbit: judul di atas lukisan langit dan perbukitan",
+        credit: "terbit.techovalabs.com",
+        href: "https://terbit.techovalabs.com",
+      },
+    ],
+    notes:
+      "Kenalkan proyeknya: produk pertama Techova Labs, aplikasi AI yang mengubah satu artikel jadi carousel, post, dan story Instagram. Saya kerjakan landing page, logo, tema, dan tampilan studionya. Habis slide dokumennya, baru buka situsnya. Setengah menit.",
+  },
+  {
+    id: "doc-terbit",
+    title: "Dokumen Terbit",
+    blocks: [
+      {
+        kind: "framework",
+        items: [
+          {
+            label: "Bisnis",
+            text: "Aplikasi AI yang mengubah satu artikel jadi carousel, post, dan story Instagram, dari Surabaya.",
+          },
+          {
+            label: "Pembeli",
+            text: "Brand, agensi, dan redaksi yang tiap hari harus mengubah artikel jadi konten Instagram.",
+          },
+          {
+            label: "Pembeda",
+            text: "Teks tiap slide ditulis pas ke template brand sendiri, lalu langsung dijadwalkan.",
+          },
+          {
+            label: "Fakta",
+            text: "Cara kerja langkah demi langkah, satu artikel jadi tiga gaya, kalender posting, harga, dan FAQ.",
+          },
+          {
+            label: "Feel",
+            text: "Writer's window: meja penulis di dekat jendela, dengan lukisan pemandangan di sekeliling produknya.",
+          },
+        ],
+      },
+    ],
+    notes:
+      "Penulis suka menaruh mejanya di dekat jendela dan melihat ke luar sambil menulis. Itu feel-nya: produknya AI, jadi gampang terasa dingin, dan lukisan langit dan perbukitan itu yang menyeimbangkannya. Halaman ini juga bukan daftar fitur: video yang bergerak ikut scroll menunjukkan produknya dari kirim link sampai post terjadwal. Lalu pindah ke tab terbit.techovalabs.com. Scroll pelan di bagian Cara kerja, tunjukkan Satu naskah (satu artikel, tiga gaya brand), lalu ganti ke tema gelap: lukisannya jadi langit malam. Sekitar 5 menit.",
+  },
+  {
     id: "work-gaiana",
     title: "Gaiana",
     blocks: [
@@ -381,55 +456,6 @@ export const SLIDES: readonly Slide[] = [
     ],
     notes:
       "Dokumen yang saya pegang sebelum desain. Sebelumnya semua jalan di Excel dan Google Drive, jadi bagian tersulit justru menggali cara kerja pemiliknya. Pembeda: kalender sewa cuma tanya satu hal, kapan acaramu, dan filter ukurannya pakai ukuran badan pembeli sendiri. Kategori seperti Garden Party, Hijab Friendly dan Maternity datang dari siapa pembelinya. Lalu pindah ke tab gaiana.id. Sebelumnya bisnisnya jalan di Excel dan Google Drive. Referensinya Kindred of Ireland (bagian bercerita dan grid produk) dan toko lama Brunello Cucinelli (banyak ruang kosong, header tenang). Tunjukkan katalog: filter tanggal, ukuran dari ukuran badan, warna, acara. Lalu halaman produk: kalendernya cuma tanya satu hal, kapan acaramu. Sekitar 5 menit.",
-  },
-  {
-    id: "work-morfolabs",
-    title: "Morfolabs",
-    blocks: [
-      {
-        kind: "example",
-        src: "/ciputra/works/morfolabs.webp",
-        ...WORK_COVER,
-        alt: "Halaman depan Morfolabs",
-        credit: "morfolabs.io",
-        href: "https://morfolabs.io",
-      },
-    ],
-    notes:
-      "Kenalkan proyeknya: situs perusahaan tempat saya dulu bekerja, dibangun ulang atas permintaan pemiliknya. Habis slide dokumennya, baru buka situsnya. Setengah menit.",
-  },
-  {
-    id: "doc-morfolabs",
-    title: "Dokumen Morfolabs",
-    blocks: [
-      {
-        kind: "framework",
-        items: [
-          {
-            label: "Bisnis",
-            text: "Konsultan blockchain dan market management untuk proyek crypto, di Jakarta.",
-          },
-          {
-            label: "Pembeli",
-            text: "Pendiri proyek token, dari yang baru listing sampai yang masih membangun.",
-          },
-          {
-            label: "Pembeda",
-            text: "Satu tim, satu kontrak: dari tokenomics, listing, sampai menjaga pasarnya.",
-          },
-          {
-            label: "Fakta",
-            text: "Daftar layanan, cara kerja langkah demi langkah, logo exchange, dan terdaftar di ABI.",
-          },
-          {
-            label: "Feel",
-            text: "Korporat dan berbasis data, dengan gerak yang menjelaskan cara kerja.",
-          },
-        ],
-      },
-    ],
-    notes:
-      "Situs lamanya WordPress buatan tim outsourcing. Pembelinya founder proyek crypto yang skeptis, jadi halamannya penuh bukti: dashboard, logo exchange, dan langkah kerja yang jelas, bukan janji. Gerakan di bagian How we work bukan hiasan: itu cara menjelaskan prosesnya. Lalu pindah ke tab morfolabs.io. Situs lamanya WordPress buatan tim outsourcing; pemiliknya minta dibangun ulang. Scroll pelan di bagian How we work: tangganya bergerak ikut scroll, dan tiap ukuran layar punya versinya sendiri. Sebut juga: semua teks bisa diubah tim sendiri lewat CMS, tanpa developer. Sekitar 5 menit.",
   },
   {
     id: "work-wilmots",
