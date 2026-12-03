@@ -61,6 +61,11 @@ export const CHEATSHEET_GROUPS: readonly CheatsheetGroup[] = [
         meaning:
           "Satu halaman dengan satu tujuan, biasanya dibuka dari satu link: bio, iklan, atau QR.",
       },
+      {
+        term: "E-commerce",
+        meaning:
+          "Website toko online: pembeli bisa lihat katalog, masukkan ke keranjang, dan bayar langsung di situ.",
+      },
     ],
   },
   {
