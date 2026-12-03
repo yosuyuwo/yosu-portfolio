@@ -97,6 +97,11 @@ export const INSPIRATION_GROUPS: readonly InspirationGroup[] = [
         href: "https://fonts.google.com",
         use: "Free fonts, with pairing suggestions",
       },
+      {
+        name: "Fontshare",
+        href: "https://www.fontshare.com",
+        use: "Free quality fonts from Indian Type Foundry",
+      },
     ],
   },
 ]

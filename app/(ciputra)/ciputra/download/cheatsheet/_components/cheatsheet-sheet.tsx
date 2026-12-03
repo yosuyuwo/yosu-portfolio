@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { AI_GUIDES, type AiGuide } from "@/lib/ciputra/ai-guides"
 import { CHEATSHEET_GROUPS } from "@/lib/ciputra/cheatsheet"
 import { INSPIRATION_GROUPS } from "@/lib/ciputra/inspiration"
 import { PROMPT_EXAMPLES, PROMPT_PARTS } from "@/lib/ciputra/prompt-guide"
@@ -111,6 +112,55 @@ function Prompting() {
   )
 }
 
+function Guide({ guide }: { guide: AiGuide }) {
+  return (
+    <Section
+      title={guide.title}
+      className="break-inside-avoid"
+      description={guide.description}
+    >
+      <div className="flex flex-col gap-1">
+        <p className="text-pretty">{guide.meaning}</p>
+        <p className="text-sm text-pretty text-muted-foreground italic">
+          {guide.analogy}
+        </p>
+      </div>
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] print:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="flex break-inside-avoid flex-col gap-2">
+          <h3 className="font-serif text-xl tracking-[-0.025em]">
+            {guide.signsTitle}
+          </h3>
+          <ul className="flex flex-col divide-y border-y">
+            {guide.signs.map((sign) => (
+              <li key={sign} className="py-2 text-sm text-pretty">
+                {sign}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h3 className="font-serif text-xl tracking-[-0.025em]">
+            {guide.tipsTitle}
+          </h3>
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
+            {guide.tips.map((tip) => (
+              <div
+                key={tip.title}
+                className="flex break-inside-avoid flex-col gap-1 border-t border-foreground/25 pt-2"
+              >
+                <dt className="text-sm font-semibold">{tip.title}</dt>
+                <dd className="text-sm text-pretty text-muted-foreground">
+                  {tip.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 function References() {
   return (
     <Section
@@ -160,11 +210,14 @@ export function CheatsheetSheet() {
           Building Company Profile using AI
         </h1>
         <p className="text-muted-foreground">
-          Terms, prompts and references to keep.
+          Terms, prompts, AI tips and references to keep.
         </p>
       </header>
       <Terms />
       <Prompting />
+      {AI_GUIDES.map((guide) => (
+        <Guide key={guide.id} guide={guide} />
+      ))}
       <References />
     </main>
   )

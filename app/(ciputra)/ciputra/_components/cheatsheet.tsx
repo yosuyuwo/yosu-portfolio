@@ -1,8 +1,13 @@
 import { CHEATSHEET_GROUPS } from "@/lib/ciputra/cheatsheet"
+import { HANDOUT_SECTION_SCROLL } from "@/lib/ciputra/handout-sections"
+import { cn } from "@/lib/utils"
 
 export function Cheatsheet() {
   return (
-    <section className="flex flex-col gap-6">
+    <section
+      id="cheatsheet"
+      className={cn("flex flex-col gap-6", HANDOUT_SECTION_SCROLL)}
+    >
       <div className="flex flex-col gap-1">
         <h2 className="font-serif text-3xl font-normal tracking-[-0.025em]">
           Cheatsheet
