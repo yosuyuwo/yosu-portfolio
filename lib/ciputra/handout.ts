@@ -13,6 +13,7 @@ export const RENDER_SLIDES_PATH = "/download/slides/render"
 export const SLIDES_PDF_NAME = "Landing-Page-dengan-AI-Slides.pdf"
 export const SLIDES_PDF_KEY = `ciputra/uc/${SLIDES_PDF_NAME}`
 export const DOWNLOAD_SUMMARY_PATH = "/download/summary"
+export const DOWNLOAD_CHEATSHEET_PATH = "/download/cheatsheet"
 
 export function handoutSlides(slides: readonly Slide[]): readonly Slide[] {
   return slides.filter((slide) => !HACKATHON_SLIDE_IDS.includes(slide.id))

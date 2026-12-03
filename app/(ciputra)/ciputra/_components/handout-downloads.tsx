@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
 
-import { DOWNLOAD_SLIDES_FILE_PATH } from "@/lib/ciputra/handout"
+import {
+  DOWNLOAD_CHEATSHEET_PATH,
+  DOWNLOAD_SLIDES_FILE_PATH,
+} from "@/lib/ciputra/handout"
 
 import { Cheatsheet } from "./cheatsheet"
 import { DownloadCard, DownloadLink } from "./download-card"
@@ -18,13 +21,27 @@ function SlidesCard() {
   )
 }
 
+function CheatsheetCard() {
+  return (
+    <DownloadCard
+      title="Cheatsheet"
+      description="The terms, structured prompting with the example prompts, and the inspiration sites, on A4."
+    >
+      <DownloadLink href={DOWNLOAD_CHEATSHEET_PATH}>
+        Cheatsheet PDF
+      </DownloadLink>
+    </DownloadCard>
+  )
+}
+
 export function HandoutDownloads({ summary }: { summary: ReactNode }) {
   return (
     <div className="flex flex-col gap-10">
       <Cheatsheet />
       <PromptGuide />
       <InspirationLinks />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <CheatsheetCard />
         <SlidesCard />
         {summary}
       </div>
