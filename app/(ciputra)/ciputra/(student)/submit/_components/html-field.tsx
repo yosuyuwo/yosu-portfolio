@@ -82,7 +82,7 @@ export function HtmlField({ field, htmlFiles, isDisabled }: Props) {
       <FieldLabel htmlFor={field.name}>HTML</FieldLabel>
       <FieldDescription className="-mt-1 text-xs">
         Pick the .html file from your team&apos;s Files, upload it, or paste the
-        code from Gemini Canvas or Claude.
+        code from Gemini Canvas or your Google Site.
       </FieldDescription>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Select

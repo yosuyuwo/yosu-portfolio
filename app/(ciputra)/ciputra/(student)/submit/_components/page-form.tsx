@@ -24,6 +24,7 @@ import { TextareaField, TextField } from "../../../_components/form-fields"
 import { PendingButton } from "../../../_components/pending-button"
 import { errorMessage } from "../../../_lib/errors"
 import { FunRatingField } from "./fun-rating-field"
+import { HowToDialog } from "./how-to-dialog"
 import { HtmlField } from "./html-field"
 
 export type HtmlFileOption = { id: string; name: string }
@@ -158,12 +159,15 @@ export function PageForm({ initial, htmlFiles }: Props) {
         <Section
           title="Your page (optional)"
           hint={
-            <p>
-              Yosua needs the HTML to publish your page. It will open at{" "}
-              <span className="font-mono">.../company-name-your-name</span>,
-              made from the company name and your name below, so Toko Kue by
-              Yosua becomes <span className="font-mono">{EXAMPLE_SLUG}</span>.
-            </p>
+            <>
+              <p>
+                Yosua needs the HTML to publish your page. It will open at{" "}
+                <span className="font-mono">.../company-name-your-name</span>,
+                made from the company name and your name below, so Toko Kue by
+                Yosua becomes <span className="font-mono">{EXAMPLE_SLUG}</span>.
+              </p>
+              <HowToDialog />
+            </>
           }
         >
           <div className="grid gap-5 sm:grid-cols-2">
