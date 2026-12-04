@@ -5,7 +5,11 @@ import { randomInt } from "node:crypto"
 import { TRPCError } from "@trpc/server"
 
 import { toStudentDeck } from "@/lib/ciputra/deck"
-import { pickStudentColor, STUDENT_COLORS } from "@/lib/ciputra/identity"
+import {
+  findReturningStudent,
+  pickStudentColor,
+  STUDENT_COLORS,
+} from "@/lib/ciputra/identity"
 import { joinInput, renameStudentInput } from "@/lib/ciputra/schemas"
 import type { SessionState } from "@/lib/ciputra/session"
 import { createTRPCRouter } from "@/server/trpc/init"
@@ -89,20 +93,43 @@ export const sessionRouter = createTRPCRouter({
       throw new TRPCError({ code: "BAD_REQUEST", message: WRONG_SESSION_CODE })
     }
 
-    const token = createDeviceToken()
-    unwrap(
-      "create student",
+    const classmates = unwrap(
+      "load classmates",
       await ctx.db
         .from("ciputra_students")
-        .insert({
-          name: input.name,
-          color: pickStudentColor(randomInt(STUDENT_COLORS.length)),
-          token_hash: hashDeviceToken(token),
-          session_code: sessionCode,
-        })
-        .select("id")
-        .single()
+        .select("id, name")
+        .eq("session_code", sessionCode)
+        .order("created_at")
     )
+    const returning = findReturningStudent(classmates, input.name)
+    const token = createDeviceToken()
+    const tokenHash = hashDeviceToken(token)
+
+    if (returning) {
+      unwrap(
+        "sign student back in",
+        await ctx.db
+          .from("ciputra_students")
+          .update({ token_hash: tokenHash })
+          .eq("id", returning.id)
+          .select("id")
+          .single()
+      )
+    } else {
+      unwrap(
+        "create student",
+        await ctx.db
+          .from("ciputra_students")
+          .insert({
+            name: input.name,
+            color: pickStudentColor(randomInt(STUDENT_COLORS.length)),
+            token_hash: tokenHash,
+            session_code: sessionCode,
+          })
+          .select("id")
+          .single()
+      )
+    }
     await setDeviceCookie(token)
     return { ok: true }
   }),

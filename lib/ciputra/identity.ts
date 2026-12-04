@@ -2,6 +2,19 @@ export function normalizeSessionCode(input: string): string {
   return input.toUpperCase().replace(/[^A-Z0-9]/g, "")
 }
 
+function nameKey(name: string): string {
+  return name.trim().replace(/\s+/g, " ").toLowerCase()
+}
+
+// students must arrive oldest first, so a returning name gets its original account
+export function findReturningStudent<T extends { name: string }>(
+  students: readonly T[],
+  name: string
+): T | undefined {
+  const key = nameKey(name)
+  return students.find((student) => nameKey(student.name) === key)
+}
+
 export const STUDENT_COLORS = [
   "#e4572e",
   "#f3a712",
