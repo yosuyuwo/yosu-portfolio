@@ -36,13 +36,13 @@ const PLACES: readonly Place[] = [
 ]
 
 const ROW_CLASSES =
-  "group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-3 py-4.5 squircle transition-[background-color,border-color] duration-normal ease-out-expo hover:border-transparent hover:bg-muted focus-visible:border-transparent focus-visible:bg-muted focus-visible:outline-none has-[+*:hover]:border-transparent has-[+*:focus-visible]:border-transparent"
+  "group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b px-3 py-4.5 transition-[background-color,border-color] hover:squircle focus-visible:squircle duration-normal ease-out-expo hover:border-transparent hover:bg-muted focus-visible:border-transparent focus-visible:bg-muted focus-visible:outline-none has-[+*:hover]:border-transparent has-[+*:focus-visible]:border-transparent"
 
 function PlaceRow({ place }: { place: Place }) {
   const content = (
     <>
       <span className="flex flex-wrap items-baseline gap-3">
-        <span className="text-lg font-medium text-brand">{place.name}</span>
+        <span className="text-lg font-medium">{place.name}</span>
         <span className="font-mono text-[13px] text-muted-foreground">
           {place.host}
         </span>
