@@ -4,6 +4,7 @@ import * as React from "react"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
 
 import { useThemeSwitch } from "@/hooks/use-theme-switch"
+import { INLINE_SCRIPT_TYPE } from "@/lib/inline-script"
 
 function ThemeProvider({
   children,
@@ -15,6 +16,7 @@ function ThemeProvider({
       defaultTheme="light"
       enableSystem
       disableTransitionOnChange
+      scriptProps={{ type: INLINE_SCRIPT_TYPE }}
       {...props}
     >
       <ThemeHotkey />

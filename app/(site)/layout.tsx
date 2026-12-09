@@ -10,6 +10,8 @@ import { SITE_METADATA, SITE_NAME } from "@/lib/site-content"
 import { SITE_URL } from "@/lib/site-url"
 import { cn } from "@/lib/utils"
 
+import { InlineScript } from "./_components/inline-script"
+
 const fontSans = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
 const fontMono = Geist_Mono({
@@ -74,7 +76,7 @@ export default function RootLayout({
       )}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: INTRO_VISIT_SCRIPT }} />
+        <InlineScript code={INTRO_VISIT_SCRIPT} />
       </head>
       {/* extensions such as Grammarly inject attributes on <body> before hydration */}
       <body
