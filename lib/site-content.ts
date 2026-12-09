@@ -417,7 +417,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Frontend & Design",
+    role: "Frontend, Design",
     year: 2026,
     liveSite: { status: "live", href: "https://terbit.techovalabs.com" },
     stack: ["Next.js", "Tailwind CSS", "GSAP", "Lenis", "next-intl"],
@@ -511,7 +511,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Design, Frontend & Backend",
+    role: "Fullstack, Design",
     year: 2026,
     liveSite: { status: "live", href: "https://gaiana.id" },
     stack: [
@@ -653,7 +653,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Frontend",
+    role: "Frontend, Design",
     year: 2026,
     liveSite: {
       status: "live",
@@ -758,7 +758,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Frontend",
+    role: "Frontend, Design",
     year: 2026,
     liveSite: { status: "live", href: "https://morfolabs.io" },
     stack: [
@@ -895,7 +895,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Frontend",
+    role: "Frontend, Design",
     year: 2025,
     liveSite: { status: "live", href: "https://asosiasiblockchain.co.id" },
     stack: [
@@ -1010,7 +1010,7 @@ export const WORKS = [
         ],
       },
     ],
-    role: "Frontend",
+    role: "Frontend, Design",
     year: 2025,
     liveSite: { status: "live", href: "https://elevate-former.vercel.app/" },
     stack: ["Next.js", "Mantine", "tRPC", "TanStack Query", "Nuqs", "Zod"],

@@ -11,6 +11,7 @@ export function WorkCard({
   isPriority: boolean
 }) {
   const isLive = work.liveSite?.status === "live"
+  const meta = [work.role, workYear(work)].filter(Boolean).join(", ")
 
   return (
     <li data-enter>
@@ -32,21 +33,16 @@ export function WorkCard({
           <span className="text-[15px] font-medium tracking-[-0.01em] transition-colors duration-fast group-hover:text-brand">
             {work.title}
           </span>
-          <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-muted-foreground">
+          <span className="shrink-0 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
             {isLive ? (
               <span
                 aria-label="Live"
                 className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-brand"
               />
             ) : null}
-            {workYear(work)}
+            {meta}
           </span>
         </span>
-        {work.role ? (
-          <span className="-mt-2 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-            {work.role}
-          </span>
-        ) : null}
       </TransitionLink>
     </li>
   )
