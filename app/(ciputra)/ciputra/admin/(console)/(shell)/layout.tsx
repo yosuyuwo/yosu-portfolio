@@ -6,7 +6,7 @@ import {
   BRAND_LOCKUP_LABEL,
   BrandLockup,
 } from "../../../_components/brand-lockup"
-import { ThemeButton } from "../../../_components/theme-button"
+import { ThemeButton } from "@/app/_components/theme-button"
 
 import { AdminNav } from "../_components/admin-nav"
 import { NotesButton } from "../_components/notes-button"

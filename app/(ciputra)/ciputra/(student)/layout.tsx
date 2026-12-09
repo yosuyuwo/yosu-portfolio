@@ -11,7 +11,7 @@ import { getAppViewer, getVisitor } from "@/server/ciputra/viewer"
 
 import { BRAND_LOCKUP_LABEL, BrandLockup } from "../_components/brand-lockup"
 import { LiveSync } from "../_components/live-sync"
-import { ThemeButton } from "../_components/theme-button"
+import { ThemeButton } from "@/app/_components/theme-button"
 import { JudgeMenu } from "./_components/judge-menu"
 import { StickyHeader } from "./_components/sticky-header"
 import { StudentNav } from "./_components/student-nav"

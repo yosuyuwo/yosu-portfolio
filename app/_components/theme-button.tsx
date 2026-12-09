@@ -15,7 +15,17 @@ const LABEL = "Toggle dark mode"
 const ICON_CLASS =
   "absolute size-4 transition-[opacity,scale,filter] duration-normal ease-icon"
 
-export function ThemeButton({ className }: { className?: string }) {
+type Props = {
+  className?: string
+  variant?: "outline" | "ghost"
+  hasShortcut?: boolean
+}
+
+export function ThemeButton({
+  className,
+  variant = "outline",
+  hasShortcut = true,
+}: Props) {
   const switchTheme = useThemeSwitch()
 
   return (
@@ -24,10 +34,10 @@ export function ThemeButton({ className }: { className?: string }) {
         render={
           <Button
             type="button"
-            variant="outline"
+            variant={variant}
             size="icon-lg"
             aria-label={LABEL}
-            aria-keyshortcuts="d"
+            aria-keyshortcuts={hasShortcut ? "d" : undefined}
             onClick={switchTheme}
             className={cn("tap-scale relative", className)}
           />
