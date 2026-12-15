@@ -122,9 +122,13 @@ export function leavePage(): Promise<void> {
  * Scrolls `section` into the page-header slot while everything around it
  * fades, then drops the rest of the page so the incoming route's hero
  * mounts in exactly the same spot. The slot sits below whatever the page
- * renders above its hero (e.g. the back link), measured from the current page.
+ * renders above its hero (e.g. the back link), measured from the current page
+ * unless the caller knows the incoming page's slot.
  */
-export function handOff(section: HTMLElement): Promise<void> {
+export function handOff(
+  section: HTMLElement,
+  slotOverride?: number
+): Promise<void> {
   const main = section.closest("main")
   const leaving = main
     ? Array.from(main.children).filter(
@@ -137,9 +141,9 @@ export function handOff(section: HTMLElement): Promise<void> {
   ]
   const mainTop = (main?.getBoundingClientRect().top ?? 0) + window.scrollY
   const anchor = main?.querySelector<HTMLElement>("[data-handoff-anchor]")
-  const slotOffset = anchor
-    ? anchor.getBoundingClientRect().top + window.scrollY - mainTop
-    : 0
+  const slotOffset =
+    slotOverride ??
+    (anchor ? anchor.getBoundingClientRect().top + window.scrollY - mainTop : 0)
   const targetY =
     section.getBoundingClientRect().top + window.scrollY - mainTop - slotOffset
   const scroll = { y: window.scrollY }

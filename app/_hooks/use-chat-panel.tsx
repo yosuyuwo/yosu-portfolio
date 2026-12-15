@@ -7,8 +7,10 @@ import {
   useState,
   type ReactNode,
 } from "react"
+import { usePathname } from "next/navigation"
 
 import { useChat } from "@/app/_components/chat/_hooks/use-chat"
+import { workSlugFromPath } from "@/app/_lib/nav"
 
 type ChatPanelState = {
   isOpen: boolean
@@ -26,12 +28,14 @@ export function ChatPanelProvider({ children }: { children: ReactNode }) {
   const session = useChat()
   const [isOpen, setOpen] = useState(false)
   const panel = useMemo(() => ({ isOpen, setOpen }), [isOpen])
+  const isWorkPage = workSlugFromPath(usePathname()) !== null
 
   return (
     <ChatSessionContext.Provider value={session}>
       <ChatPanelContext.Provider value={panel}>
         <div
           data-chat={isOpen ? "open" : "closed"}
+          data-rail={isWorkPage ? "none" : "shown"}
           className="[--rail:13rem] data-[chat=open]:[--rail:22rem]"
         >
           {children}

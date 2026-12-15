@@ -10,6 +10,7 @@ import { ContactDialogProvider } from "@/app/_hooks/use-contact-dialog"
 import { RAIL_GRID } from "@/app/_lib/page-grid"
 import { toWorkLink } from "@/app/_lib/work-link"
 import { WORK_ITEMS } from "@/app/_lib/works"
+import { cn } from "@/lib/utils"
 
 const WORK_LINKS = WORK_ITEMS.map(toWorkLink)
 
@@ -21,7 +22,7 @@ export default function ChromeLayout({
       <ChatPanelProvider>
         <IntroOverlay />
         <div data-site-root>
-          <div className={RAIL_GRID}>
+          <div className={cn(RAIL_GRID, "[[data-rail=none]_&]:block")}>
             <Sidebar works={WORK_LINKS} />
             <div>
               <TopBar works={WORK_LINKS} />

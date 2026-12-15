@@ -27,6 +27,8 @@ export function Sidebar({ works }: { works: readonly WorkLink[] }) {
   const chatRef = useRef<HTMLDivElement>(null)
   const { close } = useSidebarSwap({ isOpen, setOpen, navRef, chatRef })
 
+  if (workSlugFromPath(pathname)) return null
+
   return (
     <aside className="sticky top-0 hidden h-svh min-w-0 flex-col lg:flex">
       <div

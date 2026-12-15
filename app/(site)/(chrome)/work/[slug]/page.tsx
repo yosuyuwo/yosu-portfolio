@@ -8,6 +8,9 @@ import { SITE_NAME } from "@/lib/site-content"
 
 import { NOT_FOUND_METADATA } from "../../../_lib/not-found-metadata"
 import { NextWork } from "./_components/next-work"
+import { CASE_STUDIES } from "./_prototype-case-study/case-studies"
+import { NextCaseStudy } from "./_prototype-case-study/next-case-study"
+import { CaseStudyPrototype } from "./_prototype-case-study/variants"
 import { WorkDetail } from "./_components/work-detail"
 
 export function generateStaticParams() {
@@ -42,12 +45,24 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
 
   const work = WORK_ITEMS[index]
   const next = WORK_ITEMS[(index + 1) % WORK_ITEMS.length]
+  const isPrototype = process.env.NODE_ENV !== "production"
+  const caseStudy = isPrototype ? CASE_STUDIES[work.slug] : undefined
+  const nextCaseStudy = isPrototype ? CASE_STUDIES[next.slug] : undefined
 
   return (
     <main key={slug}>
       <JsonLd data={workSchema(work)} />
-      <WorkDetail work={work} />
-      <NextWork work={next} />
+      {/* PROTOTYPE: case-study layout, dev only, remove on fold-in */}
+      {caseStudy ? (
+        <CaseStudyPrototype work={work} entry={caseStudy} next={next} />
+      ) : (
+        <WorkDetail work={work} />
+      )}
+      {nextCaseStudy ? (
+        <NextCaseStudy work={next} entry={nextCaseStudy} />
+      ) : (
+        <NextWork work={next} />
+      )}
     </main>
   )
 }

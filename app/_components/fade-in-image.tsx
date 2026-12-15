@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import type { ComponentProps } from "react"
 import Image from "next/image"
 
@@ -10,7 +10,9 @@ import { cn } from "@/lib/utils"
 type LoadState = "loading" | "loaded" | "failed"
 
 // server-rendered images must paint as soon as they decode, not after hydration, so only later mounts fade in
-let hasHydrated = false
+const subscribeNever = () => () => {}
+const onClient = () => true
+const onServerOrHydration = () => false
 
 export function FadeInImage({
   alt,
@@ -21,12 +23,13 @@ export function FadeInImage({
   ...props
 }: ComponentProps<typeof Image> & { skeletonClassName?: string }) {
   const [loadState, setLoadState] = useState<LoadState>("loading")
-  const [isFading] = useState(() => hasHydrated)
+  const isClientMount = useSyncExternalStore(
+    subscribeNever,
+    onClient,
+    onServerOrHydration
+  )
+  const [isFading] = useState(isClientMount)
   const isLoaded = loadState === "loaded"
-
-  useEffect(() => {
-    hasHydrated = true
-  }, [])
 
   return (
     <>

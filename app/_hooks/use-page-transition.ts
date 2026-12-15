@@ -34,7 +34,11 @@ export function usePageTransition() {
   return {
     fadeTo: (event: NavigateEvent, href: string) =>
       intercept(event, href, leavePage),
-    handOffTo: (event: NavigateEvent, href: string, section: HTMLElement) =>
-      intercept(event, href, () => handOff(section)),
+    handOffTo: (
+      event: NavigateEvent,
+      href: string,
+      section: HTMLElement,
+      slotOffset?: number
+    ) => intercept(event, href, () => handOff(section, slotOffset)),
   }
 }
