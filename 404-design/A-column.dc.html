@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>404 one column, snake background</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="2f2c3e97-a1a4-4568-9935-aaef171d1941" data-page="A-column.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono&amp;family=Gelasio:ital@0;1&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1c1814;text-decoration:none}
+a.row{transition:background-color 200ms cubic-bezier(0.16,1,0.3,1)}
+a.row:hover{background:#f1f0ec}
+a.row:hover .arrow{color:#237a4f;transform:translateX(4px)}
+.arrow{transition:transform 200ms cubic-bezier(0.16,1,0.3,1),color 200ms}
+.hint{transition:opacity 600ms cubic-bezier(0.16,1,0.3,1),transform 600ms cubic-bezier(0.16,1,0.3,1)}
+kbd{font-family:'Geist Mono',monospace;font-size:12px;min-width:22px;height:22px;box-sizing:border-box;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e3e1dd;border-bottom-width:2px;border-radius:6px;background:#fff;color:#1c1814}
+@media (prefers-reduced-motion: reduce){.hint{transition:none}}
+</style>
+</helmet>
+<main tabIndex="0" ref="{{setMain}}" onKeyDown="{{onKey}}" style="position: relative; width: 100%; height: 100vh; min-height: 640px; box-sizing: border-box; padding: 72px 24px 96px; background: #fbfbf9; color: #1c1814; font-family: Geist, system-ui, sans-serif; display: flex; justify-content: center; align-items: center; overflow: hidden; outline: none">
+<canvas ref="{{setCanvas}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: {{opacity}}; pointer-events: none"></canvas>
+
+<div style="position: relative; width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 40px">
+<svg viewBox="0 0 54 45" aria-hidden="true" style="height: 22px; width: auto; align-self: flex-start; overflow: visible"><path d="M25.088 44.672H15.296V27.2L0 0H10.88L20.48 17.792H20.608L29.824 0H40.384L25.088 27.136V44.672Z" fill="#1c1814"></path><path d="M25.088 44.672H15.296V27.2L0 0H10.88L20.48 17.792H20.608L29.824 0H40.384L25.088 27.136V44.672Z" fill="#237a4f" transform="translate(13 0)"></path></svg>
+<div>
+<p style="margin: 0 0 12px; font-family: 'Geist Mono', monospace; font-size: 13px; color: #6f6a65">404 · {{path}}</p>
+<h1 style="margin: 0; font-family: Gelasio, serif; font-weight: 400; font-size: 40px; line-height: 1.1; letter-spacing: -0.025em">Nothing lives at this address.</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.55; color: #6f6a65">The link may be old or mistyped. These three are still standing.</p>
+</div>
+<nav aria-label="Where to go" style="display: flex; flex-direction: column; border-top: 1px solid #e3e1dd">
+<sc-for list="{{places}}" as="p" hint-placeholder-count="3">
+<a class="row" href="{{p.href}}" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 12px; border-bottom: 1px solid #e3e1dd; border-radius: 14px">
+<span style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<span style="font-size: 18px; font-weight: 500">{{p.name}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #6f6a65">{{p.host}}</span>
+</span>
+<svg class="arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a>
+</sc-for>
+</nav>
+<p style="margin: 0; font-size: 13px; color: #6f6a65">Looking for something else? hello@yosuayuwono.com</p>
+</div>
+
+<div class="hint" aria-live="polite" style="position: absolute; left: 0; right: 0; bottom: 32px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; padding: 0 24px; font-size: 13px; color: #6f6a65; opacity: {{hintOpacity}}; transform: translateY({{hintShift}})">
+<sc-if value="{{idle}}" hint-placeholder-val="{{true}}">
+<span style="display: inline-flex; gap: 4px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+<span>or</span>
+<span style="display: inline-flex; gap: 4px"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+<span>to play while you’re here</span>
+</sc-if>
+<sc-if value="{{playing}}" hint-placeholder-val="{{false}}">
+<span style="font-family: 'Geist Mono', monospace">Score {{score}}</span>
+</sc-if>
+<sc-if value="{{over}}" hint-placeholder-val="{{false}}">
+<span style="font-family: 'Geist Mono', monospace; color: #9c4a42">Game over · {{score}}</span>
+<span><kbd>Space</kbd> to restart</span>
+</sc-if>
+</div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"opacity":{"editor":"range","min":0.05,"max":0.6,"step":0.01,"default":0.22,"section":"Game"},"obstacles":{"editor":"range","min":0,"max":0.08,"step":0.005,"default":0.025,"section":"Game"},"hintDelay":{"editor":"int","min":0,"max":20,"unit":"s","default":4,"section":"Game"},"$preview":{"width":1280,"height":800}}'>
+const CELL = 20, GAP = 1, PITCH = CELL + GAP, TICK = 110, FADE = 450;
+const INK = [28, 24, 20], RED = [156, 74, 66];
+const DIRS = { w: [0, -1], arrowup: [0, -1], s: [0, 1], arrowdown: [0, 1], a: [-1, 0], arrowleft: [-1, 0], d: [1, 0], arrowright: [1, 0] };
+const wrap = (v, n) => ((v % n) + n) % n;
+const gapTo = (a, b, n) => Math.min(Math.abs(a - b), n - Math.abs(a - b));
+const key = (x, y) => x + ',' + y;
+const mix = (t) => 'rgb(' + INK.map((c, i) => Math.round(c + (RED[i] - c) * t)).join(',') + ')';
+
+class Component extends DCLogic {
+  state = { showHint: false, mode: 'idle', score: 0 };
+  setCanvas = (el) => { this.cv = el; };
+  setMain = (el) => { this.main = el; };
+
+  componentDidMount() {
+    this.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.cols = 0; this.rows = 0;
+    this.resize();
+    this.reset();
+    this.ro = new ResizeObserver(() => { this.resize(); this.draw(); });
+    if (this.main) this.ro.observe(this.main);
+    this.timer = setInterval(() => this.tick(), TICK);
+    this.hintTimer = setTimeout(() => this.setState({ showHint: true }), (this.props.hintDelay ?? 4) * 1000);
+    if (this.main) this.main.focus({ preventScroll: true });
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.timer); clearTimeout(this.hintTimer);
+    cancelAnimationFrame(this.fadeFrame);
+    if (this.ro) this.ro.disconnect();
+  }
+
+  resize() {
+    if (!this.cv || !this.main) return;
+    const w = this.main.clientWidth, h = this.main.clientHeight, dpr = window.devicePixelRatio || 1;
+    this.w = w; this.h = h;
+    this.cv.width = w * dpr; this.cv.height = h * dpr;
+    this.ctx = this.cv.getContext('2d');
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = Math.max(8, Math.floor((w + GAP) / PITCH)), rows = Math.max(8, Math.floor((h + GAP) / PITCH));
+    this.ox = Math.floor((w - cols * PITCH + GAP) / 2); this.oy = Math.floor((h - rows * PITCH + GAP) / 2);
+    const changed = cols !== this.cols || rows !== this.rows;
+    this.cols = cols; this.rows = rows;
+    if (changed && this.snake) this.refit();
+  }
+
+  refit() {
+    this.snake = this.snake.map(([x, y]) => [wrap(x, this.cols), wrap(y, this.rows)]);
+    this.blocks = new Set([...this.blocks].filter((k) => { const [x, y] = k.split(',').map(Number); return x < this.cols && y < this.rows; }));
+    for (const [x, y] of this.snake) this.blocks.delete(key(x, y));
+    if (this.food[0] >= this.cols || this.food[1] >= this.rows) this.placeFood();
+  }
+
+  reset() {
+    const y = Math.floor(this.rows / 2), x = Math.min(6, this.cols - 1);
+    this.snake = [0, 1, 2, 3].map((i) => [wrap(x - i, this.cols), y]);
+    this.dir = [1, 0]; this.next = null; this.manual = false; this.fade = 0;
+    this.scatter();
+    this.placeFood();
+    this.draw();
+  }
+
+  scatter() {
+    this.blocks = new Set();
+    const density = this.props.obstacles ?? 0.025;
+    const target = Math.round(this.cols * this.rows * density);
+    const [hx, hy] = this.snake[0];
+    let tries = 0;
+    while (this.blocks.size < target && tries++ < target * 20) {
+      let x = Math.floor(Math.random() * this.cols), y = Math.floor(Math.random() * this.rows);
+      const horizontal = Math.random() < 0.5, len = 1 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < len; i++) {
+        const cx = wrap(x + (horizontal ? i : 0), this.cols), cy = wrap(y + (horizontal ? 0 : i), this.rows);
+        if (Math.abs(cy - hy) <= 2 && gapTo(cx, hx, this.cols) <= 10) continue;
+        this.blocks.add(key(cx, cy));
+      }
+    }
+  }
+
+  placeFood() {
+    let x, y, n = 0;
+    do { x = Math.floor(Math.random() * this.cols); y = Math.floor(Math.random() * this.rows); }
+    while ((this.blocks.has(key(x, y)) || this.onSnake(x, y, false)) && n++ < 500);
+    this.food = [x, y];
+  }
+
+  onSnake(x, y, skipTail) {
+    const end = skipTail ? this.snake.length - 1 : this.snake.length;
+    for (let i = 0; i < end; i++) if (this.snake[i][0] === x && this.snake[i][1] === y) return true;
+    return false;
+  }
+
+  blocked(x, y) { return this.blocks.has(key(x, y)) || this.onSnake(x, y, true); }
+
+  steer() {
+    const [hx, hy] = this.snake[0];
+    let best = null, bestD = Infinity;
+    for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (d[0] === -this.dir[0] && d[1] === -this.dir[1]) continue;
+      const x = wrap(hx + d[0], this.cols), y = wrap(hy + d[1], this.rows);
+      if (this.blocked(x, y)) continue;
+      const dist = gapTo(x, this.food[0], this.cols) + gapTo(y, this.food[1], this.rows);
+      if (dist < bestD) { bestD = dist; best = d; }
+    }
+    if (best) this.dir = best;
+  }
+
+  tick() {
+    if (this.state.mode === 'over') return;
+    if (!this.manual && this.calm) return;
+    if (this.manual) { if (this.next) { this.dir = this.next; this.next = null; } } else this.steer();
+    const x = wrap(this.snake[0][0] + this.dir[0], this.cols), y = wrap(this.snake[0][1] + this.dir[1], this.rows);
+    if (this.blocked(x, y)) { if (this.manual) this.gameOver(); else this.reset(); return; }
+    this.snake.unshift([x, y]);
+    if (x === this.food[0] && y === this.food[1]) {
+      this.placeFood();
+      if (this.manual) this.setState({ score: this.state.score + 1 });
+    } else this.snake.pop();
+    this.draw();
+  }
+
+  gameOver() {
+    this.setState({ mode: 'over', showHint: true });
+    if (this.calm) { this.fade = 1; this.draw(); return; }
+    const start = performance.now();
+    const step = (now) => {
+      this.fade = Math.min(1, (now - start) / FADE);
+      this.draw();
+      if (this.fade < 1) this.fadeFrame = requestAnimationFrame(step);
+    };
+    this.fadeFrame = requestAnimationFrame(step);
+  }
+
+  restart() {
+    cancelAnimationFrame(this.fadeFrame);
+    this.reset();
+    this.manual = true;
+    this.setState({ mode: 'playing', score: 0 });
+  }
+
+  draw() {
+    const c = this.ctx; if (!c || !this.snake) return;
+    const at = (x, y) => c.fillRect(this.ox + x * PITCH, this.oy + y * PITCH, CELL, CELL);
+    c.clearRect(0, 0, this.w, this.h);
+    c.fillStyle = '#d6d3cd';
+    for (let i = 0; i < this.cols; i++) for (let j = 0; j < this.rows; j++) at(i, j);
+    c.fillStyle = 'rgba(28,24,20,0.35)';
+    for (const k of this.blocks) { const [x, y] = k.split(',').map(Number); at(x, y); }
+    c.fillStyle = '#237a4f';
+    at(this.food[0], this.food[1]);
+    c.fillStyle = mix(this.fade);
+    for (const [x, y] of this.snake) at(x, y);
+  }
+
+  onKey = (e) => {
+    const k = e.key.toLowerCase();
+    if (k === ' ' && this.state.mode === 'over') { e.preventDefault(); this.restart(); return; }
+    const d = DIRS[k];
+    if (!d || this.state.mode === 'over') return;
+    e.preventDefault();
+    const cur = this.next || this.dir;
+    if (d[0] === -cur[0] && d[1] === -cur[1]) return;
+    this.next = d; this.manual = true;
+    if (this.state.mode === 'idle') this.setState({ mode: 'playing', showHint: true, score: 0 });
+  };
+
+  renderVals() {
+    const shown = this.state.showHint, mode = this.state.mode;
+    return {
+      path: '/old-project-link',
+      opacity: this.props.opacity ?? 0.22,
+      hintOpacity: shown ? 1 : 0,
+      hintShift: shown ? '0px' : '8px',
+      idle: mode === 'idle',
+      playing: mode === 'playing',
+      over: mode === 'over',
+      score: this.state.score,
+      setCanvas: this.setCanvas,
+      setMain: this.setMain,
+      onKey: this.onKey,
+      places: [
+        { name: 'Portfolio', host: 'yosuayuwono.com', href: 'https://yosuayuwono.com' },
+        { name: 'Design Gate', host: 'github.com/yosuyuwo/design-gate', href: 'https://github.com/yosuyuwo/design-gate' },
+        { name: 'Workspace', host: 'workspace.yosuayuwono.com', href: 'https://workspace.yosuayuwono.com' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample invoice</title>
+<meta name="claude:search" content="A sample freelance invoice for the first 50% payment on a coffee roaster's online store project, set as a printable A4 sheet. The amount due and due date lead in large type, followed by invoice details, billed-to and from, a line item with totals, and bank transfer instructions. One sans-serif typeface on warm off-white paper with a green accent. Also called a bill or payment request.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(oklch(0.95 0.004 90),oklch(0.12 0.006 60));
+--paper:light-dark(oklch(0.985 0.001 106),oklch(0.16 0.006 60));
+--ink:light-dark(oklch(0.19 0.012 60),oklch(0.94 0.008 85));
+--mute:light-dark(oklch(0.5 0.012 60),oklch(0.66 0.01 70));
+--line:light-dark(oklch(0.19 0.012 60 / 12%),oklch(0.94 0.008 85 / 13%));
+--soft:light-dark(oklch(0.19 0.012 60 / 5%),oklch(0.94 0.008 85 / 7%));
+--brand:light-dark(oklch(0.5 0.12 155),oklch(0.76 0.15 155));
+--hire:light-dark(oklch(0.56 0.16 50),oklch(0.76 0.16 55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Geist",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding:clamp(16px,4vw,48px) clamp(12px,3vw,48px)}
+.sheet{max-width:820px;margin:0 auto;background:var(--paper);padding:clamp(24px,6vw,64px);border-radius:1rem;box-shadow:0 1px 2px oklch(0 0 0 / 6%),0 24px 60px -24px oklch(0 0 0 / 18%)}
+@supports (corner-shape:squircle){.sheet{border-radius:2.75rem;corner-shape:squircle}}
+h1,h2,p,dl,dd{margin:0}
+.mute{color:var(--mute)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px}
+.who{display:flex;gap:12px;align-items:center}
+.who svg{height:24px;width:auto;flex:none}
+.who b{font-weight:600}
+.status{display:inline-flex;align-items:center;gap:8px;color:var(--mute)}
+.status::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--hire)}
+.hero{padding:clamp(40px,7vw,72px) 0 clamp(28px,4vw,40px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap}
+.hero span{display:block;color:var(--mute);margin-bottom:6px}
+h1{font-size:clamp(36px,7vw,60px);line-height:1;font-weight:600;letter-spacing:-0.04em}
+.dueby strong{display:block;font-size:clamp(20px,2.6vw,24px);font-weight:600;letter-spacing:-0.02em;color:var(--hire)}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.meta div{padding:14px 16px 16px 0}
+.meta div+div{padding-left:16px;border-left:1px solid var(--line)}
+.meta dt{font-size:13.5px;color:var(--mute);margin-bottom:2px}
+.meta dd{font-weight:500}
+section{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:12px 32px;padding:28px 0;border-top:1px solid var(--line)}
+.meta+section{margin-top:40px}
+h2{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;font-size:14.5px}
+.parties b{display:block;font-weight:500;font-size:15px}
+.parties span{display:block;color:var(--mute);font-size:13.5px;margin-bottom:4px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:400;color:var(--mute);font-size:13.5px;padding:0 0 8px;border-bottom:1px solid var(--line)}
+td{padding:14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mute);font-size:13.5px}
+.r{text-align:right;padding-left:16px;white-space:nowrap}
+.totals{margin:16px 0 0 auto;width:min(100%,300px);display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+.totals .r{padding-left:16px}
+.totals span:nth-child(odd){color:var(--mute)}
+.totals .g{border-top:1px solid var(--ink);padding-top:12px;margin-top:6px;font-weight:600;font-size:18px;color:var(--ink)!important}
+.bank{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 24px;font-size:14.5px}
+.bank dt{color:var(--mute)}
+.bank dd{font-weight:500}
+.after{margin-top:16px;font-size:14px;color:var(--mute);max-width:56ch}
+footer{padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.note{max-width:820px;margin:14px auto 0;font-size:13px;color:var(--mute);text-align:center}
+@media(max-width:640px){
+  section{grid-template-columns:minmax(0,1fr)}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .meta div:nth-child(3){padding-left:0;border-left:0}
+  .meta div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .parties{grid-template-columns:minmax(0,1fr)}
+}
+@page{size:A4;margin:12mm 13mm}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff;padding:0;font-size:9pt;line-height:1.5}
+  .sheet{box-shadow:none;padding:0;max-width:none;border-radius:0;background:#fff}
+  .note{display:none}
+  header{font-size:8.6pt}
+  .hero{padding:28pt 0 16pt}
+  h1{font-size:34pt}.dueby strong{font-size:15pt}
+  .meta div{padding:8pt 12pt 9pt 0}.meta div+div{padding-left:12pt}.meta dt{font-size:8pt}
+  .meta+section{margin-top:18pt}
+  section{padding:14pt 0;gap:6pt 20pt;grid-template-columns:7rem minmax(0,1fr)}
+  h2{font-size:9pt}
+  .parties,.bank{font-size:8.8pt}.parties b{font-size:9pt}.parties span,th,td small{font-size:8pt}
+  td{padding:8pt 0}.totals .g{font-size:11pt}.after{font-size:8.4pt}
+  footer{padding-top:10pt;font-size:8pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<article class="sheet">
+  <header>
+    <div class="who">
+      <svg viewBox="0 0 54 45" aria-hidden="true"><path d="M25.088 44.672H15.296V27.2L0 0H10.88L20.48 17.792H20.608L29.824 0H40.384L25.088 27.136V44.672Z" fill="currentColor"/><path transform="translate(13 0)" d="M25.088 44.672H15.296V27.2L0 0H10.88L20.48 17.792H20.608L29.824 0H40.384L25.088 27.136V44.672Z" fill="var(--brand)"/></svg>
+      <b>Yosua Yuwono</b>
+    </div>
+    <span class="status">Awaiting payment</span>
+  </header>
+
+  <div class="hero">
+    <div><span>Amount due</span><h1 id="due">Rp31.000.000</h1></div>
+    <div class="dueby"><span>Due by</span><strong>4 Jan 2027</strong></div>
+  </div>
+
+  <dl class="meta">
+    <div><dt>Invoice</dt><dd>INV-2026-014</dd></div>
+    <div><dt>Issued</dt><dd>21 Dec 2026</dd></div>
+    <div><dt>Proposal</dt><dd>P-2026-07</dd></div>
+    <div><dt>Project</dt><dd>Online store</dd></div>
+  </dl>
+
+  <section>
+    <h2>Parties</h2>
+    <div class="parties">
+      <div><span>Billed to</span><b>Arunika Coffee Roasters</b>Attn. Dewi Lestari<br>Jl. Raya Darmo 120<br>Surabaya 60264</div>
+      <div><span>From</span><b>Yosua Yuwono</b>hello@yosuayuwono.com<br>yosuayuwono.com<br>Surabaya, Indonesia</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Details</h2>
+    <div>
+      <table>
+        <thead><tr><th>Description</th><th class="r">Amount</th></tr></thead>
+        <tbody id="items"></tbody>
+      </table>
+      <div class="totals" id="totals"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How to pay</h2>
+    <div>
+      <dl class="bank">
+        <dt>Bank</dt><dd>BCA</dd>
+        <dt>Account</dt><dd>000 000 0000</dd>
+        <dt>Name</dt><dd>Yosua Yuwono</dd>
+        <dt>Transfer note</dt><dd>INV-2026-014</dd>
+      </dl>
+      <p class="after">Work starts on 4 January once this lands; send the receipt to hello@yosuayuwono.com. Next invoice: 30%, Rp18.600.000, when the design is approved at the end of week 3.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Not registered for VAT; no PPN charged.</span>
+    <span>Thank you for working with me.</span>
+  </footer>
+</article>
+<p class="note">Sample document. The client, address, bank account and figures are made up.</p>
+<script>
+{
+  const rp = n => 'Rp' + n.toLocaleString('id-ID');
+  const contract = 62000000;
+  const items = [['Down payment, 50%', 'First of three payments under proposal <span style="white-space:nowrap">P-2026-07</span>, total Rp62.000.000', 50]];
+  const sub = items.reduce((t, [, , p]) => t + contract * p / 100, 0);
+  document.getElementById('items').innerHTML = items.map(([n, d, p]) =>
+    `<tr><td>${n}<small>${d}</small></td><td class="r">${rp(contract * p / 100)}</td></tr>`).join('');
+  const rows = [['Subtotal', rp(sub)], ['PPN', 'Rp0'], ['Total due', rp(sub)]];
+  document.getElementById('totals').innerHTML = rows.map(([k, v], i) => {
+    const g = i === rows.length - 1 ? 'g' : '';
+    return `<span class="${g}">${k}</span><span class="r ${g}">${v}</span>`;
+  }).join('');
+  document.getElementById('due').textContent = rp(sub);
+}
+</script>
+</body>
+</html>
