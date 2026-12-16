@@ -20,6 +20,9 @@ export const STRIP_HEIGHT = "4.5rem"
 // matches CONTENT_COLUMN (max-w-6xl, px-4 md:px-8), measured against the strip's own width
 const COLUMN_EDGE =
   "max(var(--gutter), calc((100cqw - 72rem) / 2 + var(--gutter)))"
+// the aside's width: 3 of the article grid's 12 columns (gap-x-10) inside that column
+const ASIDE_WIDTH =
+  "calc((min(100cqw, 72rem) - 2 * var(--gutter) - 27.5rem) / 4 + 5rem)"
 const RIGHT_FADE =
   "linear-gradient(to right, #000 calc(100% - 3rem), transparent)"
 
@@ -37,6 +40,7 @@ export function StackStrip({ work }: { work: WorkItem }) {
         style={
           {
             "--edge": COLUMN_EDGE,
+            "--aside-w": ASIDE_WIDTH,
             paddingRight: "var(--edge)",
           } as CSSProperties
         }
@@ -65,7 +69,7 @@ export function StackStrip({ work }: { work: WorkItem }) {
         </Carousel>
 
         {site ? (
-          <span data-intro-visit className="shrink-0">
+          <span data-intro-visit className="shrink-0 lg:w-(--aside-w)">
             <a
               href={site}
               target="_blank"

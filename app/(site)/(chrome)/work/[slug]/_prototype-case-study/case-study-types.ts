@@ -30,7 +30,8 @@ export type CaseStudy = {
   questions: string[]
 }
 
-export type HeroVisual = "elevate-schedule" | "abi-gradient"
+export type HeroVisual =
+  "elevate-schedule" | "abi-gradient" | "terbit-summit" | "morfolabs-glitch"
 
 export type HeroTheme = {
   surface: string
@@ -38,7 +39,12 @@ export type HeroTheme = {
   visual: HeroVisual
 }
 
-export type CaseStudyEntry = { study: CaseStudy; hero: HeroTheme }
+// without a study, the page shows the hero over the work's existing sections
+export type CaseStudyEntry = {
+  hero: HeroTheme
+  contribution: string
+  study?: CaseStudy
+}
 
 export type NavItem = { id: string; label: string; children?: NavItem[] }
 

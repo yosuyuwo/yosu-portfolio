@@ -72,6 +72,7 @@ export function ContactFooter() {
   const { setOpen } = useContactDialog()
   return (
     <footer
+      data-site-footer
       id="contact"
       className={cn(
         "overflow-hidden max-lg:bg-foreground max-lg:text-background max-lg:[--brand:var(--brand-inverse)]",

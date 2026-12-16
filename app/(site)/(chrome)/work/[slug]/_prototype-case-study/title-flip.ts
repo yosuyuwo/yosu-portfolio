@@ -144,5 +144,20 @@ export async function flipTitleTo(
       }
     )
   }
+  if (target.offsetWidth <= 1) return fadeOut(clone)
   await fly(clone, target)
+}
+
+// a screen-reader-only title has no spot to land on
+function fadeOut(clone: HTMLElement): Promise<void> {
+  return new Promise((resolve) => {
+    gsap.to(clone, {
+      opacity: 0,
+      duration: LAND_FADE_S,
+      onComplete: () => {
+        clone.remove()
+        resolve()
+      },
+    })
+  })
 }

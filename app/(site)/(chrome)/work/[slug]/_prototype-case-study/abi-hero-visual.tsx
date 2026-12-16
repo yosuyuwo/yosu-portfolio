@@ -2,22 +2,29 @@
 
 // PROTOTYPE: ABI's hero: a soft blue WebGL gradient after the live site's, with the association's mark drawn in WebGL at the centre.
 
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import gsap from "gsap"
 import { Oswald } from "next/font/google"
 
+import { CONTENT_COLUMN } from "@/app/_lib/page-grid"
 import { cn } from "@/lib/utils"
 
-const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500"] })
+import {
+  createProgram,
+  fitCanvas,
+  isHeroHandoff,
+  prefersReducedMotion,
+  useWebGL,
+} from "./hero-webgl"
+
+const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500", "700"] })
 
 const GRADIENT_SCALE = 0.5
 const LOGO_ASPECT = 823 / 588
-const LOGO_DRAW_S = 1.6
-const LOGO_DELAY_S = 0.25
-
-const VERTEX = `
-attribute vec2 aPos;
-void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
-`
+const BRAND_WORD = "Blockchain"
+const GRADIENT_FADE_S = 1.6
+const GRAIN_ALPHA = 15
+const GRAIN_REFRESH_MS = 2000
 
 // tall blue streaks drifting over near-white, kept clear around the centre where the mark sits
 const GRADIENT_FRAGMENT = `
@@ -70,7 +77,6 @@ precision mediump float;
 uniform vec2 uRes;
 uniform float uReveal;
 
-const float PI = 3.14159265;
 const float OUTER = 0.495;
 const float INNER = 0.303;
 const vec2 BLUE_C = vec2(0.497, 0.5);
@@ -85,10 +91,13 @@ float edgeGap(vec2 p, vec2 c, float width) {
   float outside = max(INNER - d, d - OUTER);
   return step(0.0, outside) * (1.0 - step(width, outside));
 }
-float sweep(vec2 p, vec2 c, float start, float reveal) {
-  float a = atan(p.y - c.y, p.x - c.x);
-  float u = fract((a - start) / (2.0 * PI) + 1.0);
-  return smoothstep(reveal, reveal - 0.02, u);
+// drawn clockwise around the ring, starting from a point on it
+float sweep(vec2 p, vec2 c, vec2 start, float reveal) {
+  if (reveal >= 1.0) return 1.0;
+  vec2 d = p - c;
+  vec2 s = start - c;
+  float t = fract((atan(d.x, d.y) - atan(s.x, s.y)) / 6.28318);
+  return 1.0 - smoothstep(reveal - 0.02, reveal, t);
 }
 float depth(vec2 p, vec2 c) {
   return clamp((length(p - c) - INNER) / (OUTER - INNER), 0.0, 1.0);
@@ -97,8 +106,14 @@ float depth(vec2 p, vec2 c) {
 void main() {
   vec2 p = gl_FragCoord.xy / uRes.y;
   float aa = 1.2 / uRes.y;
-  float blueRing = band(p, BLUE_C, aa) * sweep(p, BLUE_C, -1.9, uReveal * 1.02);
-  float greyRing = band(p, GREY_C, aa) * sweep(p, GREY_C, 1.2, uReveal * 1.1 - 0.08);
+  float mid = (OUTER + INNER) * 0.5;
+  float apart = (GREY_C.x - BLUE_C.x) * 0.5;
+  // the rings cross above and below the midpoint: blue starts from the lower crossing, grey from the upper
+  float rise = sqrt(mid * mid - apart * apart);
+  float blueShown = sweep(p, BLUE_C, vec2(BLUE_C.x + apart, BLUE_C.y - rise), uReveal);
+  float greyShown = sweep(p, GREY_C, vec2(BLUE_C.x + apart, BLUE_C.y + rise), uReveal);
+  float blueRing = band(p, BLUE_C, aa) * blueShown;
+  float greyRing = band(p, GREY_C, aa) * greyShown;
 
   vec3 blue = mix(vec3(0.0, 0.27, 1.0), vec3(0.23, 0.49, 0.88), smoothstep(0.35, 0.75, depth(p, BLUE_C)));
   blue = mix(blue, vec3(0.08, 0.36, 0.62), smoothstep(0.1, -0.5, p.x - BLUE_C.x + p.y - BLUE_C.y) * 0.55);
@@ -107,71 +122,14 @@ void main() {
 
   bool isBlueOnTop = p.y > 0.5;
   float gapWidth = 0.035;
-  if (isBlueOnTop) greyRing *= 1.0 - edgeGap(p, BLUE_C, gapWidth);
-  else blueRing *= 1.0 - edgeGap(p, GREY_C, gapWidth);
+  if (isBlueOnTop) greyRing *= 1.0 - edgeGap(p, BLUE_C, gapWidth) * blueShown;
+  else blueRing *= 1.0 - edgeGap(p, GREY_C, gapWidth) * greyShown;
 
   vec3 col = isBlueOnTop ? mix(grey, blue, blueRing) : mix(blue, grey, greyRing);
   float alpha = max(blueRing, greyRing);
   gl_FragColor = vec4(col * alpha, alpha);
 }
 `
-
-type Program = {
-  gl: WebGLRenderingContext
-  uniform: (name: string) => WebGLUniformLocation | null
-}
-
-function compile(gl: WebGLRenderingContext, type: number, source: string) {
-  const shader = gl.createShader(type)
-  if (!shader) return null
-  gl.shaderSource(shader, source)
-  gl.compileShader(shader)
-  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null
-}
-
-function createProgram(
-  canvas: HTMLCanvasElement,
-  fragment: string,
-  attributes: WebGLContextAttributes
-): Program | null {
-  const gl = canvas.getContext("webgl", attributes)
-  if (!gl) return null
-  const vs = compile(gl, gl.VERTEX_SHADER, VERTEX)
-  const fs = compile(gl, gl.FRAGMENT_SHADER, fragment)
-  const program = gl.createProgram()
-  if (!vs || !fs || !program) return null
-  gl.attachShader(program, vs)
-  gl.attachShader(program, fs)
-  gl.linkProgram(program)
-  gl.useProgram(program)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-    gl.STATIC_DRAW
-  )
-  const pos = gl.getAttribLocation(program, "aPos")
-  gl.enableVertexAttribArray(pos)
-  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
-  return { gl, uniform: (name) => gl.getUniformLocation(program, name) }
-}
-
-function fitCanvas(
-  canvas: HTMLCanvasElement,
-  gl: WebGLRenderingContext,
-  scale: number
-) {
-  const w = Math.max(1, Math.round(canvas.clientWidth * scale))
-  const h = Math.max(1, Math.round(canvas.clientHeight * scale))
-  if (canvas.width === w && canvas.height === h) return
-  canvas.width = w
-  canvas.height = h
-  gl.viewport(0, 0, w, h)
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
 
 function startGradient(canvas: HTMLCanvasElement): (() => void) | null {
   const program = createProgram(canvas, GRADIENT_FRAGMENT, {
@@ -186,6 +144,15 @@ function startGradient(canvas: HTMLCanvasElement): (() => void) | null {
   const startedAt = performance.now()
   let frame = 0
   let isVisible = true
+  // the streaks fade up over the plain surface; a "next project" arrival keeps them as they were
+  const fade =
+    isStill || isHeroHandoff()
+      ? null
+      : gsap.fromTo(
+          canvas,
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: GRADIENT_FADE_S, ease: "power2.out" }
+        )
 
   function draw(now: number) {
     fitCanvas(canvas, gl, GRADIENT_SCALE)
@@ -204,15 +171,15 @@ function startGradient(canvas: HTMLCanvasElement): (() => void) | null {
   frame = requestAnimationFrame(draw)
 
   return () => {
+    fade?.kill()
     cancelAnimationFrame(frame)
     observer.disconnect()
     gl.getExtension("WEBGL_lose_context")?.loseContext()
   }
 }
 
-function easeOutExpo(t: number): number {
-  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)
-}
+// lets the title intro drive the logo's ring wipe; keyed by the logo's host element
+const logoReveals = new WeakMap<HTMLElement, (reveal: number) => void>()
 
 function startLogo(canvas: HTMLCanvasElement): (() => void) | null {
   const program = createProgram(canvas, LOGO_FRAGMENT, {
@@ -224,23 +191,17 @@ function startLogo(canvas: HTMLCanvasElement): (() => void) | null {
   const { gl, uniform } = program
   const uRes = uniform("uRes")
   const uReveal = uniform("uReveal")
-  const isStill = prefersReducedMotion()
-  const startedAt = performance.now()
-  let reveal = isStill ? 1 : 0
+  const host = canvas.parentElement
+  let reveal = Number(host?.dataset.reveal ?? 1)
   let frame = 0
 
-  function draw(now: number) {
-    if (!isStill) {
-      const t = ((now - startedAt) / 1000 - LOGO_DELAY_S) / LOGO_DRAW_S
-      reveal = easeOutExpo(Math.min(1, Math.max(0, t)))
-    }
+  function draw() {
     fitCanvas(canvas, gl, window.devicePixelRatio || 1)
     gl.uniform2f(uRes, canvas.width, canvas.height)
     gl.uniform1f(uReveal, reveal)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-    if (reveal < 1) frame = requestAnimationFrame(draw)
   }
 
   const resize = new ResizeObserver(() => {
@@ -248,64 +209,240 @@ function startLogo(canvas: HTMLCanvasElement): (() => void) | null {
     frame = requestAnimationFrame(draw)
   })
   resize.observe(canvas)
+  if (host)
+    logoReveals.set(host, (value) => {
+      reveal = value
+      draw()
+    })
 
   return () => {
+    if (host) logoReveals.delete(host)
     cancelAnimationFrame(frame)
     resize.disconnect()
     gl.getExtension("WEBGL_lose_context")?.loseContext()
   }
 }
 
-function useWebGL(start: (canvas: HTMLCanvasElement) => (() => void) | null) {
+// the live site's film grain: grey noise redrawn every couple of seconds over the whole hero
+export function AbiGrain() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
-    return start(canvas) ?? undefined
-  }, [start])
-  return canvasRef
-}
+    const ctx = canvas?.getContext("2d")
+    if (!canvas || !ctx) return
+    let image: ImageData | null = null
 
-export function AbiGradient({ className }: { className?: string }) {
-  const canvasRef = useWebGL(startGradient)
+    function resize() {
+      if (!canvas || !ctx) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
+      canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
+      image = ctx.createImageData(canvas.width, canvas.height)
+      draw()
+    }
+
+    function draw() {
+      if (!ctx || !image) return
+      const data = image.data
+      for (let i = 0; i < data.length; i += 4) {
+        const value = Math.random() * 255
+        data[i] = value
+        data[i + 1] = value
+        data[i + 2] = value
+        data[i + 3] = GRAIN_ALPHA
+      }
+      ctx.putImageData(image, 0, 0)
+    }
+
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    const interval = prefersReducedMotion()
+      ? 0
+      : window.setInterval(draw, GRAIN_REFRESH_MS)
+    return () => {
+      observer.disconnect()
+      window.clearInterval(interval)
+    }
+  }, [])
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 size-full"
+    />
+  )
+}
+
+export function AbiGradient({ className }: { className?: string }) {
+  const hostRef = useWebGL(startGradient)
+  return (
+    <div
+      ref={hostRef}
       aria-hidden
       className={cn("size-full bg-[#f7f8fa]", className)}
     />
   )
 }
 
+// the initials gather as "ABI" in the middle, slide into the stacked title, then the words and the mark fill in
+function playTitleIntro(
+  stage: HTMLElement,
+  title: HTMLElement,
+  logo: HTMLElement
+): gsap.core.Timeline {
+  const initials = [...title.querySelectorAll<HTMLElement>("[data-initial]")]
+  const rests = title.querySelectorAll<HTMLElement>("[data-rest]")
+  // measure the settled layout even if an earlier run left the initials offset
+  gsap.set(initials, { x: 0, y: 0, yPercent: 0 })
+  const box = stage.getBoundingClientRect()
+  const rects = initials.map((el) => el.getBoundingClientRect())
+  // each initial carries the title's tracking after it; the last one's would push the row off centre
+  const tracking = parseFloat(getComputedStyle(title).letterSpacing) || 0
+  const rowWidth = rects.reduce((sum, rect) => sum + rect.width, 0) - tracking
+  let left = box.left + (box.width - rowWidth) / 2
+  const offsets = rects.map((rect) => {
+    const offset = {
+      x: left - rect.left,
+      y: box.top + (box.height - rect.height) / 2 - rect.top,
+    }
+    left += rect.width
+    return offset
+  })
+
+  gsap.set(rests, { autoAlpha: 0 })
+  gsap.set(initials, {
+    x: (i) => offsets[i].x,
+    y: (i) => offsets[i].y,
+    autoAlpha: 0,
+  })
+  gsap.set(title, { visibility: "visible" })
+  const wipe = { reveal: 0 }
+
+  return gsap
+    .timeline({ delay: 0.2 })
+    .fromTo(
+      initials,
+      { yPercent: 40 },
+      { autoAlpha: 1, yPercent: 0, duration: 0.6, ease: "power3.out" }
+    )
+    .to(
+      initials,
+      { x: 0, y: 0, duration: 0.9, stagger: 0.06, ease: "power3.inOut" },
+      "+=0.35"
+    )
+    .fromTo(
+      rests,
+      { x: -8 },
+      { autoAlpha: 1, x: 0, duration: 0.6, stagger: 0.12, ease: "power2.out" },
+      "-=0.15"
+    )
+    .to(
+      wipe,
+      {
+        reveal: 1,
+        duration: 1.2,
+        ease: "power2.inOut",
+        onUpdate: () => logoReveals.get(logo)?.(wipe.reveal),
+      },
+      "<"
+    )
+}
+
 export function AbiHeroBody({
   title,
-  subtitle,
   as: Title,
 }: {
   title: string
-  subtitle: string
   as: "h1" | "h2"
 }) {
   const logoRef = useWebGL(startLogo)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const [hasIntro] = useState(() => Title === "h1" && !isHeroHandoff())
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current
+    const heading = titleRef.current
+    const logo = logoRef.current
+    if (!hasIntro || !stage || !heading || !logo) return
+    if (prefersReducedMotion()) {
+      logo.dataset.reveal = "1"
+      logoReveals.get(logo)?.(1)
+      gsap.set(heading, { visibility: "visible" })
+      return
+    }
+    // measured once Oswald is in, or the fallback font's widths set the starting row
+    let tl: gsap.core.Timeline | null = null
+    let isCancelled = false
+    const start = () => {
+      if (!isCancelled) tl = playTitleIntro(stage, heading, logo)
+    }
+    if (document.fonts.status === "loaded") start()
+    else void document.fonts.ready.then(start)
+    return () => {
+      isCancelled = true
+      tl?.kill()
+    }
+  }, [hasIntro, logoRef])
+
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
-      <canvas
-        ref={logoRef}
-        aria-hidden
-        className="w-[clamp(4.5rem,7vw,6rem)]"
-        style={{ aspectRatio: LOGO_ASPECT }}
-      />
-      <Title
-        className={cn(
-          oswald.className,
-          "text-base font-medium tracking-[0.14em] text-[var(--hero-fg)] uppercase md:text-lg"
-        )}
-      >
-        {title}
-      </Title>
-      <p className="max-w-[38ch] text-sm leading-relaxed text-pretty text-[var(--hero-muted)]">
-        {subtitle}
-      </p>
+    <div
+      ref={stageRef}
+      className="absolute inset-0 flex items-center justify-center px-6"
+    >
+      <div className="group flex items-center gap-4">
+        <div
+          ref={logoRef}
+          aria-hidden
+          data-reveal={hasIntro ? 0 : 1}
+          className="w-[clamp(4rem,6vw,5.25rem)] shrink-0"
+          style={{ aspectRatio: LOGO_ASPECT }}
+        />
+        <Title
+          ref={titleRef}
+          // hidden until the intro has placed the initials, so a server render never flashes the settled title
+          style={hasIntro ? { visibility: "hidden" } : undefined}
+          className={cn(
+            oswald.className,
+            "text-left text-base leading-tight font-medium tracking-[0.14em] text-[var(--hero-fg)] uppercase md:text-lg"
+          )}
+        >
+          <BrandedTitle title={title} />
+        </Title>
+      </div>
     </div>
   )
+}
+
+export function AbiHeroLine({ contribution }: { contribution: string }) {
+  return (
+    <p
+      className={cn(
+        CONTENT_COLUMN,
+        oswald.className,
+        "absolute inset-x-0 bottom-6 text-2xl leading-[1.1] font-bold text-balance text-[var(--hero-fg)] uppercase md:bottom-8 md:text-4xl"
+      )}
+    >
+      <span className="block max-w-[40ch]">{contribution}</span>
+    </p>
+  )
+}
+
+function BrandedTitle({ title }: { title: string }) {
+  return title.split(" ").map((word) => (
+    <span
+      key={word}
+      className={cn("block", word === BRAND_WORD && "text-[#0045ff]")}
+    >
+      <span data-initial className="inline-block">
+        {word.charAt(0)}
+      </span>
+      <span data-rest className="inline-block">
+        {/* the intro owns data-rest's opacity, so the hover dim sits on an inner span */}
+        <span className="transition-opacity duration-normal ease-out-expo group-hover:opacity-25">
+          {word.slice(1)}
+        </span>
+      </span>
+    </span>
+  ))
 }

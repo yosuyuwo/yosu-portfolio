@@ -10,6 +10,7 @@ import type { WorkItem } from "@/app/_lib/work-item"
 
 import { HeroBlock } from "./case-study-hero"
 import type { CaseStudyEntry } from "./case-study-types"
+import { beginHeroHandoff } from "./hero-webgl"
 import { beginReplicaHandoff } from "./schedule-replica"
 
 // the case-study hero is the first thing in <main>, so it lands flush at the top
@@ -28,11 +29,12 @@ export function NextCaseStudy({
 
   return (
     // min-h-svh lets the page scroll far enough to park the hero at the top
-    <section ref={sectionRef} className="min-h-svh">
+    <section ref={sectionRef} data-next-project className="min-h-svh">
       <Link
         href={href}
         onNavigate={(event) => {
           beginReplicaHandoff()
+          beginHeroHandoff()
           if (sectionRef.current)
             handOffTo(event, href, sectionRef.current, HERO_SLOT)
         }}

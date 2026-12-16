@@ -13,7 +13,6 @@ import type { WorkItem } from "@/app/_lib/work-item"
 import { cn } from "@/lib/utils"
 
 import type { NavItem } from "./case-study-types"
-import { useNextProjectPreview } from "./next-project-preview"
 import { flipTitleTo } from "./title-flip"
 
 const ACTIVE_LINE = 0.35
@@ -197,14 +196,11 @@ function NextProjectLink({ next }: { next: WorkItem }) {
   const titleRef = useRef<HTMLSpanElement>(null)
   const isBusyRef = useRef(false)
   const href = `/work/${next.slug}`
-  const { preview, handlers, hide } = useNextProjectPreview(next)
 
   return (
     <Link
       href={href}
-      {...handlers}
       onNavigate={(event) => {
-        hide()
         const title = titleRef.current
         const reduce = window.matchMedia(
           "(prefers-reduced-motion: reduce)"
@@ -218,14 +214,13 @@ function NextProjectLink({ next }: { next: WorkItem }) {
       className="group flex flex-col gap-1.5 border-t border-border pt-6"
     >
       <span className="text-sm text-muted-foreground">Next project</span>
-      <span className="flex items-center gap-2 font-serif text-2xl leading-tight tracking-[-0.02em]">
+      <span className="flex items-center gap-2 font-serif text-2xl leading-tight tracking-[-0.02em] transition-colors duration-fast group-hover:text-brand group-focus-visible:text-brand">
         <span ref={titleRef}>{next.title}</span>
         <ArrowRightIcon
           aria-hidden
           className="size-4 transition-transform duration-normal ease-out-expo group-hover:translate-x-1"
         />
       </span>
-      {preview}
     </Link>
   )
 }

@@ -31,7 +31,11 @@ export function NextWork({ work }: { work: WorkItem }) {
 
   return (
     // min-h-svh guarantees the page can scroll far enough to park this at the top
-    <section ref={sectionRef} className={cn(CONTENT_COLUMN, "min-h-svh pb-20")}>
+    <section
+      ref={sectionRef}
+      data-next-project
+      className={cn(CONTENT_COLUMN, "min-h-svh pb-20")}
+    >
       <Link
         href={href}
         onNavigate={(event) => {
