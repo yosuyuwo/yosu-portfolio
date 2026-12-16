@@ -77,6 +77,7 @@ export function LogoMark({ className }: { className?: string }) {
         ref={rightRef}
         data-logo-y="right"
         transform={`translate(${Y_OFFSET} 0)`}
+        className="text-brand"
       >
         <path d={Y_PATH} fill="currentColor" />
       </g>
