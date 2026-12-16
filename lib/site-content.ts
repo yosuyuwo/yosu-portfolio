@@ -677,7 +677,7 @@ export const WORKS = [
     sections: [
       {
         heading: "Overview",
-        body: "Morfolabs is a blockchain consulting and marketing agency in Indonesia. At the owner's request I rebuilt its site, replacing an older WordPress site made by an outsourced team. Solo build, with a CMS the team edits without a developer. I built it with an AI coding workflow, writing a plan and a spec for the animation work before the code.",
+        body: "Morfolabs is a blockchain consulting and marketing agency in Indonesia. The owner asked me to redesign its site, an older WordPress site made by an outsourced team. I designed and built the new one on my own, with a CMS the team can edit without a developer, plus illustrations and motion. I built it with an AI coding workflow, writing a plan and a spec for the animation work before the code.",
         images: [
           {
             src: "/works/morfolabs/hero.webp",
@@ -687,7 +687,7 @@ export const WORKS = [
       },
       {
         heading: "Motion with a purpose",
-        body: '"How we work" is a staircase that scrubs with the scroll, with its own timeline for each screen size so it reads on a phone as well as on a desktop. The hero and the logo marquee move with the scroll, and a three.js grid distortion gives the visuals depth.',
+        body: "The hero and the logo marquee move with the scroll, and a three.js grid distortion gives the visuals depth.",
         images: [
           {
             src: "/works/morfolabs/exchanges.webp",
@@ -716,6 +716,33 @@ export const WORKS = [
           },
         ],
         imageSide: "left",
+      },
+      {
+        heading: "Behind the scenes",
+        figures: [
+          {
+            kind: "decisions",
+            items: [
+              {
+                decision: "Give the team a CMS, not only a redesign",
+                why: "The owner asked for a new look. Morfolabs kept having content to change and add, and on the old WordPress site every change needed a developer, so I added a CMS, along with the illustrations and the motion, without being asked.",
+              },
+              {
+                decision: "Run Payload inside the same Next.js app",
+                why: "One app and one deploy, with the admin living next to the site it edits. I tried Strapi first and dropped it the same day.",
+              },
+              {
+                decision:
+                  "Move the copy into code before moving it into the CMS",
+                why: "Gathering every line into typed files kept the site working during the move. The types became the CMS schemas and the copy became the seed data, so everything moved across in six days.",
+              },
+              {
+                decision: "Drop my own sideways scroll for services",
+                why: "I first built services as a horizontal scroll. The owner pointed out that visitors could only see one service at a time, so I rebuilt it to show most of them in a single scroll. People comparing services need to scan them, not watch them go by.",
+              },
+            ],
+          },
+        ],
       },
       {
         heading: "Screens",
