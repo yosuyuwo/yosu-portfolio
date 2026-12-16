@@ -20,6 +20,8 @@ import {
   tileFaces,
 } from "./wilmots-floor-layout"
 import type { Box, FloorMetrics } from "./wilmots-floor-layout"
+import { isHeroHandoff } from "./hero-webgl"
+import { useFloorIntro } from "./wilmots-intro"
 import { useTileDrag } from "./wilmots-tile-drag"
 
 const nunito = Nunito({ subsets: ["latin"] })
@@ -28,6 +30,7 @@ const FACES = tileFaces()
 const PANEL_TEXT_RATIO = 0.22
 const PANEL_TEXT_MIN_PX = 16
 const PANEL_TEXT_MAX_PX = 28
+const GRID_LINE = "absolute bg-white/[0.18]"
 const TILE_SHELL =
   "relative block size-full rounded-[6px] shadow-[4px_4px_0_0_rgb(0_0_0/0.85)] transition-[outline-color] duration-fast outline-1 outline-offset-4 outline-transparent group-data-dragging:outline-white"
 const TILE_SIDE =
@@ -44,6 +47,8 @@ function useFloorMetrics() {
     if (!floor) return
     const measure = () => {
       const rect = floor.getBoundingClientRect()
+      // a teaser can mount before it has a size; 0 / 0 cells would place everything at NaN
+      if (rect.width === 0 || rect.height === 0) return
       setMetrics(metricsFor(rect.width, rect.height))
       const label = floor
         .closest("[data-hero-block]")
@@ -67,19 +72,28 @@ function useFloorMetrics() {
   return { floorRef, metrics, blockedBox }
 }
 
+// separate lines, not bordered cells, so each one can draw itself in
 function GridLines({ metrics }: { metrics: FloorMetrics }) {
+  const { cols, rows, cell } = metrics
   return (
-    <div
-      className="grid w-full"
-      style={{ gridTemplateColumns: `repeat(${metrics.cols}, minmax(0, 1fr))` }}
-    >
-      {Array.from({ length: metrics.cols * metrics.rows }, (_, i) => (
+    <>
+      {Array.from({ length: cols }, (_, c) => (
         <div
-          key={i}
-          className="aspect-square border-r border-b border-white/[0.18]"
+          key={`column-${c}`}
+          data-grid-column
+          className={cn(GRID_LINE, "top-0 h-full w-px")}
+          style={{ left: (c + 1) * cell - 1 }}
         />
       ))}
-    </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div
+          key={`row-${r}`}
+          data-grid-row
+          className={cn(GRID_LINE, "left-0 h-px w-full")}
+          style={{ top: (r + 1) * cell - 1 }}
+        />
+      ))}
+    </>
   )
 }
 
@@ -157,7 +171,9 @@ function MergedCells({
         background: FLOOR,
       }}
     >
-      {children}
+      <span data-panel-text className="block">
+        {children}
+      </span>
     </p>
   )
 }
@@ -187,6 +203,8 @@ export function WilmotsFloor({
   })
   useLensCursor({ floorRef, cursorRef, draggingRef, isEnabled: hasLens })
   useTileJiggle(tileRefs, hasLens && metrics !== null)
+  const [hasIntro] = useState(() => isPage && !isHeroHandoff())
+  useFloorIntro(floorRef, metrics !== null, hasIntro)
   const tileSize = metrics ? metrics.cell - metrics.pad * 2 : 0
 
   return (
@@ -230,6 +248,13 @@ export function WilmotsFloor({
           ))}
         </div>
       ) : null}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-2 h-1/3"
+        style={{
+          background: `linear-gradient(to bottom, transparent, ${FLOOR})`,
+        }}
+      />
       <Title className="sr-only">{title}</Title>
       {metrics ? (
         <MergedCells metrics={metrics}>{contribution}</MergedCells>
