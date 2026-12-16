@@ -22,6 +22,7 @@ import {
 import { PlainHeroLine } from "./hero-line"
 import { MorfolabsGlitch } from "./morfolabs-hero-visual"
 import { TerbitHeroLine, TerbitSummit } from "./terbit-hero-visual"
+import { WilmotsFloor } from "./wilmots-hero-visual"
 import type { CaseStudyEntry, HeroTheme } from "./case-study-types"
 import { FloatingVideo } from "./floating-video"
 import { ScheduleReplica } from "./schedule-replica"
@@ -178,6 +179,7 @@ export function HeroBlock({
         {hero.visual === "morfolabs-glitch" ? (
           <MorfolabsGlitch {...body} />
         ) : null}
+        {hero.visual === "wilmots-floor" ? <WilmotsFloor {...body} /> : null}
         <div className={cn(CONTENT_COLUMN, "relative z-10 pt-10 md:pt-16")}>
           {label}
         </div>

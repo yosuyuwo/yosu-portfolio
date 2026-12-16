@@ -31,7 +31,11 @@ export type CaseStudy = {
 }
 
 export type HeroVisual =
-  "elevate-schedule" | "abi-gradient" | "terbit-summit" | "morfolabs-glitch"
+  | "elevate-schedule"
+  | "abi-gradient"
+  | "terbit-summit"
+  | "morfolabs-glitch"
+  | "wilmots-floor"
 
 export type HeroTheme = {
   surface: string
