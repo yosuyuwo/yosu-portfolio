@@ -129,6 +129,12 @@
       "skillPath": "skills/personal/obsidian-vault/SKILL.md",
       "computedHash": "ec292662f7a32b95ca613fd3b1b0dbb7d1b4a9f14ad9ea1e643e37dc8bf96b48"
     },
+    "pr": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/pr/SKILL.md",
+      "computedHash": ""
+    },
     "prototype": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -158,6 +164,12 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
       "computedHash": "5127932cde6739311115d4b5fc21ba8a156fd4a9fdf24691b0c7f45ffa0000b4"
+    },
+    "retro": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/retro/SKILL.md",
+      "computedHash": ""
     },
     "scaffold-exercises": {
       "source": "mattpocock/skills",
@@ -198,7 +210,7 @@
     "to-questionnaire": {
       "source": "mattpocock/skills",
       "sourceType": "github",
-      "skillPath": "skills/in-progress/to-questionnaire/SKILL.md",
+      "skillPath": "skills/productivity/to-questionnaire/SKILL.md",
       "computedHash": "849d628c8b05d7f85f7e397131a86a09332044c040ee4f78327b2fc2436e444f"
     },
     "to-spec": {
@@ -225,6 +237,12 @@
       "skillPath": "skills/deprecated/ubiquitous-language/SKILL.md",
       "computedHash": "a68444b0a4d53d0e7bc785adb7cbf776f0758cc68f13a21e57f379bebda81bc1"
     },
+    "wait-what": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/wait-what/SKILL.md",
+      "computedHash": ""
+    },
     "wayfinder": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -234,7 +252,7 @@
     "wizard": {
       "source": "mattpocock/skills",
       "sourceType": "github",
-      "skillPath": "skills/in-progress/wizard/SKILL.md",
+      "skillPath": "skills/engineering/wizard/SKILL.md",
       "computedHash": "98d52890657632efa031367d125477b1d124848db799ec25e3a9823dea4d5b49"
     },
     "writing-beats": {
@@ -243,17 +261,17 @@
       "skillPath": "skills/in-progress/writing-beats/SKILL.md",
       "computedHash": "403fb2de09bdb4104ec9bcc67e29f3e807882d037c200319d175f36a0e8e01d7"
     },
+    "writing-for-agents": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "computedHash": ""
+    },
     "writing-fragments": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/in-progress/writing-fragments/SKILL.md",
       "computedHash": "c03f9007fed90d4ecdda5322ece1710fcb9ea6a09c786a8cd9a4066d657db00d"
-    },
-    "writing-great-skills": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/writing-great-skills/SKILL.md",
-      "computedHash": "5cdefedb22f2d2a5a5ac1a068053700d9a7f36f232511f2ca288f47b60cf67d4"
     },
     "writing-shape": {
       "source": "mattpocock/skills",

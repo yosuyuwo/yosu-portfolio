@@ -26,7 +26,7 @@ Skip a question only when the answer is already settled elsewhere (an existing b
 
 ## Maintaining docs/ux/brief.md
 
-Create it lazily, on the first item resolved. Update it inline as each item resolves — don't batch to the end, the same discipline `domain-modeling` applies to `CONTEXT.md`. The grill may run in Bahasa Indonesia; write the brief in English regardless (`docs/agents/language.md`).
+Create it lazily, on the first item resolved. Update it inline as each item resolves — don't batch to the end, the same discipline `domain-modeling` applies to `GLOSSARY.md`. The grill may run in Bahasa Indonesia; write the brief in English regardless (`docs/agents/language.md`).
 
 One file per project by default. Split a second `docs/ux/<module>-brief.md` only when a module's target market is genuinely different from the rest — otherwise everything lives in the one file.
 

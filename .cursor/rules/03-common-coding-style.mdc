@@ -84,7 +84,7 @@ Only add a comment when it captures something the code itself cannot:
 Never add a comment that:
 
 - Restates **what** the code already says
-- Duplicates something already covered in `CONTEXT.md`, an ADR, or another doc — link the doc instead
+- Duplicates something already covered in `GLOSSARY.md`, an ADR, or another doc — link the doc instead
 - References the current task, ticket, or PR
 - Is a multi-line block or paragraph explaining a function
 

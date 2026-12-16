@@ -76,7 +76,7 @@ Only add a comment when it captures something the code itself cannot:
 Never add a comment that:
 
 - Restates **what** the code already says (`// increment counter` above `counter++`)
-- Duplicates something already covered in `ARCHITECTURE.md`, `CONTEXT.md`, an ADR, or a docstring elsewhere — link/reference the doc if context is genuinely needed, don't re-explain it inline
+- Duplicates something already covered in `ARCHITECTURE.md`, `GLOSSARY.md`, an ADR, or a docstring elsewhere — link/reference the doc if context is genuinely needed, don't re-explain it inline
 - References the current task, ticket, or PR (`// fix for issue #123`, `// added for the quotation flow`) — this belongs in the commit message/PR description, not the file, and rots as the code evolves
 - Is a multi-line block or paragraph explaining a function. If a function needs a paragraph to explain itself, the function is doing too much — split it or rename it instead of writing around the problem with a comment.
 
