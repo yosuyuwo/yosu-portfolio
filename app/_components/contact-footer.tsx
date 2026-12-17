@@ -1,5 +1,7 @@
 "use client"
 
+import { usePathname } from "next/navigation"
+
 import { useContactDialog } from "@/app/_hooks/use-contact-dialog"
 import {
   CONTACT_EMAIL,
@@ -10,11 +12,13 @@ import {
 import { cn } from "@/lib/utils"
 
 import { CONTACT_CTA, INTRO, SECTIONS } from "@/app/_lib/copy"
+import { workSlugFromPath } from "@/app/_lib/nav"
 import { CONTENT_COLUMN, CONTENT_GRID, RAIL_GRID } from "@/app/_lib/page-grid"
 import { ContactDialog } from "./contact-dialog"
 import { FooterWordmark } from "./footer-wordmark"
 import { LocalTime } from "./local-time"
 import { SectionLabel } from "./section-label"
+import { ThemeToggle } from "./theme-toggle"
 
 const META_CLASS = "font-mono text-[11px] tracking-[0.12em] uppercase"
 const MUTED_CLASS = "text-muted-foreground max-lg:text-background/60"
@@ -68,6 +72,26 @@ function MobileMeta() {
   )
 }
 
+// work pages hide the sidebar and its theme toggle, so the footer carries it there
+function FooterLabel() {
+  const isWorkPage = workSlugFromPath(usePathname()) !== null
+  const className = "max-lg:text-background/60 md:col-span-3"
+
+  if (!isWorkPage)
+    return <SectionLabel {...SECTIONS.contact} className={className} />
+
+  return (
+    <ThemeToggle
+      className={cn(
+        "self-start justify-self-start text-muted-foreground",
+        META_CLASS,
+        LINK_CLASS,
+        className
+      )}
+    />
+  )
+}
+
 export function ContactFooter() {
   const { setOpen } = useContactDialog()
   return (
@@ -97,10 +121,7 @@ export function ContactFooter() {
             "gap-y-8 lg:border-t lg:border-border lg:pt-20"
           )}
         >
-          <SectionLabel
-            {...SECTIONS.contact}
-            className="max-lg:text-background/60 md:col-span-3"
-          />
+          <FooterLabel />
           <div className="grid gap-6 md:col-span-9 md:grid-cols-9">
             <p
               className={cn(
