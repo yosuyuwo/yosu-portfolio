@@ -33,7 +33,7 @@ export function usePageTransition() {
 
   return {
     fadeTo: (event: NavigateEvent, href: string) =>
-      intercept(event, href, leavePage),
+      intercept(event, href, () => leavePage(href)),
     handOffTo: (
       event: NavigateEvent,
       href: string,

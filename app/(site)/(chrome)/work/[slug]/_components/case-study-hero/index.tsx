@@ -29,6 +29,11 @@ import type { CaseStudyEntry, HeroTheme } from "../../_types/case-study"
 import { FloatingVideo } from "./_components/floating-video"
 import { ScheduleReplica } from "../schedule-replica"
 import { StackStrip } from "./_components/stack-strip"
+import {
+  BackdropInContext,
+  useBackdropEnter,
+} from "./_hooks/use-backdrop-enter"
+import { useOverlayDone } from "./_hooks/use-hero-enter"
 
 const EDGE_FADE =
   "linear-gradient(to bottom, transparent, #000 9rem, #000 calc(100% - 10rem), transparent)"
@@ -214,6 +219,8 @@ export function CaseStudyHero({
   next: WorkItem
 }) {
   const headerRef = useRef<HTMLElement>(null)
+  const introRef = useRef<gsap.core.Timeline | null>(null)
+  const isBackdropIn = useBackdropEnter(headerRef, useOverlayDone())
 
   useLayoutEffect(() => {
     const header = headerRef.current
@@ -221,8 +228,8 @@ export function CaseStudyHero({
     const pick = (attr: string) => header.querySelectorAll(`[${attr}]`)
     const mm = gsap.matchMedia()
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap
-        .timeline({ delay: 0.15, defaults: { ease: "expo.out" } })
+      introRef.current = gsap
+        .timeline({ paused: true, delay: 0.15, defaults: { ease: "expo.out" } })
         .from(pick("data-intro-back"), { x: -12, autoAlpha: 0, duration: 0.9 })
         .from(
           pick("data-intro-stack"),
@@ -235,14 +242,23 @@ export function CaseStudyHero({
           0.25
         )
     })
-    return () => mm.revert()
+    return () => {
+      introRef.current = null
+      mm.revert()
+    }
   }, [])
 
+  useLayoutEffect(() => {
+    if (isBackdropIn) introRef.current?.play()
+  }, [isBackdropIn])
+
   return (
-    <header ref={headerRef}>
-      <HeroBlock work={work} entry={entry} mode="page" />
-      <StackStrip work={work} />
-      <FloatingVideo work={work} next={next} />
-    </header>
+    <BackdropInContext value={isBackdropIn}>
+      <header ref={headerRef}>
+        <HeroBlock work={work} entry={entry} mode="page" />
+        <StackStrip work={work} />
+        <FloatingVideo work={work} next={next} />
+      </header>
+    </BackdropInContext>
   )
 }

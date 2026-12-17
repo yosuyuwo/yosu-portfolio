@@ -12,6 +12,8 @@ import type { WorkItem } from "@/app/_lib/work-item"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
+import { useBackdropIn } from "../_hooks/use-backdrop-enter"
+
 const PEEK_PX = 4
 const CLICK_SLOP_PX = 4
 const RESTORE_RATIO = 0.75
@@ -273,10 +275,13 @@ export function FloatingVideo({
     slideTo(isTucked ? tuckedX(el) : 0)
   }, [isTucked])
 
+  const isBackdropIn = useBackdropIn()
+
+  // the observer counts the hero's entrance clip, so it waits until the hero is fully in
   useEffect(() => {
     const el = showRef.current
     const hero = document.querySelector("[data-case-hero]")
-    if (!el || !hero) return
+    if (!el || !hero || !isBackdropIn) return
     const footer = document.querySelector("[data-site-footer]")
     const hiding = { byHero: true, byFooter: false }
     gsap.set(el, { autoAlpha: 0, y: 24 })
@@ -326,7 +331,7 @@ export function FloatingVideo({
       window.removeEventListener("scroll", handleScroll)
       window.removeEventListener("resize", handleScroll)
     }
-  }, [])
+  }, [isBackdropIn])
 
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
     const el = wrapRef.current
@@ -389,7 +394,7 @@ export function FloatingVideo({
               }
             : {})}
           className={cn(
-            "relative",
+            "invisible relative opacity-0",
             isExpanded &&
               "pointer-events-auto w-[min(92vw,90rem,calc(88dvh*16/9))]"
           )}

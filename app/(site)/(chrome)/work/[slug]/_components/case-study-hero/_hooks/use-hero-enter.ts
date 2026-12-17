@@ -8,6 +8,7 @@ import type { RefObject } from "react"
 import { INTRO_DONE_EVENT, isIntroPending } from "@/app/_lib/intro-visit"
 
 import { isHeroHandoff } from "../../../_lib/hero-webgl"
+import { useBackdropIn } from "./use-backdrop-enter"
 
 const TEASER_VISIBLE_RATIO = 0.15
 
@@ -26,6 +27,14 @@ export type HeroEnter<T extends HTMLElement> = {
   isEntering: boolean
 }
 
+export function useOverlayDone(): boolean {
+  return useSyncExternalStore(
+    subscribeToOverlay,
+    isOverlayLifted,
+    isOverlayPendingOnServer
+  )
+}
+
 // pass a ref the hero already holds, or attach the returned one to any element inside the hero
 export function useHeroEnter<T extends HTMLElement>(
   isPage: boolean,
@@ -35,11 +44,8 @@ export function useHeroEnter<T extends HTMLElement>(
   const ref = existingRef ?? ownRef
   const [hasIntro] = useState(() => !isPage || !isHeroHandoff())
   const [isTeaserVisible, setIsTeaserVisible] = useState(false)
-  const isOverlayDone = useSyncExternalStore(
-    subscribeToOverlay,
-    isOverlayLifted,
-    isOverlayPendingOnServer
-  )
+  const isOverlayDone = useOverlayDone()
+  const isBackdropIn = useBackdropIn()
 
   useEffect(() => {
     const target = ref.current?.closest("[data-hero-block]") ?? ref.current
@@ -59,6 +65,6 @@ export function useHeroEnter<T extends HTMLElement>(
   return {
     ref,
     hasIntro,
-    isEntering: isPage ? isOverlayDone : isTeaserVisible,
+    isEntering: isPage ? isOverlayDone && isBackdropIn : isTeaserVisible,
   }
 }
