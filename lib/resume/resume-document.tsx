@@ -168,7 +168,7 @@ function projectEntries(): ProjectEntry[] {
       title: work.title,
       year: work.year,
       role: work.role,
-      link: work.liveSite.href,
+      link: "liveSite" in work ? work.liveSite.href : undefined,
       summary: work.summary,
       stack: work.stack,
     },

@@ -799,6 +799,102 @@ export const WORKS = [
     ],
   },
   {
+    id: "99999999-9999-4999-8999-999999999999",
+    slug: "rallyr",
+    title: "Rallyr",
+    summary:
+      "Quest platform where web3 communities reward members for taking part, and pay them in a way that can be verified. Front end and UI/UX, through Morfolabs. Shown as a replica under NDA.",
+    coverPath: "/works/rallyr/cover-list.webp",
+    coverVideoPath: "/works/rallyr/cover-loop.webm",
+    publishedAt: "2025-12-15",
+    sections: [
+      {
+        heading: "Overview",
+        body: "Rallyr is a quest platform for web3 communities. A community runs missions, sets of social and on-chain tasks; each submission is checked or queued for review, and winners are paid real tokens from an escrow pool. Through Morfolabs, I planned the front end, owned the UI/UX and built the member app, twice, over more than two years. What you see is a replica, not the real product: the work is under NDA, so the name Rallyr, the logo, colours and copy are all changed, and every screen is redrawn with invented data.",
+        images: [
+          {
+            src: "/works/rallyr/mission-cards.webp",
+            alt: "Three Rallyr mission cards with the prize, XP, number of steps and the community running each, redrawn with invented data under NDA",
+          },
+        ],
+      },
+      {
+        heading: "Communities, not campaigns",
+        body: "Before we built anything, I went through QuestN and Galxe, the platforms communities already used, and told the team what to take and what to do differently. We kept missions as sets of tasks, XP and leaderboards. Galxe is built around one-off campaigns; I pointed that out, and together we put the community first instead, so each one has its own page with its members, leaderboard and missions. Prizes became real tokens rather than points or raffles.",
+        images: [
+          {
+            src: "/works/rallyr/community-cards.webp",
+            alt: "Three Rallyr community cards with members and missions, redrawn with invented data under NDA",
+          },
+        ],
+        imageSide: "left",
+      },
+      {
+        heading: "A payout people can follow",
+        body: "Paying winners from the escrow pool takes more than one wallet signature, and the community admins doing it were often new to crypto. I split the payout and the claim into numbered steps that show where you are and what comes next, with a way to reconnect, with the same wallet or another, if it drops halfway. I came to the project with no web3 experience, and this is the part I'm proudest of.",
+        images: [
+          {
+            src: "/works/rallyr/mission-prizes.webp",
+            alt: "A Rallyr mission's prize panel with spots left, the token prize and XP, redrawn with invented data under NDA",
+          },
+        ],
+      },
+      {
+        heading: "A small team, one way of building",
+        body: "I planned the build and owned the UI/UX. A Morfolabs backend engineer built the API; two outsourced developers built parts of the integration and admin under my plan and review. When the owner wanted a new look, the team rebuilt the app on current libraries, and I designed the second version straight in code. The owner kept every implementation we shipped.",
+        images: [
+          {
+            src: "/works/rallyr/mission-steps.webp",
+            alt: "A Rallyr mission with its five steps and the XP each one earns, redrawn with invented data under NDA",
+          },
+        ],
+        imageSide: "left",
+      },
+      {
+        heading: "Behind the scenes",
+        figures: [
+          {
+            kind: "decisions",
+            items: [
+              {
+                decision: "Let the session cookie decide who is signed in",
+                why: "In the second version the wallet reconnects a moment after the page loads, and the old rule signed people out whenever it found a session but no wallet yet. I made the server's cookie the only source of truth and let the wallet catch up, which ended the sign-outs on reload.",
+              },
+              {
+                decision: "Ask the API to say which field an error belongs to",
+                why: "I agreed a fixed list of error causes with the backend engineer and proposed that each error also name its field. The layer between the app and the API maps them onto the form, so an error shows under the right input on every screen, whoever built it.",
+              },
+              {
+                decision:
+                  "One template, and small written-out tasks for outsourced developers",
+                why: "I built a shared template with a code style guide and snippets, and handed out small pieces of work with the steps written down. With little left to invent, mistakes dropped and review could focus on the logic.",
+              },
+              {
+                decision: "Speed first, even with less rendered on the server",
+                why: "Pages froze on navigation while the server waited on the API before rendering. I timed it over repeated refreshes, then dropped the server prefetches on those pages and accepted less server-rendered content.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        heading: "What I'd do differently",
+        body: "I built features and left most of the testing to others, and the front end has no tests of its own; I'd test my own work. And we never recorded how many communities and members used it, so I can't show the outcome in numbers.",
+      },
+    ],
+    role: "Frontend, Product, Design",
+    year: 2025,
+    stack: [
+      "Next.js",
+      "tRPC",
+      "TanStack Query",
+      "Mantine",
+      "Zod",
+      "wagmi",
+      "Reown",
+    ],
+  },
+  {
     id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     slug: "abi",
     title: "Asosiasi Blockchain Indonesia",

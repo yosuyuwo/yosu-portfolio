@@ -338,11 +338,15 @@ function factsFor(slug: string): Fact[] {
     { label: "Role", value: item.role },
     { label: "Year", value: String(item.year) },
     { label: "Stack", value: item.stack.join(", ") },
-    {
-      label: "Live",
-      value: displayUrl(item.liveSite.href),
-      href: item.liveSite.href,
-    },
+    ...("liveSite" in item
+      ? [
+          {
+            label: "Live",
+            value: displayUrl(item.liveSite.href),
+            href: item.liveSite.href,
+          },
+        ]
+      : []),
   ]
   const github = (item as { github?: { href: string } }).github
   if (github) {
@@ -414,7 +418,10 @@ const PROJECTS: readonly ProjectPage[] = [
     ],
     facts: factsFor("elevate"),
     field: "#d9d6d0",
-    main: { src: "/works/elevate/schedule.webp", chip: "Timetable with filters" },
+    main: {
+      src: "/works/elevate/schedule.webp",
+      chip: "Timetable with filters",
+    },
     inset: {
       src: "/works/elevate/package-checkout.webp",
       chip: "Package checkout",
@@ -431,7 +438,10 @@ const PROJECTS: readonly ProjectPage[] = [
     ],
     facts: factsFor("abi"),
     field: "#d5e1fb",
-    main: { src: "/works/abi/hero.webp", chip: "Landing site with a WebGL gradient" },
+    main: {
+      src: "/works/abi/hero.webp",
+      chip: "Landing site with a WebGL gradient",
+    },
     inset: { src: "/works/abi/boards.webp", chip: "Boards and councils" },
   },
   {
@@ -468,7 +478,10 @@ function ProjectPageView({
   const insetLeft = MARGIN + SHOT_WIDTH + SHOT_GAP
 
   return (
-    <Page size={PAGE} style={{ ...styles.page, backgroundColor: project.field }}>
+    <Page
+      size={PAGE}
+      style={{ ...styles.page, backgroundColor: project.field }}
+    >
       <RunningHeader />
 
       <Text style={styles.projectTitle}>{project.title}</Text>
@@ -616,9 +629,7 @@ function ClosingPage() {
         <Text style={styles.closingNote}>{NDA_NOTE}</Text>
       </View>
 
-      <View
-        style={{ position: "absolute", top: 66, left: 500, right: MARGIN }}
-      >
+      <View style={{ position: "absolute", top: 66, left: 500, right: MARGIN }}>
         <Text style={styles.toolsTitle}>Tools I reach for</Text>
         {groups.map((group) => (
           <View key={group.id} style={styles.skillRow}>
@@ -689,7 +700,9 @@ async function main() {
     </Document>,
     OUTPUT_FILE
   )
-  console.log(`Portfolio written to ${path.relative(process.cwd(), OUTPUT_FILE)}`)
+  console.log(
+    `Portfolio written to ${path.relative(process.cwd(), OUTPUT_FILE)}`
+  )
 }
 
 main().catch((error: unknown) => {
