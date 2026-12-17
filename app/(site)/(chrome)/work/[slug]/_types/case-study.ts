@@ -9,6 +9,8 @@ export type CaseStudyDecision = {
   body: string[]
   figure?: CaseStudyFigure
   steps?: CaseStudyStep[]
+  // the how is left out of the page on purpose; visitors ask for it instead
+  ask?: string
 }
 
 export type CaseStudyFact = { label: string; value: string }

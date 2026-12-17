@@ -478,6 +478,14 @@ export const WORKS = [
                 why: "A customer knows the day they need the dress, not the logistics around it. Working everything else out from that one date keeps booking simple for them and leaves a single rule to keep right across the system.",
               },
               {
+                decision: "Show a design first, then its size and copy",
+                why: "The business kept one row for every physical garment, so the catalogue would have repeated a dress once per copy in stock. Customers choose a design, then its size and copy, and moving the data across also gave the catalogue its filters.",
+              },
+              {
+                decision: "Let the team compose the homepage themselves",
+                why: "A rental shop changes its front window often: a new collection, a season, a promotion. The team rearranges the homepage, layout included, without needing a developer.",
+              },
+              {
                 decision: "Set an elegant visual direction",
                 why: "I chose elegance for the store and looked to fashion houses for how to carry it. Kindred of Ireland shaped the story-led sections and the product grid. Brunello Cucinelli's earlier, minimal shop set the restraint: generous whitespace and a quiet header and navigation.",
               },
@@ -857,8 +865,8 @@ export const WORKS = [
             kind: "decisions",
             items: [
               {
-                decision: "Let the session cookie decide who is signed in",
-                why: "In the second version the wallet reconnects a moment after the page loads, and the old rule signed people out whenever it found a session but no wallet yet. I made the server's cookie the only source of truth and let the wallet catch up, which ended the sign-outs on reload.",
+                decision: "Keep members signed in when the page reloads",
+                why: "In the second version people kept getting signed out on reload, and several smaller fixes didn't hold. Changing what decides who is signed in ended it; it was the hardest problem of the rebuild.",
               },
               {
                 decision: "Ask the API to say which field an error belongs to",
@@ -1078,7 +1086,7 @@ export const WORKS = [
       },
       {
         heading: "Phones first",
-        body: "Timetable filters live in the URL, so a filtered view can be shared, sign-in slides up as a sheet on phones, and smooth scrolling switches off on small screens. Halfway through the build I moved all data fetching onto tRPC in a single day, token handling included, so every screen talks to the API the same way.",
+        body: "Timetable filters live in the URL, so a filtered view can be shared, sign-in slides up as a sheet on phones, and smooth scrolling switches off on small screens. Halfway through the build I moved all data fetching onto tRPC in a single day, which ended a sign-in bug weeks of fixes hadn't.",
         images: [
           {
             src: "/works/elevate/classes.webp",

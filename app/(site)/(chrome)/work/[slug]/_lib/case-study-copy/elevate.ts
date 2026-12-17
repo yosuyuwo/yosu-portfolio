@@ -108,9 +108,9 @@ export const ELEVATE_CASE_STUDY: CaseStudy = {
       heading: "Replacing the data layer halfway through",
       body: [
         "Sign-in kept dropping between staging and production, mostly on phones. Weeks of cookie and middleware changes, including a console on the device just to read the logs, never pinned down the cause. Meanwhile, calling the API straight from the browser was slowing down every new screen.",
-        "Rather than keep chasing the bug, I replaced the layer. In one day all data fetching moved to tRPC, with the sign-in token handled only on the server. The change touched 152 files and went to production the same day.",
-        "Since then every screen talks to the API the same way: inputs checked with Zod, responses mapped into the app's own shapes, and API errors turned into messages on the right form field. The cost is that I never learned what the original bug was.",
+        "Rather than keep chasing the bug, I replaced the layer. The change touched 152 files, took one day and went to production the same day, and the sign-outs stopped. The cost is that I never learned what the original bug was.",
       ],
+      ask: "How did you replace Elevate's data layer in a single day?",
       figure: {
         src: "/works/elevate/classes.webp",
         alt: "Elevate Former classes page with search, level and category filters",

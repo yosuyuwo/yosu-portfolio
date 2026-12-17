@@ -82,14 +82,13 @@ export const GAIANA_CASE_STUDY: CaseStudy = {
       heading: "Choose a design first, then the size and copy",
       body: [
         "The business kept one row for every physical garment. Shown as it was, the catalogue would repeat the same dress once for every copy in stock.",
-        "I put a product above its garments, so customers choose a design first and its size and copy after. To get there, I built an Excel template the owners used to regroup their own data, listing brands and attributes as they went.",
-        "Those brands and attributes became the catalogue's filters, so moving the data in also built the way customers search it.",
+        "I put a product above its garments, so customers choose a design first and its size and copy after, and the move also gave the catalogue its filters.",
       ],
+      ask: "How did you turn Gaiana's garment records into products and filters?",
       figure: {
         src: "/works/gaiana/filters.webp",
         alt: "Gaiana catalogue with the filter panel open on brand, size, colour and occasion",
-        caption:
-          "The catalogue's filters, built from the data the owners regrouped.",
+        caption: "The catalogue, one card per design, with its filters open.",
       },
     },
     {
@@ -108,8 +107,9 @@ export const GAIANA_CASE_STUDY: CaseStudy = {
       heading: "A homepage the team composes themselves",
       body: [
         "A shop like this changes its front window often: a new collection, a season, a promotion. With a fixed layout, each of those would need a developer.",
-        "So staff build the homepage from sections they add, remove and reorder, with one hero banner or several. They change the layout, not only the words in it.",
+        "So the team composes the homepage themselves, layout included, without a developer.",
       ],
+      ask: "How does Gaiana's team compose its own homepage?",
       figure: {
         src: "/works/gaiana/home.webp",
         alt: "Gaiana home page with a full-bleed editorial hero above product rails",

@@ -60,11 +60,9 @@ function useFloorMetrics() {
         label && row
           ? {
               left: row.left - rect.left + label.offsetLeft,
-              right:
-                row.left - rect.left + label.offsetLeft + LABEL_RESERVE_PX,
+              right: row.left - rect.left + label.offsetLeft + LABEL_RESERVE_PX,
               top: row.top - rect.top + label.offsetTop,
-              bottom:
-                row.top - rect.top + label.offsetTop + label.offsetHeight,
+              bottom: row.top - rect.top + label.offsetTop + label.offsetHeight,
             }
           : null
       )

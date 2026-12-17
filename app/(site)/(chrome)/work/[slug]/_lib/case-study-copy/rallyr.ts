@@ -89,13 +89,13 @@ export const RALLYR_CASE_STUDY: CaseStudy = {
     },
     {
       id: "cookie-session",
-      navLabel: "One sign-in truth",
-      heading:
-        "Let the session cookie, not the wallet, decide who is signed in",
+      navLabel: "Staying signed in",
+      heading: "Keep members signed in when the page reloads",
       body: [
-        "In the second version, people kept getting signed out when they reloaded. The wallet reconnects a moment after the page loads, and the old rule signed out anyone with a session but no wallet yet.",
-        "After several smaller fixes, I made the server's cookie the only source of truth: the page knows who is signed in before it renders, and the wallet catches up. It was the hardest problem of the rebuild.",
+        "In the second version, people kept getting signed out when they reloaded. Several smaller fixes didn't hold.",
+        "The fix that did was changing what decides who is signed in, and the sign-outs on reload ended. It was the hardest problem of the rebuild.",
       ],
+      ask: "What finally kept Rallyr members signed in on reload?",
     },
     {
       id: "errors-with-fields",

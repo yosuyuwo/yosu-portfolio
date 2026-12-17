@@ -14,6 +14,7 @@ import type {
   CaseStudyFigure,
   CaseStudyStep,
 } from "../../../_types/case-study"
+import { AskHow } from "./ask-how"
 
 const PROSE =
   "flex max-w-[65ch] flex-col gap-7 text-[1.0625rem] leading-[1.75] tracking-[-0.01em] text-pretty text-foreground/80 md:text-lg"
@@ -185,6 +186,7 @@ export function DecisionsBlock({
               >
                 <h3 className={H3}>{d.heading}</h3>
                 <Prose paragraphs={d.body} />
+                {d.ask ? <AskHow question={d.ask} /> : null}
                 {d.steps ? (
                   <div className="mt-6">
                     <Steps steps={d.steps} />
