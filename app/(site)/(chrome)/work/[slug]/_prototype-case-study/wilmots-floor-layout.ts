@@ -141,14 +141,14 @@ export function placeTiles(
   metrics: FloorMetrics,
   isBlocked: (cell: Cell) => boolean
 ): Cell[] {
-  const free = Array.from(
+  const cells = Array.from(
     { length: metrics.cols * metrics.tileRows },
     (_, i) => ({ col: i % metrics.cols, row: Math.floor(i / metrics.cols) })
-  ).filter((cell) => !isBlocked(cell))
-  return shuffled(free, metrics.cols * 7919 + metrics.tileRows).slice(
-    0,
-    TILE_COUNT
   )
+  // shuffle before filtering, so a slightly different blocked set moves at most the tiles it covers
+  return shuffled(cells, metrics.cols * 7919 + metrics.tileRows)
+    .filter((cell) => !isBlocked(cell))
+    .slice(0, TILE_COUNT)
 }
 
 export function tileFaces(): { src: string; name: string }[] {

@@ -30,6 +30,7 @@ const FACES = tileFaces()
 const PANEL_TEXT_RATIO = 0.22
 const PANEL_TEXT_MIN_PX = 16
 const PANEL_TEXT_MAX_PX = 28
+const LABEL_RESERVE_PX = 160
 const GRID_LINE = "absolute bg-white/[0.18]"
 const TILE_SHELL =
   "relative block size-full rounded-[6px] shadow-[4px_4px_0_0_rgb(0_0_0/0.85)] transition-[outline-color] duration-fast outline-1 outline-offset-4 outline-transparent group-data-dragging:outline-white"
@@ -52,15 +53,18 @@ function useFloorMetrics() {
       setMetrics(metricsFor(rect.width, rect.height))
       const label = floor
         .closest("[data-hero-block]")
-        ?.querySelector("[data-intro-back], [data-handoff-fade]")
-        ?.getBoundingClientRect()
+        ?.querySelector<HTMLElement>("[data-intro-back], [data-handoff-fade]")
+      const row = label?.parentElement?.getBoundingClientRect()
+      // offsets skip the label's entrance slide, and a fixed width covers both "Back to home" and "Next project", so page and teaser block the same cells
       setBlockedBox(
-        label
+        label && row
           ? {
-              left: label.left - rect.left,
-              right: label.right - rect.left,
-              top: label.top - rect.top,
-              bottom: label.bottom - rect.top,
+              left: row.left - rect.left + label.offsetLeft,
+              right:
+                row.left - rect.left + label.offsetLeft + LABEL_RESERVE_PX,
+              top: row.top - rect.top + label.offsetTop,
+              bottom:
+                row.top - rect.top + label.offsetTop + label.offsetHeight,
             }
           : null
       )
