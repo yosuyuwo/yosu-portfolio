@@ -20,7 +20,7 @@ import {
   tileFaces,
 } from "./wilmots-floor-layout"
 import type { Box, FloorMetrics } from "./wilmots-floor-layout"
-import { isHeroHandoff } from "./hero-webgl"
+import { useHeroEnter } from "./hero-enter"
 import { useFloorIntro } from "./wilmots-intro"
 import { useTileDrag } from "./wilmots-tile-drag"
 
@@ -203,8 +203,8 @@ export function WilmotsFloor({
   })
   useLensCursor({ floorRef, cursorRef, draggingRef, isEnabled: hasLens })
   useTileJiggle(tileRefs, hasLens && metrics !== null)
-  const [hasIntro] = useState(() => isPage && !isHeroHandoff())
-  useFloorIntro(floorRef, metrics !== null, hasIntro)
+  const { hasIntro, isEntering } = useHeroEnter(isPage, floorRef)
+  useFloorIntro(floorRef, metrics !== null && isEntering, hasIntro)
   const tileSize = metrics ? metrics.cell - metrics.pad * 2 : 0
 
   return (

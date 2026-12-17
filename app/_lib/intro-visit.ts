@@ -12,3 +12,19 @@ export function shouldSkipIntro(): boolean {
 export function skipIntro(): void {
   document.documentElement.setAttribute(INTRO_SKIP_ATTR, "")
 }
+
+const INTRO_DONE_ATTR = "data-intro-done"
+export const INTRO_DONE_EVENT = "intro-done"
+
+// set as the overlay lifts off the page, or at once when it won't play
+export function markIntroDone(): void {
+  document.documentElement.setAttribute(INTRO_DONE_ATTR, "")
+  window.dispatchEvent(new Event(INTRO_DONE_EVENT))
+}
+
+export function isIntroPending(): boolean {
+  const root = document.documentElement
+  return (
+    !root.hasAttribute(INTRO_SKIP_ATTR) && !root.hasAttribute(INTRO_DONE_ATTR)
+  )
+}

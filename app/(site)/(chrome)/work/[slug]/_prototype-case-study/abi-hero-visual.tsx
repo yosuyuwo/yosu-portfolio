@@ -2,13 +2,14 @@
 
 // PROTOTYPE: ABI's hero: a soft blue WebGL gradient after the live site's, with the association's mark drawn in WebGL at the centre.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import gsap from "gsap"
 import { Oswald } from "next/font/google"
 
 import { CONTENT_COLUMN } from "@/app/_lib/page-grid"
 import { cn } from "@/lib/utils"
 
+import { useHeroEnter } from "./hero-enter"
 import {
   createProgram,
   fitCanvas,
@@ -358,13 +359,13 @@ export function AbiHeroBody({
   const logoRef = useWebGL(startLogo)
   const stageRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const [hasIntro] = useState(() => Title === "h1" && !isHeroHandoff())
+  const { hasIntro, isEntering } = useHeroEnter(Title === "h1", stageRef)
 
   useLayoutEffect(() => {
     const stage = stageRef.current
     const heading = titleRef.current
     const logo = logoRef.current
-    if (!hasIntro || !stage || !heading || !logo) return
+    if (!hasIntro || !isEntering || !stage || !heading || !logo) return
     if (prefersReducedMotion()) {
       logo.dataset.reveal = "1"
       logoReveals.get(logo)?.(1)
@@ -383,7 +384,7 @@ export function AbiHeroBody({
       isCancelled = true
       tl?.kill()
     }
-  }, [hasIntro, logoRef])
+  }, [hasIntro, isEntering, logoRef])
 
   return (
     <div

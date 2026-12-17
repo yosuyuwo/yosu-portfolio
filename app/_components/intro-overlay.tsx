@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useEffect, useRef } from "react"
 
 import { STACK_X, Y_OFFSET, Y_PATH } from "@/app/_components/logo-mark"
-import { shouldSkipIntro } from "@/app/_lib/intro-visit"
+import { markIntroDone, shouldSkipIntro } from "@/app/_lib/intro-visit"
 import {
   bootWithoutIntro,
   markBooted,
@@ -50,9 +50,11 @@ export function IntroOverlay() {
     if (!root) return
 
     const mm = gsap.matchMedia()
+    mm.add("(prefers-reduced-motion: reduce)", markIntroDone)
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       if (shouldSkipIntro()) {
         bootWithoutIntro()
+        markIntroDone()
         return
       }
 
@@ -100,6 +102,7 @@ export function IntroOverlay() {
           `+=${EXIT_DELAY}`
         )
         .add(revealPage(), "-=0.5")
+        .call(markIntroDone, undefined, "<")
         .add(slideInTopBar(), `<${TOP_BAR_DELAY}`)
       markBooted()
 

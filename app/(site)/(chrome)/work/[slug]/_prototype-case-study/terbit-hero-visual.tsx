@@ -1,12 +1,13 @@
 "use client"
 
-// PROTOTYPE: Terbit's hero, after its landing page's ending: "Terbit" rising behind the summit's mountains like the sun it is named for.
+// PROTOTYPE: Terbit's hero, after its landing page's ending: "Terbit" rising behind the summit's mountains like the sun it is named for, first as its entrance and then with the scroll.
 
-import { useEffect, useRef } from "react"
-import type { CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import type { CSSProperties, RefObject } from "react"
 import Image from "next/image"
 import gsap from "gsap"
 
+import { useHeroEnter } from "./hero-enter"
 import { PlainHeroLine } from "./hero-line"
 
 const PAINTING = {
@@ -62,6 +63,51 @@ function useWordScroll(isPage: boolean) {
   return wordRef
 }
 
+const PAINTING_HIDDEN: CSSProperties = { opacity: 0 }
+const WORD_HIDDEN: CSSProperties = { opacity: 0, transform: "translateY(100%)" }
+
+// the summit fades in, then the word climbs out from behind the front ridge
+function useSummitEntrance(
+  rootRef: RefObject<HTMLDivElement | null>,
+  hasIntro: boolean,
+  isEntering: boolean
+) {
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root || !hasIntro || !isEntering) return
+    const painting = root.querySelectorAll("[data-terbit-painting]")
+    const word = root.querySelectorAll("[data-terbit-word]")
+    const mm = gsap.matchMedia()
+    mm.add(
+      {
+        isStill: "(prefers-reduced-motion: reduce)",
+        isMoving: "(prefers-reduced-motion: no-preference)",
+      },
+      ({ conditions }) => {
+        if (conditions?.isStill) {
+          gsap.set(painting, { opacity: 1 })
+          gsap.set(word, { opacity: 1, yPercent: 0, y: 0 })
+          return
+        }
+        gsap
+          .timeline({ delay: 0.15 })
+          .fromTo(
+            painting,
+            { opacity: 0 },
+            { opacity: 1, duration: 1.4, ease: "power2.out" }
+          )
+          .fromTo(
+            word,
+            { opacity: 0, yPercent: 100, y: 0 },
+            { opacity: 1, yPercent: 0, duration: 1.6, ease: "expo.out" },
+            0.5
+          )
+      }
+    )
+    return () => mm.revert()
+  }, [rootRef, hasIntro, isEntering])
+}
+
 export function TerbitSummit({
   title,
   as: Title,
@@ -69,9 +115,18 @@ export function TerbitSummit({
   title: string
   as: "h1" | "h2"
 }) {
-  const wordRef = useWordScroll(Title === "h1")
+  const isPage = Title === "h1"
+  const wordRef = useWordScroll(isPage)
+  const {
+    ref: rootRef,
+    hasIntro,
+    isEntering,
+  } = useHeroEnter<HTMLDivElement>(isPage)
+  useSummitEntrance(rootRef, hasIntro, isEntering)
+  const paintingStyle = hasIntro ? PAINTING_HIDDEN : undefined
   return (
     <div
+      ref={rootRef}
       className="[container-type:size] absolute inset-0 overflow-hidden"
       style={{ background: SKY }}
     >
@@ -89,7 +144,9 @@ export function TerbitSummit({
           fill
           preload
           sizes="100vw"
+          data-terbit-painting
           className="object-cover"
+          style={paintingStyle}
         />
         <div
           ref={wordRef}
@@ -100,7 +157,13 @@ export function TerbitSummit({
             className="text-center font-['Stardom',serif] text-(length:--word-size) leading-[0.8] font-normal tracking-[-0.02em] whitespace-nowrap text-[#fbf0d9]/90"
             style={{ maskImage: WORD_FADE }}
           >
-            {title}
+            <span
+              data-terbit-word
+              className="inline-block"
+              style={hasIntro ? WORD_HIDDEN : undefined}
+            >
+              {title}
+            </span>
           </Title>
         </div>
         <Image
@@ -109,7 +172,9 @@ export function TerbitSummit({
           fill
           preload
           sizes="100vw"
+          data-terbit-painting
           className="object-cover"
+          style={paintingStyle}
         />
         <div
           aria-hidden

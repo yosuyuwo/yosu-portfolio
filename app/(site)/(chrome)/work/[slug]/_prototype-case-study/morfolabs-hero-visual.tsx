@@ -2,13 +2,12 @@
 
 // PROTOTYPE: Morfolabs' hero: its wordmark over a row of its service illustrations on the site's navy, the whole frame run through the footer's square-grid glitch.
 
-import { useState } from "react"
 import gsap from "gsap"
 
+import { useHeroEnter } from "./hero-enter"
 import {
   createProgram,
   fitCanvas,
-  isHeroHandoff,
   prefersReducedMotion,
   useWebGL,
 } from "./hero-webgl"
@@ -528,6 +527,8 @@ function startGlitch(
 
 const startWithIntro = (canvas: HTMLCanvasElement) => startGlitch(canvas, true)
 const startSettled = (canvas: HTMLCanvasElement) => startGlitch(canvas, false)
+// a teaser waits on the plain navy until it scrolls into view
+const startWaiting = () => null
 
 export function MorfolabsGlitch({
   title,
@@ -536,12 +537,21 @@ export function MorfolabsGlitch({
   title: string
   as: "h1" | "h2"
 }) {
-  const [hasIntro] = useState(() => Title === "h1" && !isHeroHandoff())
-  const hostRef = useWebGL(hasIntro ? startWithIntro : startSettled)
+  const { ref, hasIntro, isEntering } = useHeroEnter<HTMLHeadingElement>(
+    Title === "h1"
+  )
+  const start = !isEntering
+    ? startWaiting
+    : hasIntro
+      ? startWithIntro
+      : startSettled
+  const hostRef = useWebGL(start)
   return (
     <div className="absolute inset-0" style={{ background: NAVY }}>
       <div ref={hostRef} aria-hidden className="absolute inset-0" />
-      <Title className="sr-only">{title}</Title>
+      <Title ref={ref} className="sr-only">
+        {title}
+      </Title>
     </div>
   )
 }
