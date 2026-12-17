@@ -3,6 +3,7 @@
 import { ABI_CASE_STUDY } from "./abi-case-study"
 import type { CaseStudyEntry } from "./case-study-types"
 import { ELEVATE_CASE_STUDY } from "./elevate-case-study"
+import { GAIANA_CASE_STUDY } from "./gaiana-case-study"
 import { WILMOTS_CASE_STUDY } from "./wilmots-case-study"
 
 export const CASE_STUDIES: Partial<Record<string, CaseStudyEntry>> = {
@@ -33,5 +34,11 @@ export const CASE_STUDIES: Partial<Record<string, CaseStudyEntry>> = {
     contribution:
       "Designed and built the hero, the playable how-to-play board and three more sections of an unofficial page for the game",
     hero: { surface: "#0b0b0b", tone: "dark", visual: "wilmots-floor" },
+  },
+  gaiana: {
+    study: GAIANA_CASE_STUDY,
+    contribution:
+      "Designed and built the storefront and back-office for a dress rental business, from catalogue to checkout to operations",
+    hero: { surface: "#f6f2ee", tone: "light", visual: "gaiana-runway" },
   },
 }

@@ -19,6 +19,7 @@ import {
   AbiHeroBody,
   AbiHeroLine,
 } from "./abi-hero-visual"
+import { GaianaRunway } from "./gaiana-hero-visual"
 import { PlainHeroLine } from "./hero-line"
 import { MorfolabsGlitch } from "./morfolabs-hero-visual"
 import { TerbitHeroLine, TerbitSummit } from "./terbit-hero-visual"
@@ -180,6 +181,7 @@ export function HeroBlock({
           <MorfolabsGlitch {...body} />
         ) : null}
         {hero.visual === "wilmots-floor" ? <WilmotsFloor {...body} /> : null}
+        {hero.visual === "gaiana-runway" ? <GaianaRunway {...body} /> : null}
         <div className={cn(CONTENT_COLUMN, "relative z-10 pt-10 md:pt-16")}>
           {label}
         </div>
@@ -193,7 +195,7 @@ export function HeroBlock({
       {hero.visual === "terbit-summit" ? (
         <TerbitHeroLine contribution={entry.contribution} />
       ) : null}
-      {hero.visual === "morfolabs-glitch" ? (
+      {hero.visual === "morfolabs-glitch" || hero.visual === "gaiana-runway" ? (
         <PlainHeroLine contribution={entry.contribution} />
       ) : null}
     </div>

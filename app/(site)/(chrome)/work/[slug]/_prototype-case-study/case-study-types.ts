@@ -36,6 +36,7 @@ export type HeroVisual =
   | "terbit-summit"
   | "morfolabs-glitch"
   | "wilmots-floor"
+  | "gaiana-runway"
 
 export type HeroTheme = {
   surface: string
