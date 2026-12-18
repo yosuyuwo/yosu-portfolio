@@ -11,20 +11,33 @@ import {
 } from "@/lib/site-content"
 import { cn } from "@/lib/utils"
 
-import { CONTACT_CTA, INTRO, SECTIONS } from "@/app/_lib/copy"
+import { CONTACT_CTA, FOOTER_BACK, INTRO } from "@/app/_lib/copy"
 import { workSlugFromPath } from "@/app/_lib/nav"
 import { CONTENT_COLUMN, CONTENT_GRID, RAIL_GRID } from "@/app/_lib/page-grid"
 import { ContactDialog } from "./contact-dialog"
-import { FooterWordmark } from "./footer-wordmark"
+import { FooterDither } from "./footer-dither"
 import { LocalTime } from "./local-time"
-import { SectionLabel } from "./section-label"
 import { ThemeToggle } from "./theme-toggle"
+import { TransitionLink } from "./transition-link"
 
 const META_CLASS = "font-mono text-[11px] tracking-[0.12em] uppercase"
 const MUTED_CLASS = "text-muted-foreground max-lg:text-background/60"
 const LINK_CLASS = "transition-colors duration-fast hover:text-brand"
 
 const COPYRIGHT = `© ${new Date().getFullYear()} ${FOOTER_COPYRIGHT_NAME}`
+
+function useIsWorkPage(): boolean {
+  return workSlugFromPath(usePathname()) !== null
+}
+
+function ClockOrHome() {
+  if (!useIsWorkPage()) return <LocalTime />
+  return (
+    <TransitionLink href="/" className={cn("justify-self-start", LINK_CLASS)}>
+      {FOOTER_BACK.work}
+    </TransitionLink>
+  )
+}
 
 // on desktop the sticky sidebar already shows these, right above the footer
 function MobileMeta() {
@@ -65,7 +78,7 @@ function MobileMeta() {
         ))}
       </ul>
       <div className="flex justify-between gap-4">
-        <LocalTime />
+        <ClockOrHome />
         <span>{COPYRIGHT}</span>
       </div>
     </div>
@@ -74,21 +87,19 @@ function MobileMeta() {
 
 // work pages hide the sidebar and its theme toggle, so the footer carries it there
 function FooterLabel() {
-  const isWorkPage = workSlugFromPath(usePathname()) !== null
-  const className = "max-lg:text-background/60 md:col-span-3"
+  const isWorkPage = useIsWorkPage()
+  const className = cn(
+    "self-start justify-self-start md:col-span-3",
+    META_CLASS,
+    MUTED_CLASS,
+    LINK_CLASS
+  )
 
-  if (!isWorkPage)
-    return <SectionLabel {...SECTIONS.contact} className={className} />
-
+  if (isWorkPage) return <ThemeToggle className={className} />
   return (
-    <ThemeToggle
-      className={cn(
-        "self-start justify-self-start text-muted-foreground",
-        META_CLASS,
-        LINK_CLASS,
-        className
-      )}
-    />
+    <TransitionLink href="#top" className={className}>
+      {FOOTER_BACK.home}
+    </TransitionLink>
   )
 }
 
@@ -105,13 +116,13 @@ export function ContactFooter() {
     >
       <div
         className={cn(
-          "hidden gap-1.5 px-7 pt-20 lg:grid",
+          "hidden content-start gap-1.5 px-7 pt-20 lg:grid",
           META_CLASS,
           MUTED_CLASS
         )}
       >
         <p>{COPYRIGHT}</p>
-        <LocalTime />
+        <ClockOrHome />
       </div>
 
       <div className={cn(CONTENT_COLUMN, "pt-14 lg:pt-0")}>
@@ -122,7 +133,7 @@ export function ContactFooter() {
           )}
         >
           <FooterLabel />
-          <div className="grid gap-6 md:col-span-9 md:grid-cols-9">
+          <div className="grid content-start gap-6 md:col-span-9 md:grid-cols-9">
             <p
               className={cn(
                 "text-sm leading-relaxed md:col-span-4",
@@ -149,7 +160,7 @@ export function ContactFooter() {
         </div>
       </div>
 
-      <FooterWordmark />
+      <FooterDither />
 
       <ContactDialog />
     </footer>

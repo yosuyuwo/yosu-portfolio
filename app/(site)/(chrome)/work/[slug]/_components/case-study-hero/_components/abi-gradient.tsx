@@ -10,13 +10,8 @@ import { CONTENT_COLUMN } from "@/app/_lib/page-grid"
 import { cn } from "@/lib/utils"
 
 import { useHeroEnter } from "../_hooks/use-hero-enter"
-import {
-  createProgram,
-  fitCanvas,
-  isHeroHandoff,
-  prefersReducedMotion,
-  useWebGL,
-} from "../../../_lib/hero-webgl"
+import { createProgram, fitCanvas, prefersReducedMotion, useWebGL } from "@/app/_lib/webgl"
+import { isHeroHandoff } from "../../../_lib/hero-handoff"
 
 const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500", "700"] })
 

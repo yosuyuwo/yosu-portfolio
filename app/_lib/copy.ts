@@ -12,6 +12,11 @@ export const SECTIONS = {
   contact: { sectionId: "contact", label: "Contact" },
 } as const
 
+export const FOOTER_BACK = {
+  home: "Back to top",
+  work: "Back to home",
+} as const
+
 export const CONTACT_CTA = {
   lead: "Let's",
   emphasis: "talk.",

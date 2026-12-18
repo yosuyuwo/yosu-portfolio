@@ -332,8 +332,6 @@
   :root[data-booted] [data-enter]:not([data-entered]),
   :root[data-booted]:not([data-handoff]) [data-hero]:not([data-entered]),
   :root:not([data-intro-skip]) [data-topbar]:not([data-entered]),
-  [data-intro-logo],
-  [data-intro-photo],
   [data-welcome] {
     visibility: hidden;
   }

@@ -10,7 +10,7 @@ import type { WorkItem } from "@/app/_lib/work-item"
 
 import { HeroBlock } from "./case-study-hero"
 import type { CaseStudyEntry } from "../_types/case-study"
-import { beginHeroHandoff } from "../_lib/hero-webgl"
+import { beginHeroHandoff } from "../_lib/hero-handoff"
 import { beginReplicaHandoff } from "./schedule-replica"
 
 // the case-study hero is the first thing in <main>, so it lands flush at the top

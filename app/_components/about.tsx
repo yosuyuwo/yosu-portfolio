@@ -43,23 +43,23 @@ export function About() {
         </div>
 
         <div>
+          <h2 className={SUBHEAD_CLASS}>Toolbox</h2>
+          <dl className="mt-4 grid gap-x-6 gap-y-6 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-3">
+            {SKILL_GROUPS.map((group) => (
+              <div key={group.id}>
+                <dt className="text-sm font-medium">{group.name}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {group.skills.join(" / ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div>
           <h2 className={SUBHEAD_CLASS}>Experience</h2>
           <ExperienceStory chapterWorks={CHAPTER_WORKS} />
         </div>
-      </div>
-
-      <div className="mt-4 md:col-span-9 md:col-start-4 md:mt-0">
-        <h2 className={SUBHEAD_CLASS}>Toolbox</h2>
-        <dl className="mt-4 grid gap-x-6 gap-y-6 border-t border-border pt-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SKILL_GROUPS.map((group) => (
-            <div key={group.id}>
-              <dt className="text-sm font-medium">{group.name}</dt>
-              <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {group.skills.join(" / ")}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   )

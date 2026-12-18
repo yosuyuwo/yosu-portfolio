@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 import type { PointerEvent as ReactPointerEvent, RefObject } from "react"
 import gsap from "gsap"
 
-import { prefersReducedMotion } from "../../../../../_lib/hero-webgl"
+import { prefersReducedMotion } from "@/app/_lib/webgl"
 import {
   cellTouches,
   cellUnder,

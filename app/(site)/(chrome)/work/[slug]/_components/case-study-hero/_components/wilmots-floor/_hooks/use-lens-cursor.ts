@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from "react"
 import type { RefObject } from "react"
 import gsap from "gsap"
 
-import { prefersReducedMotion } from "../../../../../_lib/hero-webgl"
+import { prefersReducedMotion } from "@/app/_lib/webgl"
 
 export const LENS_SIZE = 112
 const MODE_SIZES = { idle: 8, button: 30, lens: LENS_SIZE, hidden: 0 }

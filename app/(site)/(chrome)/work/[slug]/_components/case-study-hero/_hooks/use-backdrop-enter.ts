@@ -13,7 +13,7 @@ import gsap from "gsap"
 
 import { isIntroPending } from "@/app/_lib/intro-visit"
 
-import { isHeroHandoff } from "../../../_lib/hero-webgl"
+import { isHeroHandoff } from "../../../_lib/hero-handoff"
 
 const HIDDEN = "inset(0% 0% 100% 0%)"
 const SHOWN = "inset(0% 0% 0% 0%)"

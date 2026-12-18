@@ -5,12 +5,7 @@
 import gsap from "gsap"
 
 import { useHeroEnter } from "../../_hooks/use-hero-enter"
-import {
-  createProgram,
-  fitCanvas,
-  prefersReducedMotion,
-  useWebGL,
-} from "../../../../_lib/hero-webgl"
+import { createProgram, fitCanvas, prefersReducedMotion, useWebGL } from "@/app/_lib/webgl"
 import { LOGOMARK, LOGOTYPE } from "./_lib/logotype"
 import {
   createOrnaments,

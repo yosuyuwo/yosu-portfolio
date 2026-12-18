@@ -18,13 +18,8 @@ import {
 } from "../_lib/wall"
 import type { WallLayout } from "../_lib/wall"
 import { ATLAS_COLS, ATLAS_ROWS, WALL_FRAGMENT } from "../_lib/wall-shader"
-import {
-  createProgram,
-  fitCanvas,
-  prefersReducedMotion,
-  useWebGL,
-} from "../../../../../_lib/hero-webgl"
-import type { Program } from "../../../../../_lib/hero-webgl"
+import { createProgram, fitCanvas, prefersReducedMotion, useWebGL } from "@/app/_lib/webgl"
+import type { Program } from "@/app/_lib/webgl"
 
 const MAX_DPR = 2
 const HOVER_SPEED = 0.25

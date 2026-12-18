@@ -7,7 +7,7 @@ import type { RefObject } from "react"
 
 import { INTRO_DONE_EVENT, isIntroPending } from "@/app/_lib/intro-visit"
 
-import { isHeroHandoff } from "../../../_lib/hero-webgl"
+import { isHeroHandoff } from "../../../_lib/hero-handoff"
 import { useBackdropIn } from "./use-backdrop-enter"
 
 const TEASER_VISIBLE_RATIO = 0.15
