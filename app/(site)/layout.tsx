@@ -90,9 +90,10 @@ export default function RootLayout({
             }
           </style>
         </noscript>
+        {/* touch screens skip the blend: it has the whole page re-composited on every scrolled frame */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 z-50 grain opacity-[0.05] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen"
+          className="pointer-events-none fixed inset-0 z-50 grain opacity-[0.05] mix-blend-multiply dark:opacity-[0.07] dark:mix-blend-screen pointer-coarse:opacity-[0.03] pointer-coarse:mix-blend-normal dark:pointer-coarse:opacity-[0.04] dark:pointer-coarse:mix-blend-normal"
         />
         <ThemeProvider>
           <RouteEnter />

@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
         destination: RESUME_FILE.href,
         permanent: true,
       },
+      { source: "/v2", destination: "/", permanent: true },
+      { source: "/v2/work/:slug", destination: "/work/:slug", permanent: true },
     ]
   },
 }

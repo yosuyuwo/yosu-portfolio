@@ -2,14 +2,13 @@ import gsap from "gsap"
 
 import { STACK_X, Y_OFFSET } from "@/app/_components/logo-mark"
 import { scrollInstant } from "@/app/_lib/smooth-scroll"
-import { workSlugFromPath } from "@/app/_lib/nav"
 import { liftVideo } from "@/app/_lib/video-handoff"
 
 const LOGO_SPLIT = { duration: 0.8, ease: "power3.inOut" } as const
 const HANDOFF_ATTR = "data-handoff"
 const ENTERED_ATTR = "data-entered"
 
-// the sidebar persists across routes, so only reveal what hasn't entered yet
+// a persistent layout keeps some content across routes, so only reveal what hasn't entered yet
 function hiddenTargets(): HTMLElement[] {
   return gsap.utils.toArray<HTMLElement>(
     "[data-enter]:not([data-entered]), [data-hero]:not([data-entered])"
@@ -106,16 +105,8 @@ export function enterRoute(): void {
   markEntered(hiddenTargets())
 }
 
-// work pages have no sidebar, so it slides out instead of vanishing when the route swaps
-function leavingSidebar(href: string): HTMLElement | null {
-  const target = new URL(href, window.location.href)
-  if (workSlugFromPath(target.pathname) === null) return null
-  return document.querySelector<HTMLElement>("[data-sidebar]")
-}
-
-export function leavePage(href: string): Promise<void> {
+export function leavePage(): Promise<void> {
   const main = document.querySelector("main")
-  const sidebar = leavingSidebar(href)
   return new Promise((resolve) => {
     if (!main) return resolve()
     const tl = gsap.timeline({
@@ -126,13 +117,6 @@ export function leavePage(href: string): Promise<void> {
       },
     })
     tl.to(main, { autoAlpha: 0, y: -16, duration: 0.4, ease: "power2.in" }, 0)
-    if (sidebar) {
-      tl.to(
-        sidebar,
-        { xPercent: -100, autoAlpha: 0, duration: 0.45, ease: "power3.in" },
-        0
-      )
-    }
   })
 }
 

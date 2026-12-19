@@ -196,8 +196,15 @@ export function startDither(
     // the wordmark refits itself to the width, a step after the stage resizes
     const wordmark = parts.letters[0]?.closest("[data-wordmark]")
     if (wordmark) resize.observe(wordmark)
-    const theme = new MutationObserver(layout)
-    theme.observe(document.documentElement, { attributeFilter: ["class"] })
+    // Lenis toggles its own classes on <html> as every scroll starts and stops, and a re-sample costs tens of milliseconds
+    const root = document.documentElement
+    let isDark = root.classList.contains("dark")
+    const theme = new MutationObserver(() => {
+      if (root.classList.contains("dark") === isDark) return
+      isDark = !isDark
+      layout()
+    })
+    theme.observe(root, { attributeFilter: ["class"] })
     cleanups.push(
       () => resize.disconnect(),
       () => theme.disconnect()
