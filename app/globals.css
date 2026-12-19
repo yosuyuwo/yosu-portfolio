@@ -341,9 +341,12 @@
   /* server-rendered content paints at once (under the intro overlay on first visits) so LCP doesn't wait on the intro; only later routes start hidden */
   :root[data-booted] [data-enter]:not([data-entered]),
   :root[data-booted]:not([data-handoff]) [data-hero]:not([data-entered]),
-  :root:not([data-intro-skip]) [data-topbar]:not([data-entered]),
   [data-welcome] {
     visibility: hidden;
+  }
+  /* not visibility: the browser would count the bar settling as a layout shift */
+  :root:not([data-intro-skip]) [data-topbar]:not([data-entered]) {
+    opacity: 0;
   }
 }
 

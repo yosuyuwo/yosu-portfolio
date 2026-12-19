@@ -103,13 +103,13 @@ function slideInTopBar(): gsap.core.Tween {
   topBar?.setAttribute("data-entered", "")
   return gsap.fromTo(
     topBar,
-    { autoAlpha: 0, yPercent: -100 },
+    { opacity: 0, yPercent: -100 },
     {
-      autoAlpha: 1,
+      opacity: 1,
       yPercent: 0,
       duration: 0.9,
       ease: "expo.out",
-      clearProps: "transform,opacity,visibility",
+      clearProps: "transform,opacity",
     }
   )
 }

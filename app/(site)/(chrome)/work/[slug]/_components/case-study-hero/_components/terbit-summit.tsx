@@ -19,8 +19,8 @@ const PAINTING = {
   height: 1024,
 }
 const SKY = "#4f8bca"
-const STARDOM_CSS =
-  "https://api.fontshare.com/v2/css?f[]=stardom@400&display=swap"
+// the face from Fontshare's own stylesheet, which would hold back the first paint while it loads
+const STARDOM_FACE = `@font-face{font-family:Stardom;src:url(https://cdn.fontshare.com/wf/55LJGATMQKPK2BTD7N2IXUHALPWNZDNS/GHNSWJKY6KQGQZNHIGVGKP3PVRORBVBW/NPPNOUBFWCNOP7IJUAHBBDRSDI2ZAE7F.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}`
 const SUNK_PCT = 45
 const WORD_FADE = "linear-gradient(to bottom, #000 50%, transparent 98%)"
 
@@ -186,6 +186,8 @@ export function TerbitSummit({
   useSummitEntrance(rootRef, hasIntro, isEntering, isStaged)
   useStagedWord(rootRef, isStaged, isEntering && !isGlimpse)
   // the home deck clips the whole hero until its cue, so the painting itself can paint with the first HTML
+  // a "next project" teaser waits at the foot of a page whose own hero goes first
+  const fetchPriority = isPage || isStaged ? "high" : "auto"
   const paintingStyle = hasIntro && !isStaged ? PAINTING_HIDDEN : undefined
   return (
     <div
@@ -193,7 +195,9 @@ export function TerbitSummit({
       className="[container-type:size] absolute inset-0 overflow-hidden"
       style={{ background: SKY }}
     >
-      <link rel="stylesheet" href={STARDOM_CSS} precedence="default" />
+      <style href="stardom" precedence="default">
+        {STARDOM_FACE}
+      </style>
       <div
         className="@container absolute left-1/2 w-(--cw) -translate-x-1/2"
         style={{
@@ -206,6 +210,7 @@ export function TerbitSummit({
           alt=""
           fill
           preload
+          fetchPriority={fetchPriority}
           sizes="100vw"
           data-terbit-painting
           className="object-cover"
@@ -234,6 +239,7 @@ export function TerbitSummit({
           alt=""
           fill
           preload
+          fetchPriority={fetchPriority}
           sizes="100vw"
           data-terbit-painting
           className="object-cover"

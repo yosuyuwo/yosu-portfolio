@@ -86,7 +86,7 @@ export default function RootLayout({
         <noscript>
           <style>
             {
-              "[data-enter],[data-hero],[data-topbar]{visibility:visible}[data-intro]{display:none}"
+              "[data-enter],[data-hero]{visibility:visible}[data-topbar]{opacity:1!important}[data-intro]{display:none}"
             }
           </style>
         </noscript>
