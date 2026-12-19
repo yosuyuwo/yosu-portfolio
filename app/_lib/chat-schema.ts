@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-export const CHAT_CONTEXT_MESSAGES = 20
-export const CHAT_MAX_MESSAGE_LENGTH = 1000
+import { CHAT_CONTEXT_MESSAGES, CHAT_MAX_MESSAGE_LENGTH } from "./chat-limits"
+
 const CHAT_MAX_REPLY_LENGTH = 5000
 
 const userMessageSchema = z.object({

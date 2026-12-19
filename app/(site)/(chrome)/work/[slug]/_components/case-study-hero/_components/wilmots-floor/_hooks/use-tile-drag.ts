@@ -22,6 +22,7 @@ const SETTLE_S = 0.45
 const FLIP_S = 0.35
 const FINE_THRESHOLD_PX = 4
 const COARSE_THRESHOLD_PX = 8
+const HOLD_MS = 220
 
 function isBlockedOn(cell: Cell, metrics: FloorMetrics, label: Box | null) {
   return (
@@ -35,6 +36,8 @@ type Drag = {
   pointerX: number
   pointerY: number
   isMoving: boolean
+  isHeld: boolean
+  holdId: number
   target: Cell | null
 }
 
@@ -45,6 +48,8 @@ type TileDragOptions = {
   blockedBox: Box | null
   isInteractive: boolean
   canFlip: boolean
+  // in the home deck a finger must rest on a tile to pick it up, so a swipe still changes the work
+  needsHold: boolean
 }
 
 export function useTileDrag({
@@ -54,6 +59,7 @@ export function useTileDrag({
   blockedBox,
   isInteractive,
   canFlip,
+  needsHold,
 }: TileDragOptions) {
   const tileRefs = useRef<(HTMLDivElement | null)[]>([])
   const placesRef = useRef<Cell[]>([])
@@ -88,7 +94,13 @@ export function useTileDrag({
     })
   }, [metrics, blockedBox])
 
-  useEffect(() => () => gsap.killTweensOf(tileRefs.current), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(dragRef.current?.holdId)
+      gsap.killTweensOf(tileRefs.current)
+    },
+    []
+  )
 
   const showTarget = (cell: Cell | null) => {
     const target = targetRef.current
@@ -131,9 +143,20 @@ export function useTileDrag({
 
   const onPointerDown = (index: number) => (event: ReactPointerEvent) => {
     if (!isInteractive || !metrics || event.button !== 0) return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    const tile = event.currentTarget
+    tile.setPointerCapture(event.pointerId)
+    const mustHold = needsHold && event.pointerType !== "mouse"
+    window.clearTimeout(dragRef.current?.holdId)
+    const pickUp = () => {
+      if (dragRef.current?.index !== index) return
+      dragRef.current.isHeld = true
+      tile.setAttribute("data-held", "")
+      tile.setAttribute("data-dragging", "")
+    }
     dragRef.current = {
       index,
+      isHeld: !mustHold,
+      holdId: mustHold ? window.setTimeout(pickUp, HOLD_MS) : 0,
       pointerX: event.clientX,
       pointerY: event.clientY,
       isMoving: false,
@@ -149,6 +172,11 @@ export function useTileDrag({
     const threshold =
       event.pointerType === "mouse" ? FINE_THRESHOLD_PX : COARSE_THRESHOLD_PX
     if (!drag.isMoving && Math.hypot(dx, dy) < threshold) return
+    if (!drag.isHeld) {
+      window.clearTimeout(drag.holdId)
+      dragRef.current = null
+      return
+    }
     if (!drag.isMoving) {
       drag.isMoving = true
       draggingRef.current = true
@@ -165,12 +193,16 @@ export function useTileDrag({
     if (!drag || !metrics) return
     dragRef.current = null
     draggingRef.current = false
+    window.clearTimeout(drag.holdId)
+    const wasPickedUp = event.currentTarget.hasAttribute("data-held")
+    event.currentTarget.removeAttribute("data-held")
+    event.currentTarget.removeAttribute("data-dragging")
     showTarget(null)
     if (!drag.isMoving) {
-      if (canFlip && event.type === "pointerup") flip(drag.index)
+      const isTap = event.type === "pointerup" && !wasPickedUp
+      if (canFlip && isTap) flip(drag.index)
       return
     }
-    delete event.currentTarget.dataset.dragging
     const { target } = drag
     placesRef.current = placesRef.current.map((place, i) =>
       i === drag.index && target ? target : place

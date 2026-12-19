@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent, type Ref, type SubmitEvent } from "react"
 import { ArrowUp, Square } from "lucide-react"
 
 import { CHAT_COPY } from "@/app/_components/chat/_lib/copy"
-import { CHAT_MAX_MESSAGE_LENGTH } from "@/app/_lib/chat-schema"
+import { CHAT_MAX_MESSAGE_LENGTH } from "@/app/_lib/chat-limits"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import {

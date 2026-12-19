@@ -1,6 +1,6 @@
 "use client"
 
-// Wilmot's hero entrance: the grid's lines draw across the floor, the line fades up, then the tiles land one by one.
+// Wilmot's hero entrance: the grid's lines draw across the floor, the name and line fade up, then the tiles land one by one.
 
 import { useLayoutEffect } from "react"
 import type { RefObject } from "react"
@@ -46,7 +46,7 @@ export function useFloorIntro(
         )
         .from(
           pick("data-panel-text"),
-          { autoAlpha: 0, y: 12, duration: 0.9 },
+          { autoAlpha: 0, y: 12, duration: 0.9, stagger: 0.08 },
           TEXT_AT_S
         )
         .from(

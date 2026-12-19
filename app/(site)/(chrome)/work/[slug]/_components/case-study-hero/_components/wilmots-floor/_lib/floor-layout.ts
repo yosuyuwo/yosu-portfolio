@@ -1,7 +1,8 @@
-// Wilmot's hero floor maths, after the live page's card grid: square cells across the full width, a few face-down tiles, and a block of merged cells at the centre for the hero's line.
+// Wilmot's hero floor maths, after the live page's card grid: square cells across the full width, a few face-down tiles, and a block of merged cells at the centre for the logo, the name and the hero's line.
 
 export const FLOOR = "#0a0a0a"
 export const TILE_BACK_SRC = "/works/wilmots/tiles/back.svg"
+export const LOGO_SRC = "/works/wilmots/logo.svg"
 
 const TILE_COUNT = 11
 const TILE_PAD_RATIO = 0.075

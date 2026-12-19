@@ -223,6 +223,7 @@ export const SKILL_GROUPS = [
       "PHP",
       "Java",
       "Dart",
+      "Go (learning)",
     ],
   },
   {

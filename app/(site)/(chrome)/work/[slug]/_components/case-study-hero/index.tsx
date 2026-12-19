@@ -2,13 +2,13 @@
 
 // the work's hero, rendered as the page header or as the "next project" teaser that hands off to it.
 
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { TransitionLink } from "@/app/_components/transition-link"
+import { WORK_HOME_PATH } from "@/app/_lib/nav"
 import { CONTENT_COLUMN } from "@/app/_lib/page-grid"
 import type { WorkItem } from "@/app/_lib/work-item"
 import { cn } from "@/lib/utils"
@@ -20,12 +20,13 @@ import {
   AbiHeroLine,
 } from "./_components/abi-gradient"
 import { GaianaRunway } from "./_components/gaiana-runway"
+import { HeroFrame, type HeroMode } from "./_components/hero-frame"
 import { PlainHeroLine } from "./_components/hero-line"
 import { MorfolabsGlitch } from "./_components/morfolabs-glitch"
 import { RallyrMission } from "./_components/rallyr-mission"
 import { TerbitHeroLine, TerbitSummit } from "./_components/terbit-summit"
 import { WilmotsFloor } from "./_components/wilmots-floor"
-import type { CaseStudyEntry, HeroTheme } from "../../_types/case-study"
+import type { CaseStudyEntry } from "../../_types/case-study"
 import { FloatingVideo } from "./_components/floating-video"
 import { ScheduleReplica } from "../schedule-replica"
 import { StackStrip } from "./_components/stack-strip"
@@ -40,54 +41,11 @@ const EDGE_FADE =
 const LABEL_ROW =
   "flex h-5 items-center gap-1.5 text-sm text-[var(--hero-muted)]"
 
-const TONES: Record<HeroTheme["tone"], CSSProperties> = {
-  dark: {
-    "--hero-fg": "#ffffff",
-    "--hero-muted": "rgb(255 255 255 / 0.58)",
-  } as CSSProperties,
-  light: {
-    "--hero-fg": "#16202c",
-    "--hero-muted": "rgb(22 32 44 / 0.62)",
-  } as CSSProperties,
-}
-
-export type HeroMode = "page" | "teaser"
-
-const PARALLAX_RATIO = 0.3
-
-gsap.registerPlugin(ScrollTrigger)
-
-// the hero's content drifts down as it scrolls off; at rest (a parked teaser included) it sits at 0
-function useHeroParallax() {
-  const heroRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const hero = heroRef.current
-    if (!hero) return
-    const layers = hero.querySelectorAll("[data-hero-parallax]")
-    const mm = gsap.matchMedia()
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.to(layers, {
-        y: () => hero.offsetHeight * PARALLAX_RATIO,
-        ease: "none",
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      })
-    })
-    return () => mm.revert()
-  }, [])
-  return heroRef
-}
-
 function BackLink() {
   return (
     <TransitionLink
       data-intro-back
-      href="/"
+      href={WORK_HOME_PATH}
       className={cn(
         LABEL_ROW,
         "w-fit transition-colors duration-fast hover:text-[var(--hero-fg)]"
@@ -97,6 +55,12 @@ function BackLink() {
       Back to home
     </TransitionLink>
   )
+}
+
+function heroLabel(mode: HeroMode): ReactNode {
+  if (mode === "page") return <BackLink />
+  if (mode === "teaser") return <NextLabel />
+  return null
 }
 
 function NextLabel() {
@@ -151,51 +115,23 @@ export function HeroBlock({
   work,
   entry,
   mode,
+  isGlimpse = false,
 }: {
   work: WorkItem
   entry: CaseStudyEntry
   mode: HeroMode
+  // a section hero whose top shows under the home intro, before it is scrolled to
+  isGlimpse?: boolean
 }) {
   const { hero } = entry
   const isPage = mode === "page"
-  const label: ReactNode = isPage ? <BackLink /> : <NextLabel />
   const body = {
     title: work.title,
     contribution: entry.contribution,
     as: isPage ? ("h1" as const) : ("h2" as const),
   }
-  const heroRef = useHeroParallax()
-
-  return (
-    <div
-      ref={heroRef}
-      data-hero-block
-      {...(isPage ? { "data-case-hero": "", "data-handoff-anchor": "" } : {})}
-      className="relative h-[calc(100dvh-3.5rem-4.5rem)] min-h-[40rem] overflow-hidden text-[var(--hero-fg)] lg:h-[calc(100dvh-4.5rem)]"
-      style={{ ...TONES[hero.tone], background: hero.surface }}
-    >
-      <div data-hero-parallax className="relative flex h-full flex-col">
-        {hero.visual === "abi-gradient" ? (
-          <>
-            <AbiGradient className="absolute inset-0" />
-            <AbiHeroBody {...body} />
-            <AbiGrain />
-          </>
-        ) : null}
-        {hero.visual === "terbit-summit" ? <TerbitSummit {...body} /> : null}
-        {hero.visual === "morfolabs-glitch" ? (
-          <MorfolabsGlitch {...body} />
-        ) : null}
-        {hero.visual === "wilmots-floor" ? <WilmotsFloor {...body} /> : null}
-        {hero.visual === "gaiana-runway" ? <GaianaRunway {...body} /> : null}
-        <div className={cn(CONTENT_COLUMN, "relative z-10 pt-10 md:pt-16")}>
-          {label}
-        </div>
-        {hero.visual === "elevate-schedule" ? (
-          <ElevateHeroBody {...body} />
-        ) : null}
-        {hero.visual === "rallyr-mission" ? <RallyrMission {...body} /> : null}
-      </div>
+  const foot = (
+    <>
       {hero.visual === "abi-gradient" ? (
         <AbiHeroLine contribution={entry.contribution} />
       ) : null}
@@ -205,7 +141,40 @@ export function HeroBlock({
       {hero.visual === "morfolabs-glitch" || hero.visual === "gaiana-runway" ? (
         <PlainHeroLine contribution={entry.contribution} />
       ) : null}
-    </div>
+    </>
+  )
+
+  return (
+    <HeroFrame theme={hero} mode={mode} foot={foot}>
+      {hero.visual === "abi-gradient" ? (
+        <>
+          <AbiGradient className="absolute inset-0" />
+          <AbiHeroBody {...body} />
+          <AbiGrain />
+        </>
+      ) : null}
+      {hero.visual === "terbit-summit" ? (
+        <TerbitSummit
+          {...body}
+          isStaged={mode === "section"}
+          isGlimpse={isGlimpse}
+        />
+      ) : null}
+      {hero.visual === "morfolabs-glitch" ? (
+        <MorfolabsGlitch {...body} />
+      ) : null}
+      {hero.visual === "wilmots-floor" ? (
+        <WilmotsFloor {...body} isInteractive={mode !== "teaser"} />
+      ) : null}
+      {hero.visual === "gaiana-runway" ? <GaianaRunway {...body} /> : null}
+      <div className={cn(CONTENT_COLUMN, "relative z-10 pt-10 md:pt-16")}>
+        {heroLabel(mode)}
+      </div>
+      {hero.visual === "elevate-schedule" ? (
+        <ElevateHeroBody {...body} />
+      ) : null}
+      {hero.visual === "rallyr-mission" ? <RallyrMission {...body} /> : null}
+    </HeroFrame>
   )
 }
 

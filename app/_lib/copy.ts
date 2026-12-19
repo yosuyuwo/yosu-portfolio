@@ -18,7 +18,7 @@ export const FOOTER_BACK = {
 } as const
 
 export const CONTACT_CTA = {
-  lead: "Let's",
+  lead: "Let’s",
   emphasis: "talk.",
   note: "Have an idea or a role in mind? Tell me about it.",
 } as const

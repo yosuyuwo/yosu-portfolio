@@ -9,6 +9,7 @@ import gsap from "gsap"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { TransitionLink } from "@/app/_components/transition-link"
+import { WORK_HOME_PATH } from "@/app/_lib/nav"
 import type { WorkItem } from "@/app/_lib/work-item"
 import { cn } from "@/lib/utils"
 
@@ -248,7 +249,7 @@ export function CaseStudyAside({
       className="sticky top-16 flex flex-col gap-12"
     >
       <TransitionLink
-        href="/"
+        href={WORK_HOME_PATH}
         className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
       >
         <ArrowLeftIcon

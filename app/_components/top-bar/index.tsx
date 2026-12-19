@@ -6,6 +6,7 @@ import { loadChatPanel } from "@/app/_components/chat/_lib/load-chat-panel"
 import { LogoMark } from "@/app/_components/logo-mark"
 import { TransitionLink } from "@/app/_components/transition-link"
 import { useChatPanel } from "@/app/_hooks/use-chat-panel"
+import { WORK_HOME_PATH, workSlugFromPath } from "@/app/_lib/nav"
 import type { WorkLink } from "@/app/_lib/work-link"
 import { RESUME_FILE, SITE_NAME } from "@/lib/site-content"
 import { cn } from "@/lib/utils"
@@ -16,7 +17,8 @@ const LINK_CLASS =
   "transition-colors duration-fast hover:text-brand focus-visible:text-brand focus-visible:outline-none"
 
 export function TopBar({ works }: { works: readonly WorkLink[] }) {
-  const isHome = usePathname() === "/"
+  const pathname = usePathname()
+  const homeHref = workSlugFromPath(pathname) ? WORK_HOME_PATH : "/"
   const { setOpen: setChatOpen } = useChatPanel()
 
   return (
@@ -26,7 +28,7 @@ export function TopBar({ works }: { works: readonly WorkLink[] }) {
     >
       <div className="flex h-14 items-center justify-between gap-6 px-4 font-mono text-[11px] tracking-[0.12em] uppercase">
         <TransitionLink
-          href={isHome ? "#top" : "/"}
+          href={pathname === homeHref ? "#top" : homeHref}
           className={cn("flex items-center gap-2.5", LINK_CLASS)}
         >
           <LogoMark className="h-4 text-current" />

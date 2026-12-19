@@ -1,53 +1,81 @@
-import wilmotsTall from "../_assets/wilmots-tall.webp"
-import wilmotsWide from "../_assets/wilmots-wide.webp"
-import morfolabsTall from "../_assets/morfolabs-tall.webp"
-import morfolabsWide from "../_assets/morfolabs-wide.webp"
-import elevateTall from "../_assets/elevate-tall.webp"
-import elevateWide from "../_assets/elevate-wide.webp"
-import rallyrTall from "../_assets/rallyr-tall.webp"
-import rallyrWide from "../_assets/rallyr-wide.webp"
-import terbitTall from "../_assets/terbit-tall.webp"
-import terbitWide from "../_assets/terbit-wide.webp"
-import gaianaTall from "../_assets/gaiana-tall.webp"
-import gaianaWide from "../_assets/gaiana-wide.webp"
-import abiTall from "../_assets/abi-tall.webp"
-import abiWide from "../_assets/abi-wide.webp"
+import abiEvent from "../_assets/abi-event-detail.webp"
+import abiHero from "../_assets/abi-hero.webp"
+import elevateClasses from "../_assets/elevate-classes-carousel.webp"
+import elevateStudio from "../_assets/elevate-studio.webp"
+import gaianaCatalogue from "../_assets/gaiana-catalogue.webp"
+import gaianaHome from "../_assets/gaiana-home.webp"
+import morfolabsForm from "../_assets/morfolabs-get-started.webp"
+import morfolabsHero from "../_assets/morfolabs-hero.webp"
+import rallyrCommunities from "../_assets/rallyr-communities.webp"
+import rallyrPayout from "../_assets/rallyr-payout.webp"
+import terbitArticle from "../_assets/terbit-landing-one-article.webp"
+import terbitNight from "../_assets/terbit-landing-hero-dark.webp"
+import wilmotsBox from "../_assets/wilmots-what-you-get.webp"
+import wilmotsTable from "../_assets/wilmots-gallery.webp"
 
-// a slow connection gets fewer cuts, never a longer wait
-const LOAD_CAP_MS = 2500
+import { isLightIntro } from "./is-light-intro"
+import { pageContent } from "./page-content"
 
-// dark to light, because alternating them at this speed would strobe
+// past this a very slow connection goes on with the shots it has
+const LOAD_CAP_MS = 8000
+
+// dark to light, because alternating them at this speed would strobe; `focus` is the part a tall screen keeps
 const SHOTS = [
-  { wide: wilmotsWide, tall: wilmotsTall },
-  { wide: morfolabsWide, tall: morfolabsTall },
-  { wide: elevateWide, tall: elevateTall },
-  { wide: terbitWide, tall: terbitTall },
-  { wide: rallyrWide, tall: rallyrTall },
-  { wide: gaianaWide, tall: gaianaTall },
-  { wide: abiWide, tall: abiTall },
+  { image: morfolabsHero, focus: "50%" },
+  { image: wilmotsBox, focus: "11%" },
+  { image: elevateStudio, focus: "50%" },
+  { image: wilmotsTable, focus: "39%" },
+  { image: terbitNight, focus: "50%" },
+  { image: morfolabsForm, focus: "75%" },
+  { image: elevateClasses, focus: "75%" },
+  { image: gaianaHome, focus: "50%" },
+  { image: abiHero, focus: "50%" },
+  { image: gaianaCatalogue, focus: "50%" },
+  { image: terbitArticle, focus: "50%" },
+  { image: abiEvent, focus: "50%" },
+  // the NDA note sits in the right corner and has to stay in view
+  { image: rallyrPayout, focus: "100%" },
+  { image: rallyrCommunities, focus: "100%" },
 ]
 
-async function loadShot(src: string): Promise<HTMLImageElement> {
+async function loadShot(src: string, focus: string): Promise<HTMLImageElement> {
   const image = new Image()
+  // the page behind the overlay goes first
+  image.fetchPriority = "low"
   image.src = src
   image.alt = ""
   image.className = "invisible absolute inset-0 size-full object-cover"
+  image.style.objectPosition = `${focus} 50%`
   await image.decode()
   return image
 }
 
-/** The work heroes that arrived in time, in cutting order. */
-export async function loadShots(): Promise<HTMLImageElement[]> {
-  const shape = window.innerWidth > window.innerHeight ? "wide" : "tall"
-  const ready: (HTMLImageElement | null)[] = SHOTS.map(() => null)
-  const loading = SHOTS.map((shot, i) =>
-    loadShot(shot[shape].src).then(
-      (image) => void (ready[i] = image),
-      // a missing still only costs its own cut
-      () => undefined
-    )
-  )
+/** The work screenshots in cutting order, once they and the page's own content have loaded; `onProgress` gets the share settled so far, always ending on 1. A light intro gets none. */
+export async function loadShots(
+  onProgress: (share: number) => void
+): Promise<HTMLImageElement[]> {
+  const wanted = isLightIntro() ? [] : SHOTS
+  const ready: (HTMLImageElement | null)[] = wanted.map(() => null)
+  const content = pageContent()
+  const total = content.length + wanted.length
+  let settled = 0
+  let isClosed = false
+
+  function settle() {
+    if (isClosed) return
+    settled += 1
+    onProgress(settled / total)
+  }
+
+  const loadingShots = wanted.map(async ({ image, focus }, i) => {
+    // a shot that fails only costs its own cut
+    const shot = await loadShot(image.src, focus).catch(() => null)
+    if (!isClosed) ready[i] = shot
+  })
+  const loading = [...content, ...loadingShots].map((item) => item.then(settle))
   const cap = new Promise((resolve) => setTimeout(resolve, LOAD_CAP_MS))
   await Promise.race([Promise.all(loading), cap])
+  isClosed = true
+  if (settled < total) onProgress(1)
   return ready.filter((shot) => shot !== null)
 }

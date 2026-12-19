@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { CHAT_CONTEXT_MESSAGES, type ChatMessage } from "@/app/_lib/chat-schema"
+import { CHAT_CONTEXT_MESSAGES } from "@/app/_lib/chat-limits"
+import type { ChatMessage } from "@/app/_lib/chat-schema"
 
 export type DisplayMessage = ChatMessage & { id: string }
 export type ChatStatus = "idle" | "streaming" | "error"

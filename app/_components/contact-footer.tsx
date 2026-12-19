@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 
 import { CONTACT_CTA, FOOTER_BACK, INTRO } from "@/app/_lib/copy"
-import { workSlugFromPath } from "@/app/_lib/nav"
+import { WORK_HOME_PATH, workSlugFromPath } from "@/app/_lib/nav"
 import { CONTENT_COLUMN, CONTENT_GRID, RAIL_GRID } from "@/app/_lib/page-grid"
 import { ContactDialog } from "./contact-dialog"
 import { FooterDither } from "./footer-dither"
@@ -33,7 +33,10 @@ function useIsWorkPage(): boolean {
 function ClockOrHome() {
   if (!useIsWorkPage()) return <LocalTime />
   return (
-    <TransitionLink href="/" className={cn("justify-self-start", LINK_CLASS)}>
+    <TransitionLink
+      href={WORK_HOME_PATH}
+      className={cn("justify-self-start", LINK_CLASS)}
+    >
       {FOOTER_BACK.work}
     </TransitionLink>
   )

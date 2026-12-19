@@ -65,6 +65,6 @@ export function useHeroEnter<T extends HTMLElement>(
   return {
     ref,
     hasIntro,
-    isEntering: isPage ? isOverlayDone && isBackdropIn : isTeaserVisible,
+    isEntering: isOverlayDone && (isPage ? isBackdropIn : isTeaserVisible),
   }
 }

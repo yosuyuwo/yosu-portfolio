@@ -17,3 +17,12 @@ const WORK_PATH = /^\/work\/([^/]+)/
 export function workSlugFromPath(pathname: string): string | null {
   return WORK_PATH.exec(pathname)?.[1] ?? null
 }
+
+export const V2_PATH = "/v2"
+
+// where work pages go back to
+export const WORK_HOME_PATH = V2_PATH
+
+export function hasSidebar(pathname: string): boolean {
+  return pathname !== V2_PATH && workSlugFromPath(pathname) === null
+}

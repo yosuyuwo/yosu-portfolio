@@ -10,7 +10,12 @@ import { CONTENT_COLUMN } from "@/app/_lib/page-grid"
 import { cn } from "@/lib/utils"
 
 import { useHeroEnter } from "../_hooks/use-hero-enter"
-import { createProgram, fitCanvas, prefersReducedMotion, useWebGL } from "@/app/_lib/webgl"
+import {
+  createProgram,
+  fitCanvas,
+  prefersReducedMotion,
+  useWebGL,
+} from "@/app/_lib/webgl"
 import { isHeroHandoff } from "../../../_lib/hero-handoff"
 
 const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500", "700"] })
@@ -227,9 +232,11 @@ export function AbiGrain() {
     const ctx = canvas?.getContext("2d")
     if (!canvas || !ctx) return
     let image: ImageData | null = null
+    let isOnScreen = false
+    let interval = 0
 
     function resize() {
-      if (!canvas || !ctx) return
+      if (!canvas || !ctx || !isOnScreen) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
       canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
@@ -252,11 +259,19 @@ export function AbiGrain() {
 
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
-    const interval = prefersReducedMotion()
-      ? 0
-      : window.setInterval(draw, GRAIN_REFRESH_MS)
+    // a full screen of random pixels is costly, so a hero out of view draws none
+    const visibility = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry.isIntersecting
+      window.clearInterval(interval)
+      if (!isOnScreen) return
+      resize()
+      if (!prefersReducedMotion())
+        interval = window.setInterval(draw, GRAIN_REFRESH_MS)
+    })
+    visibility.observe(canvas)
     return () => {
       observer.disconnect()
+      visibility.disconnect()
       window.clearInterval(interval)
     }
   }, [])

@@ -1,0 +1,2 @@
+export const CHAT_CONTEXT_MESSAGES = 20
+export const CHAT_MAX_MESSAGE_LENGTH = 1000

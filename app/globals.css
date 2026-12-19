@@ -267,6 +267,10 @@
   --chart-mine: oklch(0.5 0.12 155);
   --chart-others: oklch(0.68 0.01 70);
   --radius: 0.375rem;
+  --glass-tint: 66%;
+  --glass-lens-tint: 42%;
+  --glass-rim: oklch(1 0 0 / 60%);
+  --glass-glow: oklch(1 0 0 / 25%);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
   --sidebar-primary: oklch(0.21 0.006 285.885);
@@ -277,7 +281,13 @@
   --sidebar-ring: oklch(0.705 0.015 286.067);
 }
 
-.dark {
+/* tone-dark: dark tokens for one surface that sits on dark art, whatever the page theme */
+.dark,
+.tone-dark {
+  --glass-tint: 72%;
+  --glass-lens-tint: 56%;
+  --glass-rim: oklch(1 0 0 / 22%);
+  --glass-glow: oklch(1 0 0 / 7%);
   --brand: oklch(0.76 0.15 155);
   --brand-inverse: oklch(0.5 0.12 155);
   --hire: oklch(0.76 0.16 55);

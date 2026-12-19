@@ -1,9 +1,10 @@
 "use client"
 
-// Wilmot's hero, after its live landing page: a full warehouse grid of face-down tiles round a merged block that holds the hero's line; tiles can be picked up and moved, and a lens or a tap shows the product beneath.
+// Wilmot's hero, after its live landing page: a full warehouse grid of face-down tiles round a merged block that holds the logo, the name and the hero's line; tiles can be picked up and moved, and a lens or a tap shows the product beneath.
 
 import { useLayoutEffect, useRef, useState } from "react"
 import { Nunito } from "next/font/google"
+import gsap from "gsap"
 
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,7 @@ import {
 } from "./_hooks/use-lens-cursor"
 import {
   FLOOR,
+  LOGO_SRC,
   TILE_BACK_SRC,
   metricsFor,
   tileFaces,
@@ -27,9 +29,9 @@ import { useTileDrag } from "./_hooks/use-tile-drag"
 const nunito = Nunito({ subsets: ["latin"] })
 
 const FACES = tileFaces()
-const PANEL_TEXT_RATIO = 0.22
-const PANEL_TEXT_MIN_PX = 16
-const PANEL_TEXT_MAX_PX = 28
+// the panel's type and padding grow with the cells, from a small phone's to a laptop's
+const CELL_MIN_PX = 53
+const CELL_RANGE_PX = 50
 const LABEL_RESERVE_PX = 160
 const GRID_LINE = "absolute bg-white/[0.18]"
 const TILE_SHELL =
@@ -149,34 +151,70 @@ function Tile({ face, size }: { face: string; size: number }) {
 // the panel sits on its cells' lines: one pixel short, so its own right and bottom lines stay visible
 function MergedCells({
   metrics,
+  title,
+  as: Title,
+  className,
   children,
 }: {
   metrics: FloorMetrics
+  title: string
+  as: "h1" | "h2"
+  className?: string
   children: string
 }) {
   const { panel, cell } = metrics
-  const fontSize = Math.min(
-    PANEL_TEXT_MAX_PX,
-    Math.max(PANEL_TEXT_MIN_PX, cell * PANEL_TEXT_RATIO)
-  )
+  const scaled = gsap.utils.clamp(0, 1, (cell - CELL_MIN_PX) / CELL_RANGE_PX)
+  const size = (min: number, max: number) =>
+    Math.round(gsap.utils.interpolate(min, max, scaled))
+  const logoSize = size(36, 56)
   return (
-    <p
-      className="absolute z-2 flex items-center font-semibold tracking-tight text-pretty text-white/85"
+    <div
+      className={cn(
+        "absolute z-2 flex flex-col justify-center text-white",
+        className
+      )}
       style={{
         left: panel.col * cell,
         top: panel.row * cell,
         width: panel.cols * cell - 1,
         height: panel.rows * cell - 1,
-        padding: `0 ${Math.round(cell * 0.3)}px`,
-        fontSize,
-        lineHeight: 1.3,
+        padding: size(14, 32),
+        gap: size(10, 18),
         background: FLOOR,
       }}
     >
-      <span data-panel-text className="block">
+      <div className="flex items-center" style={{ gap: size(10, 16) }}>
+        <span
+          data-panel-text
+          className="relative block shrink-0 overflow-hidden rounded-[6px]"
+          style={{ width: logoSize, height: logoSize }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny svg tile, no optimisation to gain */}
+          <img
+            src={LOGO_SRC}
+            alt=""
+            width={logoSize}
+            height={logoSize}
+            draggable={false}
+            className="size-full"
+          />
+        </span>
+        <Title
+          data-panel-text
+          className="leading-none font-bold tracking-tight text-balance"
+          style={{ fontSize: size(18, 32) }}
+        >
+          {title}
+        </Title>
+      </div>
+      <p
+        data-panel-text
+        className="leading-[1.35] font-medium text-pretty text-white/80"
+        style={{ fontSize: size(14, 18) }}
+      >
         {children}
-      </span>
-    </p>
+      </p>
+    </div>
   )
 }
 
@@ -184,14 +222,16 @@ export function WilmotsFloor({
   title,
   contribution,
   as: Title,
+  isInteractive,
 }: {
   title: string
   contribution: string
   as: "h1" | "h2"
+  isInteractive: boolean
 }) {
   const isPage = Title === "h1"
   const hasFinePointer = useFinePointer()
-  const hasLens = isPage && hasFinePointer
+  const hasLens = isInteractive && hasFinePointer
   const { floorRef, metrics, blockedBox } = useFloorMetrics()
   const targetRef = useRef<HTMLDivElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
@@ -200,13 +240,16 @@ export function WilmotsFloor({
     targetRef,
     metrics,
     blockedBox,
-    isInteractive: isPage,
+    isInteractive,
     canFlip: !hasLens,
+    needsHold: !isPage,
   })
   useLensCursor({ floorRef, cursorRef, draggingRef, isEnabled: hasLens })
-  useTileJiggle(tileRefs, hasLens && metrics !== null)
   const { hasIntro, isEntering } = useHeroEnter(isPage, floorRef)
+  useTileJiggle(tileRefs, hasLens && metrics !== null && isEntering)
   useFloorIntro(floorRef, metrics !== null && isEntering, hasIntro)
+  // a teaser is on screen before its entrance starts, so a drawn floor would flash and then draw itself in
+  const waitingClass = hasIntro && !isEntering && "motion-safe:opacity-0"
   const tileSize = metrics ? metrics.cell - metrics.pad * 2 : 0
 
   return (
@@ -216,7 +259,7 @@ export function WilmotsFloor({
       style={{ background: FLOOR }}
     >
       {metrics ? (
-        <div aria-hidden className="absolute inset-0">
+        <div aria-hidden className={cn("absolute inset-0", waitingClass)}>
           <GridLines metrics={metrics} />
           <div
             ref={targetRef}
@@ -230,13 +273,22 @@ export function WilmotsFloor({
                 tileRefs.current[i] = node
               }}
               data-wilmots-tile
+              data-hold-to-drag={isInteractive ? "" : undefined}
+              // a long press would otherwise open the image menu and drop the tile
+              onContextMenu={
+                isInteractive && !hasLens
+                  ? (event) => event.preventDefault()
+                  : undefined
+              }
               className={cn(
-                "group invisible absolute top-0 left-0 z-1 select-none",
-                isPage && "touch-none",
-                isPage && !hasLens && "cursor-grab active:cursor-grabbing"
+                "group invisible absolute top-0 left-0 z-1 select-none [-webkit-touch-callout:none]",
+                isInteractive && "touch-none",
+                isInteractive &&
+                  !hasLens &&
+                  "cursor-grab active:cursor-grabbing"
               )}
               style={{ width: tileSize, height: tileSize }}
-              {...(isPage
+              {...(isInteractive
                 ? {
                     onPointerDown: handlers.onPointerDown(i),
                     onPointerMove: handlers.onPointerMove,
@@ -257,10 +309,18 @@ export function WilmotsFloor({
           background: `linear-gradient(to bottom, transparent, ${FLOOR})`,
         }}
       />
-      <Title className="sr-only">{title}</Title>
       {metrics ? (
-        <MergedCells metrics={metrics}>{contribution}</MergedCells>
-      ) : null}
+        <MergedCells
+          metrics={metrics}
+          title={title}
+          as={Title}
+          className={cn(waitingClass)}
+        >
+          {contribution}
+        </MergedCells>
+      ) : (
+        <Title className="sr-only">{title}</Title>
+      )}
       {hasLens ? (
         <div
           ref={cursorRef}

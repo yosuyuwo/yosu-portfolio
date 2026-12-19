@@ -1,7 +1,7 @@
 import { TransitionLink } from "@/app/_components/transition-link"
 import { WorkCoverMedia } from "@/app/_components/work-cover-media"
 import type { WorkItem } from "@/app/_lib/work-item"
-import { workYear } from "@/app/_lib/works"
+import { workYear } from "@/app/_lib/work-year"
 
 export function WorkCard({
   work,

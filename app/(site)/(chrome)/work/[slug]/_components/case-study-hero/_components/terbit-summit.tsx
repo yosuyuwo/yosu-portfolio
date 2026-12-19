@@ -7,6 +7,8 @@ import type { CSSProperties, RefObject } from "react"
 import Image from "next/image"
 import gsap from "gsap"
 
+import { prefersReducedMotion } from "@/app/_lib/webgl"
+
 import { useHeroEnter } from "../_hooks/use-hero-enter"
 import { PlainHeroLine } from "./hero-line"
 
@@ -41,12 +43,12 @@ const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`
 
 // the word rises as the teaser scrolls in and sinks as the page hero scrolls off, so a handoff lands with it already up
-function useWordScroll(isPage: boolean) {
+function useWordScroll(isPage: boolean, isEnabled: boolean) {
   const wordRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const word = wordRef.current
     const hero = word?.closest("[data-hero-block]")
-    if (!word || !hero) return
+    if (!word || !hero || !isEnabled) return
     const mm = gsap.matchMedia()
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const scrollTrigger = isPage
@@ -59,23 +61,54 @@ function useWordScroll(isPage: boolean) {
       )
     })
     return () => mm.revert()
-  }, [isPage])
+  }, [isPage, isEnabled])
   return wordRef
 }
 
 const PAINTING_HIDDEN: CSSProperties = { opacity: 0 }
 const WORD_HIDDEN: CSSProperties = { opacity: 0, transform: "translateY(100%)" }
+const WORD_RISE = { opacity: 1, yPercent: 0, duration: 1.6, ease: "expo.out" }
+const WORD_SINK = {
+  opacity: 0,
+  yPercent: 100,
+  duration: 0.5,
+  ease: "power2.in",
+}
+
+// in the home deck the painting settles as it rises under the intro; the word has its own cue
+function settlePainting(painting: NodeListOf<Element>) {
+  gsap
+    .timeline()
+    .fromTo(
+      painting,
+      { opacity: 0 },
+      { opacity: 1, duration: 0.6, ease: "power2.out" }
+    )
+    .fromTo(
+      painting,
+      { scale: 1.12 },
+      { scale: 1, duration: 1.8, ease: "expo.out" },
+      0
+    )
+}
 
 // the summit fades in, then the word climbs out from behind the front ridge
 function useSummitEntrance(
   rootRef: RefObject<HTMLDivElement | null>,
   hasIntro: boolean,
-  isEntering: boolean
+  isEntering: boolean,
+  isStaged: boolean
 ) {
   useLayoutEffect(() => {
     const root = rootRef.current
-    if (!root || !hasIntro || !isEntering) return
+    if (!root || !hasIntro) return
     const painting = root.querySelectorAll("[data-terbit-painting]")
+    if (!isEntering) {
+      if (!isStaged || prefersReducedMotion()) return
+      // it painted with the first HTML, so it steps back until its cue instead of flashing before the fade
+      const waiting = gsap.context(() => gsap.set(painting, { opacity: 0 }))
+      return () => waiting.revert()
+    }
     const word = root.querySelectorAll("[data-terbit-word]")
     const mm = gsap.matchMedia()
     mm.add(
@@ -86,7 +119,11 @@ function useSummitEntrance(
       ({ conditions }) => {
         if (conditions?.isStill) {
           gsap.set(painting, { opacity: 1 })
-          gsap.set(word, { opacity: 1, yPercent: 0, y: 0 })
+          if (!isStaged) gsap.set(word, { opacity: 1, yPercent: 0, y: 0 })
+          return
+        }
+        if (isStaged) {
+          settlePainting(painting)
           return
         }
         gsap
@@ -96,34 +133,60 @@ function useSummitEntrance(
             { opacity: 0 },
             { opacity: 1, duration: 1.4, ease: "power2.out" }
           )
-          .fromTo(
-            word,
-            { opacity: 0, yPercent: 100, y: 0 },
-            { opacity: 1, yPercent: 0, duration: 1.6, ease: "expo.out" },
-            0.5
-          )
+          .fromTo(word, { opacity: 0, yPercent: 100, y: 0 }, WORD_RISE, 0.5)
       }
     )
     return () => mm.revert()
-  }, [rootRef, hasIntro, isEntering])
+  }, [rootRef, hasIntro, isEntering, isStaged])
+}
+
+// in the home deck the word rises each time the hero is scrolled to, and sinks again on the way back to the intro
+function useStagedWord(
+  rootRef: RefObject<HTMLDivElement | null>,
+  isStaged: boolean,
+  isUp: boolean
+) {
+  useLayoutEffect(() => {
+    const word = rootRef.current?.querySelector("[data-terbit-word]")
+    if (!word || !isStaged) return
+    // the inline start style reads back in pixels, which would offset the percentages below
+    gsap.set(word, { y: 0, yPercent: 100 })
+    return () => gsap.killTweensOf(word)
+  }, [rootRef, isStaged])
+
+  useLayoutEffect(() => {
+    const word = rootRef.current?.querySelector("[data-terbit-word]")
+    if (!word || !isStaged) return
+    gsap.to(word, {
+      ...(isUp ? WORD_RISE : WORD_SINK),
+      ...(prefersReducedMotion() ? { duration: 0 } : {}),
+      overwrite: true,
+    })
+  }, [rootRef, isStaged, isUp])
 }
 
 export function TerbitSummit({
   title,
   as: Title,
+  isStaged,
+  isGlimpse,
 }: {
   title: string
   as: "h1" | "h2"
+  isStaged: boolean
+  isGlimpse: boolean
 }) {
   const isPage = Title === "h1"
-  const wordRef = useWordScroll(isPage)
+  const wordRef = useWordScroll(isPage, !isStaged)
   const {
     ref: rootRef,
     hasIntro,
     isEntering,
   } = useHeroEnter<HTMLDivElement>(isPage)
-  useSummitEntrance(rootRef, hasIntro, isEntering)
-  const paintingStyle = hasIntro ? PAINTING_HIDDEN : undefined
+  useSummitEntrance(rootRef, hasIntro, isEntering, isStaged)
+  useStagedWord(rootRef, isStaged, isEntering && !isGlimpse)
+  // the home deck clips the whole hero until its cue, so the painting itself can paint with the first HTML
+  const paintingStyle = hasIntro && !isStaged ? PAINTING_HIDDEN : undefined
   return (
     <div
       ref={rootRef}

@@ -13,7 +13,7 @@ export function WorkCoverMedia({
   preload,
   sizes = "(max-width: 768px) 100vw, 50vw",
 }: {
-  work: WorkItem
+  work: Pick<WorkItem, "title" | "coverPath" | "coverVideoPath">
   className?: string
   preload?: boolean
   sizes?: string

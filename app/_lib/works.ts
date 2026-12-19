@@ -20,7 +20,3 @@ function withCdnMedia(work: WorkItem): WorkItem {
 export const WORK_ITEMS: readonly WorkItem[] = (
   WORKS as unknown as readonly WorkItem[]
 ).map(withCdnMedia)
-
-export function workYear(work: WorkItem): number {
-  return work.year ?? new Date(work.publishedAt).getFullYear()
-}
