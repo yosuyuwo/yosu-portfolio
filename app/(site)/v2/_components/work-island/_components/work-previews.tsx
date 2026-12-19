@@ -8,7 +8,7 @@ import { PreviewMedia } from "./preview-media"
 function Preview({ work, hasMedia }: { work: IslandWork; hasMedia: boolean }) {
   return (
     <a
-      href={`#${work.slug}`}
+      href={work.href}
       tabIndex={-1}
       className="grid grid-cols-[20rem_1fr] gap-6 px-1.5 pt-1 pb-1.5"
     >

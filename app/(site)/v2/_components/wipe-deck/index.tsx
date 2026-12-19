@@ -15,6 +15,7 @@ import { WorkIsland } from "../work-island"
 import { WorkPanel } from "../work-panel"
 import { useOverlayDone } from "../../../(chrome)/work/[slug]/_components/case-study-hero/_hooks/use-hero-enter"
 import { useBackHint } from "./_hooks/use-back-hint"
+import { useDeckDock } from "./_hooks/use-deck-dock"
 import { useGlimpseEnter } from "./_hooks/use-glimpse-enter"
 import { useNearPanels } from "./_hooks/use-near-panels"
 import { useWipeDeck } from "./_hooks/use-wipe-deck"
@@ -76,6 +77,7 @@ export function WipeDeck({ works }: { works: readonly WorkItem[] }) {
   ]
   const islandWorks = useMemo(() => works.map(toIslandWork), [works])
   const { isHinting, trackStep } = useBackHint()
+  const dock = useDeckDock(hashes.length - 1)
   const { near, approach } = useNearPanels()
   const { activeIndex, go } = useWipeDeck(stageRef, {
     initialIndex: () => {
@@ -92,7 +94,10 @@ export function WipeDeck({ works }: { works: readonly WorkItem[] }) {
         index === 0 ? window.location.pathname : hashes[index]
       )
     },
-    onStep: trackStep,
+    onStep: (step) => {
+      trackStep(step)
+      dock.trackStep(step)
+    },
   })
 
   const isOnIntro = activeIndex === 0
@@ -105,6 +110,8 @@ export function WipeDeck({ works }: { works: readonly WorkItem[] }) {
       event.preventDefault()
       return
     }
+    // the work page opens with the island down, so it comes back before the hero carries over
+    if (event.target.closest("[data-case-study-link]")) dock.restore()
     const href = event.target.closest("a")?.getAttribute("href") ?? ""
     const index = hashes.indexOf(href)
     if (index === -1) return
@@ -130,6 +137,8 @@ export function WipeDeck({ works }: { works: readonly WorkItem[] }) {
         currentSlug={works[activeIndex - 1]?.slug ?? null}
         isAtTop={isOnIntro}
         isHintingTop={isHinting}
+        isMinimized={dock.isMinimized}
+        onRestore={dock.restore}
       />
       <main
         ref={stageRef}
@@ -147,6 +156,7 @@ export function WipeDeck({ works }: { works: readonly WorkItem[] }) {
             <WorkPanel
               work={work}
               isNear={isNear(i + 1)}
+              isActive={activeIndex === i + 1}
               isGlimpse={isOnIntro}
             />
           </Panel>

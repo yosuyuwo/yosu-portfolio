@@ -54,6 +54,7 @@ export function WorkCarousel({
   children: (api: CarouselApi) => ReactNode
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const hasPlacedRef = useRef(false)
   const [api, setApi] = useState<CarouselApi>()
   useEdgeFades(api, rootRef)
 
@@ -67,7 +68,10 @@ export function WorkCarousel({
     const isStill = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
-    api?.scrollTo(Math.max(0, currentIndex), isStill)
+    if (!api) return
+    // it opens on the current work and only slides to later ones
+    api.scrollTo(Math.max(0, currentIndex), isStill || !hasPlacedRef.current)
+    hasPlacedRef.current = true
   }, [api, currentIndex])
 
   return (

@@ -9,13 +9,18 @@ const RELEASE_TIMEOUT_MS = 3000
 
 let pending: VideoHandoff | null = null
 
+// above the incoming page's own floating card, under the navigation
+const OVER_CARD_Z = "41"
+
 // re-parents the playing video so it outlives the outgoing route until the incoming one paints the same frame
-export function liftVideo(container: HTMLElement): void {
+export function liftVideo(container: HTMLElement, clip?: HTMLElement): void {
   releaseVideo()
   const video = container.querySelector("video")
-  const frame = video?.parentElement
+  const holder = video?.parentElement
+  // the element whose shape crops the video, when that isn't its parent
+  const frame = clip ?? holder
   const src = video?.getAttribute("src")
-  if (!video || !frame || !src || video.paused) return
+  if (!video || !holder || !frame || !src || video.paused) return
 
   const rect = frame.getBoundingClientRect()
   const overlay = document.createElement("div")
@@ -30,6 +35,10 @@ export function liftVideo(container: HTMLElement): void {
     pointerEvents: "none",
   })
   overlay.setAttribute("aria-hidden", "true")
+  if (clip) {
+    overlay.style.zIndex = OVER_CARD_Z
+    video.style.transform = getComputedStyle(holder).transform
+  }
   overlay.append(video)
   document.body.append(overlay)
 

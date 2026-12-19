@@ -69,6 +69,11 @@ export function revealPage(): gsap.core.Timeline {
 
 let isFadeQueued = false
 
+// the next route opens on the hero already on screen, so nothing in it is hidden or revealed
+export function beginStillRoute(): void {
+  document.documentElement.setAttribute(HANDOFF_ATTR, "")
+}
+
 function settleHandoff(): boolean {
   const root = document.documentElement
   if (!root.hasAttribute(HANDOFF_ATTR)) return false
@@ -145,7 +150,8 @@ export function handOff(
   const main = section.closest("main")
   const leaving = main
     ? Array.from(main.children).filter(
-        (el): el is HTMLElement => el instanceof HTMLElement && el !== section
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && !el.contains(section)
       )
     : []
   const fading = [
@@ -169,11 +175,16 @@ export function handOff(
           section.style.marginTop = `${slotOffset}px`
           scrollInstant(0)
           liftVideo(section)
-          document.documentElement.setAttribute(HANDOFF_ATTR, "")
+          beginStillRoute()
           resolve()
         },
       })
       .to(fading, { autoAlpha: 0, duration: 0.45, ease: "power2.out" }, 0)
+      .to(
+        main?.querySelectorAll("[data-handoff-show]") ?? [],
+        { autoAlpha: 1, duration: 0.45, ease: "power2.out" },
+        0
+      )
       .to(
         scroll,
         {

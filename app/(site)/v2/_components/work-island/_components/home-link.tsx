@@ -3,7 +3,7 @@
 // the logo, until its tooltip opens or the deck hints at it: then it turns into what a click does.
 
 import { useState } from "react"
-import { ArrowUpIcon, ThumbsUpIcon } from "lucide-react"
+import { ArrowUpIcon, HouseIcon, ThumbsUpIcon } from "lucide-react"
 
 import { LogoMark } from "@/app/_components/logo-mark"
 import {
@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 
 const LABEL = "Back to top"
+const LEAVE_LABEL = "Back to home"
 const AT_TOP_LABEL = "You're at the top of the page"
 const TOOLTIP_DELAY_MS = 700
 
@@ -25,15 +26,22 @@ const SWAP_OUT = "scale-25 opacity-0 blur-sm"
 export function HomeLink({
   isAtTop,
   isHinting,
+  homeHref,
 }: {
   isAtTop: boolean
   isHinting: boolean
+  // set away from the deck, where the logo leads back to it
+  homeHref?: string
 }) {
   const [isOpen, setOpen] = useState(false)
   const isShown = isOpen || isHinting
-  const label = isAtTop ? AT_TOP_LABEL : LABEL
+  const stayLabel = isAtTop ? AT_TOP_LABEL : LABEL
+  const label = homeHref ? LEAVE_LABEL : stayLabel
   const icons = [
-    { Icon: ArrowUpIcon, isActive: isShown && !isAtTop },
+    {
+      Icon: homeHref ? HouseIcon : ArrowUpIcon,
+      isActive: isShown && !isAtTop,
+    },
     { Icon: ThumbsUpIcon, isActive: isShown && isAtTop },
   ]
   return (
@@ -42,7 +50,7 @@ export function HomeLink({
         delay={TOOLTIP_DELAY_MS}
         render={
           <a
-            href="#top"
+            href={homeHref ?? "#top"}
             aria-label={label}
             className="relative flex h-9 shrink-0 items-center squircle px-3 transition-colors duration-fast outline-none hover:text-brand focus-visible:ring-2 focus-visible:ring-brand"
           />

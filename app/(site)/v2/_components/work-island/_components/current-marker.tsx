@@ -37,6 +37,7 @@ export function CurrentMarker({
   moveLensRef: RefObject<MoveLens | null>
 }) {
   const markerRef = useRef<HTMLDivElement>(null)
+  const hasDrawnRef = useRef(false)
   const spotRef = useRef<Spot>({ x: 0, width: 0, opacity: 0 })
 
   useLayoutEffect(() => {
@@ -72,7 +73,12 @@ export function CurrentMarker({
     }
 
     // coming back from the intro or footer it fades in on the spot instead of sliding over
-    if (current && spot.opacity === 0) place()
+    if (current && spot.opacity === 0) {
+      // a page that opens on a work shows its marker from the start
+      if (!hasDrawnRef.current) spot.opacity = 1
+      place()
+    }
+    hasDrawnRef.current = true
     const slide = gsap.to(spot, {
       ...(current
         ? { x: current.offsetLeft, width: current.offsetWidth, opacity: 1 }

@@ -84,7 +84,7 @@ export function IslandMenu({
             return (
               <li key={work.slug}>
                 <a
-                  href={`#${work.slug}`}
+                  href={work.href}
                   aria-current={isCurrent ? "location" : undefined}
                   onClick={() => setOpen(false)}
                   className={cn(

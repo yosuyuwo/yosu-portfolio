@@ -229,7 +229,10 @@ export function GaianaRunway({
         ) : (
           <div
             ref={canvasHostRef}
-            className="absolute inset-0 opacity-0 transition-opacity duration-slow group-data-[wall=gl]:opacity-100"
+            className={cn(
+              "absolute inset-0 opacity-0 group-data-[wall=gl]:opacity-100",
+              hasIntro && "transition-opacity duration-slow"
+            )}
           />
         )}
       </div>

@@ -23,9 +23,17 @@ import { CaseStudyHero } from "../case-study-hero"
 import { CaseStudyAside } from "./_components/case-study-aside"
 import {
   sectionsFor,
+  type CaseStudy as Study,
   type CaseStudyEntry,
   type NavItem,
 } from "../../_types/case-study"
+
+type AsideOptions = {
+  next: WorkItem
+  nextHref?: string
+  // the island already leads home and floats over the top of the page
+  isUnderIsland?: boolean
+}
 
 function slugify(text: string): string {
   return text
@@ -47,12 +55,12 @@ function workSectionNav(work: WorkItem): NavItem[] {
 
 function WithAside({
   items,
-  next,
+  aside,
   className,
   children,
 }: {
   items: readonly NavItem[]
-  next: WorkItem
+  aside: AsideOptions
   className: string
   children: ReactNode
 }) {
@@ -67,9 +75,56 @@ function WithAside({
         {children}
       </article>
       <aside className="max-lg:hidden lg:col-span-3 lg:col-start-10">
-        <CaseStudyAside items={items} next={next} />
+        <CaseStudyAside items={items} {...aside} />
       </aside>
     </div>
+  )
+}
+
+export function CaseStudyArticle({
+  work,
+  study,
+  ...aside
+}: {
+  work: WorkItem
+  study?: Study
+} & AsideOptions) {
+  if (!study) {
+    const items = workSectionNav(work)
+    const layouts = assignSectionLayouts(work.sections)
+    return (
+      <WithAside items={items} aside={aside} className="gap-28 md:gap-44">
+        {work.sections.map((section, i) => (
+          <div key={items[i].id} id={items[i].id} className="scroll-mt-24">
+            <WorkDetailSection section={section} layout={layouts[i]} />
+          </div>
+        ))}
+      </WithAside>
+    )
+  }
+
+  return (
+    <WithAside
+      items={sectionsFor(study)}
+      aside={aside}
+      className="gap-32 md:gap-48"
+    >
+      <OverviewBlock study={study} />
+      <ProblemBlock study={study} />
+      <AudienceBlock study={study} />
+      <ResearchBlock study={study} />
+      <DecisionsBlock
+        study={study}
+        after={
+          <AskSuggestions
+            heading="Ask me about these decisions"
+            questions={study.questions}
+            className="mt-16"
+          />
+        }
+      />
+      <OutcomeBlock study={study} />
+    </WithAside>
   )
 }
 
@@ -82,49 +137,10 @@ export function CaseStudy({
   entry: CaseStudyEntry
   next: WorkItem
 }) {
-  const { study } = entry
-
-  if (!study) {
-    const items = workSectionNav(work)
-    const layouts = assignSectionLayouts(work.sections)
-    return (
-      <>
-        <CaseStudyHero work={work} entry={entry} next={next} />
-        <WithAside items={items} next={next} className="gap-28 md:gap-44">
-          {work.sections.map((section, i) => (
-            <div key={items[i].id} id={items[i].id} className="scroll-mt-24">
-              <WorkDetailSection section={section} layout={layouts[i]} />
-            </div>
-          ))}
-        </WithAside>
-      </>
-    )
-  }
-
   return (
     <>
       <CaseStudyHero work={work} entry={entry} next={next} />
-      <WithAside
-        items={sectionsFor(study)}
-        next={next}
-        className="gap-32 md:gap-48"
-      >
-        <OverviewBlock study={study} />
-        <ProblemBlock study={study} />
-        <AudienceBlock study={study} />
-        <ResearchBlock study={study} />
-        <DecisionsBlock
-          study={study}
-          after={
-            <AskSuggestions
-              heading="Ask me about these decisions"
-              questions={study.questions}
-              className="mt-16"
-            />
-          }
-        />
-        <OutcomeBlock study={study} />
-      </WithAside>
+      <CaseStudyArticle work={work} study={entry.study} next={next} />
     </>
   )
 }

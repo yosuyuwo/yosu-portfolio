@@ -19,13 +19,14 @@ const HERO_SLOT = 0
 export function NextCaseStudy({
   work,
   entry,
+  href = `/work/${work.slug}`,
 }: {
   work: WorkItem
   entry: CaseStudyEntry
+  href?: string
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const { handOffTo } = usePageTransition()
-  const href = `/work/${work.slug}`
 
   return (
     // min-h-svh lets the page scroll far enough to park the hero at the top

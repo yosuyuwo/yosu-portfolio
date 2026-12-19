@@ -7,145 +7,47 @@ import type { PointerEvent } from "react"
 import gsap from "gsap"
 import { Maximize2Icon, MinusIcon, XIcon } from "lucide-react"
 
+import { CoverVideo } from "@/app/_components/cover-video"
 import { WorkCoverMedia } from "@/app/_components/work-cover-media"
 import type { WorkItem } from "@/app/_lib/work-item"
+import { prefersReducedMotion } from "@/app/_lib/webgl"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
 import { useBackdropIn } from "../_hooks/use-backdrop-enter"
+import { useHoverFollow } from "../_hooks/use-hover-follow"
+import { EXPAND_S, flipFrom, recordFlip } from "../_lib/flip-from"
 
 const PEEK_PX = 4
 const CLICK_SLOP_PX = 4
 const RESTORE_RATIO = 0.75
-const HERO_HIDE_RATIO = 0.4
-const MAGNET_PX = 10
-const PAN_PX = 8
-const EXPAND_S = 0.7
+const HERO_RATIO = 0.4
+const LIFT_S = 0.6
+const STRIP_PX = 72
+const HERO_LINE_PX = 120
+const LINE_BESIDE_QUERY = "(min-width: 1024px)"
 // the next project counts as reached once its section's top passes 60% down the screen
 const NEXT_ROOT_MARGIN = "0px 0px -40% 0px"
 
+// shown over the hero as well, raised clear of the strip under it
+type OverHero = {
+  // the hero's line runs along its foot, where a narrow screen has no room beside it
+  hasLineBelow: boolean
+  // the lighter video the last page was playing in this very spot; the full one takes over once it opens larger
+  carriedSrc?: string
+}
+
 type Drag = { startX: number; base: number; moved: boolean }
-
-type Follow = {
-  cardX: gsap.QuickToFunc
-  cardY: gsap.QuickToFunc
-  mediaX: gsap.QuickToFunc
-  mediaY: gsap.QuickToFunc
-  pillX: gsap.QuickToFunc
-  pillY: gsap.QuickToFunc
-}
-
-// the card leans toward the cursor, the footage pans the other way, and the expand pill rides under the pointer
-function useHoverFollow() {
-  const cardRef = useRef<HTMLDivElement>(null)
-  const mediaRef = useRef<HTMLDivElement>(null)
-  const pillRef = useRef<HTMLSpanElement>(null)
-  const followRef = useRef<Follow | null>(null)
-
-  useEffect(() => {
-    const card = cardRef.current
-    const media = mediaRef.current
-    const pill = pillRef.current
-    if (!card || !media || !pill) return
-    const mm = gsap.matchMedia()
-    mm.add("(prefers-reduced-motion: no-preference) and (hover: hover)", () => {
-      const ease = { duration: 0.6, ease: "expo.out" }
-      gsap.set(media, { scale: 1.08 })
-      followRef.current = {
-        cardX: gsap.quickTo(card, "x", ease),
-        cardY: gsap.quickTo(card, "y", ease),
-        mediaX: gsap.quickTo(media, "x", ease),
-        mediaY: gsap.quickTo(media, "y", ease),
-        pillX: gsap.quickTo(pill, "x", { duration: 0.35, ease: "power3.out" }),
-        pillY: gsap.quickTo(pill, "y", { duration: 0.35, ease: "power3.out" }),
-      }
-      return () => {
-        followRef.current = null
-      }
-    })
-    return () => mm.revert()
-  }, [])
-
-  // the pill jumps to the pointer on entry instead of sliding in from the corner
-  function handleEnter(event: PointerEvent<HTMLElement>) {
-    const follow = followRef.current
-    if (!follow || event.pointerType !== "mouse") return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
-    follow.pillX(x, x)
-    follow.pillY(y, y)
-  }
-
-  function handleMove(event: PointerEvent<HTMLElement>, isPaused: boolean) {
-    const follow = followRef.current
-    if (!follow || isPaused || event.pointerType !== "mouse") return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const px = (event.clientX - rect.left) / rect.width - 0.5
-    const py = (event.clientY - rect.top) / rect.height - 0.5
-    follow.cardX(px * MAGNET_PX)
-    follow.cardY(py * MAGNET_PX)
-    follow.mediaX(-px * PAN_PX * 2)
-    follow.mediaY(-py * PAN_PX * 2)
-    follow.pillX(event.clientX - rect.left)
-    follow.pillY(event.clientY - rect.top)
-  }
-
-  function handleLeave() {
-    const follow = followRef.current
-    if (!follow) return
-    follow.cardX(0)
-    follow.cardY(0)
-    follow.mediaX(0)
-    follow.mediaY(0)
-  }
-
-  function settle() {
-    gsap.killTweensOf([cardRef.current, mediaRef.current])
-    gsap.set([cardRef.current, mediaRef.current], { x: 0, y: 0 })
-  }
-
-  return {
-    cardRef,
-    mediaRef,
-    pillRef,
-    handleEnter,
-    handleMove,
-    handleLeave,
-    settle,
-  }
-}
-
-// FLIP: the card is laid out at its new size, then scaled back from where it was
-function flipFrom(el: HTMLElement, first: DOMRect) {
-  const last = el.getBoundingClientRect()
-  gsap.fromTo(
-    el,
-    {
-      x: first.left - last.left,
-      y: first.top - last.top,
-      scaleX: first.width / last.width,
-      scaleY: first.height / last.height,
-      transformOrigin: "0 0",
-    },
-    {
-      x: 0,
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      duration: prefersReducedMotion() ? 0 : EXPAND_S,
-      ease: "expo.inOut",
-    }
-  )
-}
 
 function tuckedX(el: HTMLElement): number {
   const right = parseFloat(getComputedStyle(el).right) || 0
   return el.offsetWidth + right - PEEK_PX
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+function liftOver({ hasLineBelow }: Pick<OverHero, "hasLineBelow">): number {
+  const isLineInTheWay =
+    hasLineBelow && !window.matchMedia(LINE_BESIDE_QUERY).matches
+  return STRIP_PX + (isLineInTheWay ? HERO_LINE_PX : 0)
 }
 
 // the next project's video swaps in while its section is on screen, so a handoff arrives on the footage already playing
@@ -172,10 +74,12 @@ function MediaLayer({
   work,
   isShown,
   sizes,
+  fullSrc,
 }: {
   work: WorkItem
   isShown: boolean
   sizes: string
+  fullSrc?: string
 }) {
   return (
     <div
@@ -186,6 +90,7 @@ function MediaLayer({
       )}
     >
       <WorkCoverMedia work={work} preload sizes={sizes} />
+      {fullSrc ? <CoverVideo src={fullSrc} hasSkeleton={false} /> : null}
     </div>
   )
 }
@@ -193,19 +98,25 @@ function MediaLayer({
 export function FloatingVideo({
   work,
   next,
+  overHero,
 }: {
   work: WorkItem
   next: WorkItem
+  overHero?: OverHero
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
+  const liftRef = useRef<HTMLDivElement>(null)
+  const restingLiftRef = useRef(0)
   const showRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   const playRef = useRef<HTMLButtonElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const dragRef = useRef<Drag | null>(null)
-  const firstRectRef = useRef<DOMRect | null>(null)
+  const firstStateRef = useRef<ReturnType<typeof recordFlip> | null>(null)
   const isExpandedRef = useRef(false)
   const [isExpanded, setExpanded] = useState(false)
+  const [hasExpanded, setHasExpanded] = useState(false)
+  const carriedSrc = overHero?.carriedSrc
   const { isAtNext, hasReachedNext } = useNextInView(next)
   const shown = isAtNext ? next : work
   const mediaSizes = isExpanded ? "92vw" : "16rem"
@@ -226,16 +137,20 @@ export function FloatingVideo({
     const el = showRef.current
     if (!el) return
     settle()
-    firstRectRef.current = el.getBoundingClientRect()
+    firstStateRef.current = recordFlip(el)
     isExpandedRef.current = next
     setExpanded(next)
+    if (next) setHasExpanded(true)
   }
 
   useLayoutEffect(() => {
     const el = showRef.current
-    const first = firstRectRef.current
+    const first = firstStateRef.current
     if (!el || !first) return
-    firstRectRef.current = null
+    firstStateRef.current = null
+    // the flip measures where the card ends up, so the lift has to be settled first
+    gsap.killTweensOf(liftRef.current)
+    gsap.set(liftRef.current, { y: isExpanded ? 0 : -restingLiftRef.current })
     flipFrom(el, first)
     gsap.to(backdropRef.current, {
       autoAlpha: isExpanded ? 1 : 0,
@@ -276,6 +191,9 @@ export function FloatingVideo({
   }, [isTucked])
 
   const isBackdropIn = useBackdropIn()
+  const isShownOverHero = overHero !== undefined
+  const hasLineBelow = overHero?.hasLineBelow ?? false
+  const isAlreadyShownRef = useRef(overHero?.carriedSrc !== undefined)
 
   // the observer counts the hero's entrance clip, so it waits until the hero is fully in
   useEffect(() => {
@@ -284,7 +202,9 @@ export function FloatingVideo({
     if (!el || !hero || !isBackdropIn) return
     const footer = document.querySelector("[data-site-footer]")
     const hiding = { byHero: true, byFooter: false }
-    gsap.set(el, { autoAlpha: 0, y: 24 })
+    let isOverHero = true
+    const isShownFirst = isAlreadyShownRef.current
+    gsap.set(el, { autoAlpha: isShownFirst ? 1 : 0, y: isShownFirst ? 0 : 24 })
 
     function apply() {
       if (!el || isExpandedRef.current) return
@@ -297,12 +217,27 @@ export function FloatingVideo({
       })
     }
 
+    function updateLift(duration: number) {
+      if (!isShownOverHero) return
+      restingLiftRef.current = isOverHero ? liftOver({ hasLineBelow }) : 0
+      if (isExpandedRef.current) return
+      gsap.to(liftRef.current, {
+        y: -restingLiftRef.current,
+        duration: prefersReducedMotion() ? 0 : duration,
+        ease: "expo.out",
+        overwrite: true,
+      })
+    }
+    updateLift(0)
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        hiding.byHero = entry.intersectionRatio > HERO_HIDE_RATIO
+        isOverHero = entry.intersectionRatio > HERO_RATIO
+        hiding.byHero = isOverHero && !isShownOverHero
+        updateLift(LIFT_S)
         apply()
       },
-      { threshold: [0, HERO_HIDE_RATIO, 1] }
+      { threshold: [0, HERO_RATIO, 1] }
     )
     observer.observe(hero)
 
@@ -322,16 +257,20 @@ export function FloatingVideo({
       if (!frame) frame = requestAnimationFrame(checkFooter)
     }
     window.addEventListener("scroll", handleScroll, { passive: true })
-    window.addEventListener("resize", handleScroll)
+    function handleResize() {
+      updateLift(0)
+      handleScroll()
+    }
+    window.addEventListener("resize", handleResize)
     checkFooter()
 
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", handleScroll)
-      window.removeEventListener("resize", handleScroll)
+      window.removeEventListener("resize", handleResize)
     }
-  }, [isBackdropIn])
+  }, [isBackdropIn, isShownOverHero, hasLineBelow])
 
   function handlePointerDown(event: PointerEvent<HTMLButtonElement>) {
     const el = wrapRef.current
@@ -384,109 +323,121 @@ export function FloatingVideo({
             : "right-4 bottom-4 z-40 w-40 md:right-6 md:bottom-6 md:w-64"
         )}
       >
-        <div
-          ref={showRef}
-          {...(isExpanded
-            ? {
-                role: "dialog",
-                "aria-modal": true,
-                "aria-label": `${shown.title} video`,
-              }
-            : {})}
-          className={cn(
-            "invisible relative opacity-0",
-            isExpanded &&
-              "pointer-events-auto w-[min(92vw,90rem,calc(88dvh*16/9))]"
-          )}
-        >
-          <div ref={cardRef}>
-            <button
-              ref={playRef}
-              type="button"
-              onClick={() => toggleExpanded(!isExpanded)}
-              onPointerEnter={handleFollowEnter}
-              onPointerMove={(event) => handleFollowMove(event, isExpanded)}
-              onPointerLeave={handleFollowLeave}
-              tabIndex={isTucked ? -1 : 0}
-              aria-label={
-                isExpanded ? "Shrink the video" : "Play the video larger"
-              }
-              className={cn(
-                "group relative block aspect-video w-full overflow-hidden squircle-lg bg-black shadow-2xl ring-1 ring-white/10",
-                isExpanded && "cursor-zoom-out"
-              )}
-            >
-              <div ref={mediaRef} className="absolute inset-0">
-                <MediaLayer
-                  work={work}
-                  isShown={!isAtNext}
-                  sizes={mediaSizes}
-                />
-                {hasReachedNext ? (
-                  <MediaLayer
-                    work={next}
-                    isShown={isAtNext}
-                    sizes={mediaSizes}
-                  />
-                ) : null}
-              </div>
-              {/* stays mounted while expanded: the follow tweens are bound to this node */}
-              <span
-                ref={pillRef}
-                aria-hidden
+        <div ref={liftRef}>
+          <div
+            ref={showRef}
+            {...(isExpanded
+              ? {
+                  role: "dialog",
+                  "aria-modal": true,
+                  "aria-label": `${shown.title} video`,
+                }
+              : {})}
+            className={cn(
+              "invisible relative opacity-0",
+              isExpanded &&
+                "pointer-events-auto w-[min(92vw,90rem,calc(88dvh*16/9))]"
+            )}
+          >
+            <div ref={cardRef}>
+              <button
+                ref={playRef}
+                type="button"
+                onClick={() => toggleExpanded(!isExpanded)}
+                onPointerEnter={handleFollowEnter}
+                onPointerMove={(event) => handleFollowMove(event, isExpanded)}
+                onPointerLeave={handleFollowLeave}
+                tabIndex={isTucked ? -1 : 0}
+                aria-label={
+                  isExpanded ? "Shrink the video" : "Play the video larger"
+                }
                 className={cn(
-                  "pointer-events-none absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 squircle bg-black/70 px-2.5 py-1.5 text-xs whitespace-nowrap text-white opacity-0 backdrop-blur-sm transition-opacity duration-fast",
-                  isExpanded ? "invisible" : "group-hover:opacity-100"
+                  "group relative block aspect-video w-full overflow-hidden squircle-lg bg-black shadow-2xl ring-1 ring-white/10",
+                  isExpanded && "cursor-zoom-out"
                 )}
               >
-                <Maximize2Icon className="size-3" />
-                Expand
-              </span>
-            </button>
+                <div ref={mediaRef} className="absolute inset-0">
+                  <MediaLayer
+                    work={
+                      carriedSrc
+                        ? { ...work, coverVideoPath: carriedSrc }
+                        : work
+                    }
+                    isShown={!isAtNext}
+                    sizes={mediaSizes}
+                    fullSrc={
+                      carriedSrc && hasExpanded
+                        ? work.coverVideoPath
+                        : undefined
+                    }
+                  />
+                  {hasReachedNext ? (
+                    <MediaLayer
+                      work={next}
+                      isShown={isAtNext}
+                      sizes={mediaSizes}
+                    />
+                  ) : null}
+                </div>
+                {/* stays mounted while expanded: the follow tweens are bound to this node */}
+                <span
+                  ref={pillRef}
+                  aria-hidden
+                  className={cn(
+                    "pointer-events-none absolute top-0 left-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 squircle bg-black/70 px-2.5 py-1.5 text-xs whitespace-nowrap text-white opacity-0 backdrop-blur-sm transition-opacity duration-fast",
+                    isExpanded ? "invisible" : "group-hover:opacity-100"
+                  )}
+                >
+                  <Maximize2Icon className="size-3" />
+                  Expand
+                </span>
+              </button>
+            </div>
+
+            {isExpanded ? (
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => toggleExpanded(false)}
+                aria-label="Close video"
+                title="Close video"
+                className="absolute top-3 right-3 flex size-9 items-center justify-center squircle bg-black/60 text-white transition-colors duration-fast hover:bg-black/80"
+              >
+                <XIcon className="size-4" />
+              </button>
+            ) : null}
+
+            {isTucked || isExpanded ? null : (
+              <button
+                type="button"
+                onClick={() => setTucked(true)}
+                aria-label="Minimize video"
+                title="Minimize video"
+                className="absolute top-2 right-2 flex size-7 items-center justify-center squircle bg-black/60 text-white transition-colors duration-fast hover:bg-black/80"
+              >
+                <MinusIcon className="size-3.5" />
+              </button>
+            )}
+
+            {isTucked ? (
+              <button
+                type="button"
+                aria-label="Show video"
+                title="Show video"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ")
+                    setTucked(false)
+                }}
+                className={cn(
+                  "absolute inset-y-0 -left-4 w-[calc(1rem+4px)] cursor-grab touch-none active:cursor-grabbing",
+                  "focus-visible:outline-2 focus-visible:outline-brand"
+                )}
+              />
+            ) : null}
           </div>
-
-          {isExpanded ? (
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={() => toggleExpanded(false)}
-              aria-label="Close video"
-              title="Close video"
-              className="absolute top-3 right-3 flex size-9 items-center justify-center squircle bg-black/60 text-white transition-colors duration-fast hover:bg-black/80"
-            >
-              <XIcon className="size-4" />
-            </button>
-          ) : null}
-
-          {isTucked || isExpanded ? null : (
-            <button
-              type="button"
-              onClick={() => setTucked(true)}
-              aria-label="Minimize video"
-              title="Minimize video"
-              className="absolute top-2 right-2 flex size-7 items-center justify-center squircle bg-black/60 text-white transition-colors duration-fast hover:bg-black/80"
-            >
-              <MinusIcon className="size-3.5" />
-            </button>
-          )}
-
-          {isTucked ? (
-            <button
-              type="button"
-              aria-label="Show video"
-              title="Show video"
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") setTucked(false)
-              }}
-              className={cn(
-                "absolute inset-y-0 -left-4 w-[calc(1rem+4px)] cursor-grab touch-none active:cursor-grabbing",
-                "focus-visible:outline-2 focus-visible:outline-brand"
-              )}
-            />
-          ) : null}
         </div>
       </div>
     </>

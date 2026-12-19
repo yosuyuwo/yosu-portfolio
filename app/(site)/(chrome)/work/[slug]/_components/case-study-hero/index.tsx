@@ -60,7 +60,8 @@ function BackLink() {
 function heroLabel(mode: HeroMode): ReactNode {
   if (mode === "page") return <BackLink />
   if (mode === "teaser") return <NextLabel />
-  return null
+  // keeps the label's line, so the content sits where the work page has it
+  return <span aria-hidden className={LABEL_ROW} />
 }
 
 function NextLabel() {

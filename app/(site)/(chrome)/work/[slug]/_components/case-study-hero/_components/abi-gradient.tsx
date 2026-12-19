@@ -132,6 +132,9 @@ void main() {
 }
 `
 
+// one clock for every gradient, so a hero carried over to the next page keeps its streaks where they were
+let gradientStartedAt: number | null = null
+
 function startGradient(canvas: HTMLCanvasElement): (() => void) | null {
   const program = createProgram(canvas, GRADIENT_FRAGMENT, {
     antialias: false,
@@ -142,7 +145,7 @@ function startGradient(canvas: HTMLCanvasElement): (() => void) | null {
   const uRes = uniform("uRes")
   const uTime = uniform("uTime")
   const isStill = prefersReducedMotion()
-  const startedAt = performance.now()
+  const startedAt = (gradientStartedAt ??= performance.now())
   let frame = 0
   let isVisible = true
   // the streaks fade up over the plain surface; a "next project" arrival keeps them as they were
@@ -210,6 +213,7 @@ function startLogo(canvas: HTMLCanvasElement): (() => void) | null {
     frame = requestAnimationFrame(draw)
   })
   resize.observe(canvas)
+  draw()
   if (host)
     logoReveals.set(host, (value) => {
       reveal = value
@@ -232,7 +236,8 @@ export function AbiGrain() {
     const ctx = canvas?.getContext("2d")
     if (!canvas || !ctx) return
     let image: ImageData | null = null
-    let isOnScreen = false
+    // a hero carried over is on screen already and can't wait a frame to be told so
+    let isOnScreen = isHeroHandoff()
     let interval = 0
 
     function resize() {
@@ -257,6 +262,7 @@ export function AbiGrain() {
       ctx.putImageData(image, 0, 0)
     }
 
+    resize()
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
     // a full screen of random pixels is costly, so a hero out of view draws none

@@ -18,7 +18,12 @@ import {
 } from "../_lib/wall"
 import type { WallLayout } from "../_lib/wall"
 import { ATLAS_COLS, ATLAS_ROWS, WALL_FRAGMENT } from "../_lib/wall-shader"
-import { createProgram, fitCanvas, prefersReducedMotion, useWebGL } from "@/app/_lib/webgl"
+import {
+  createProgram,
+  fitCanvas,
+  prefersReducedMotion,
+  useWebGL,
+} from "@/app/_lib/webgl"
 import type { Program } from "@/app/_lib/webgl"
 
 const MAX_DPR = 2
@@ -44,6 +49,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
+// kept once built, so a hero carried over to the next page draws its wall at once
+let builtAtlas: HTMLCanvasElement | null = null
+
 async function buildAtlas(): Promise<HTMLCanvasElement> {
   const images = await Promise.all(
     Array.from({ length: PRODUCT_COUNT }, (_, i) => loadImage(productSrc(i)))
@@ -61,6 +69,7 @@ async function buildAtlas(): Promise<HTMLCanvasElement> {
       PHOTO.height
     )
   })
+  builtAtlas = atlas
   return atlas
 }
 
@@ -214,18 +223,22 @@ function startWall(
     frame = requestAnimationFrame(draw)
   }
 
-  buildAtlas()
-    .then((atlas) => {
-      if (isStopped) return
-      uploadAtlas(program, atlas)
-      isReady = true
-      root.dataset.wall = "gl"
-      last = performance.now()
-      frame = requestAnimationFrame(draw)
-    })
-    .catch(() => {
-      if (!isStopped) onUnavailable()
-    })
+  function showWall(atlas: HTMLCanvasElement) {
+    if (isStopped || !program) return
+    uploadAtlas(program, atlas)
+    isReady = true
+    root!.dataset.wall = "gl"
+    last = performance.now()
+    frame = requestAnimationFrame(draw)
+  }
+
+  if (builtAtlas) showWall(builtAtlas)
+  else
+    buildAtlas()
+      .then(showWall)
+      .catch(() => {
+        if (!isStopped) onUnavailable()
+      })
 
   return () => {
     isStopped = true

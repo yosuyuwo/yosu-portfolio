@@ -1,14 +1,7 @@
 import { Suspense } from "react"
-import { ArrowRightIcon } from "lucide-react"
 
-import { TransitionLink } from "@/app/_components/transition-link"
-import { skipIntro } from "@/app/_lib/intro-visit"
 import type { WorkItem } from "@/app/_lib/work-item"
-import { workYear } from "@/app/_lib/work-year"
-import { buttonVariants } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
 
-import { workMeta } from "../_lib/work-meta"
 import { LazyHeroBlock } from "../_lib/lazy-panels"
 import { HeroFrame } from "../../(chrome)/work/[slug]/_components/case-study-hero/_components/hero-frame"
 import {
@@ -23,7 +16,17 @@ import {
   heroEntryFor,
   type HeroEntry,
 } from "../../(chrome)/work/[slug]/_lib/hero-entries"
+import type { HeroTheme } from "../../(chrome)/work/[slug]/_types/case-study"
+import { CaseStudyLink } from "./case-study-link"
 import { HeroPlaceholder } from "./hero-placeholder"
+import { HeroVideo } from "./hero-video"
+
+// these carry their line at the top or in the middle, so the bottom corner is free
+export const CLEAR_FOOT: ReadonlySet<HeroTheme["visual"]> = new Set([
+  "wilmots-floor",
+  "rallyr-mission",
+  "elevate-schedule",
+])
 
 function WorkHero({
   work,
@@ -66,10 +69,12 @@ function WorkHero({
 export function WorkPanel({
   work,
   isNear,
+  isActive,
   isGlimpse,
 }: {
   work: WorkItem
   isNear: boolean
+  isActive: boolean
   isGlimpse: boolean
 }) {
   const entry = heroEntryFor(work.slug)
@@ -77,39 +82,24 @@ export function WorkPanel({
     <>
       <div
         data-wipe-face
-        className="min-h-0 flex-1 [&>[data-hero-block]]:h-full [&>[data-hero-block]]:min-h-0"
+        className="relative min-h-0 flex-1 [&>[data-hero-block]]:h-full [&>[data-hero-block]]:min-h-0"
       >
         {isNear ? (
-          <WorkHero work={work} entry={entry} isGlimpse={isGlimpse} />
+          <>
+            <WorkHero work={work} entry={entry} isGlimpse={isGlimpse} />
+            <HeroVideo
+              work={work}
+              isActive={isActive}
+              hasLineBelow={!CLEAR_FOOT.has(entry.hero.visual)}
+            />
+          </>
         ) : (
           <HeroPlaceholder work={work} entry={entry} />
         )}
       </div>
       <div data-wipe-seam className="shrink-0 bg-background">
         {isNear ? (
-          <StackStrip
-            work={work}
-            action={
-              <>
-                <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                  <span className="max-md:hidden">{workMeta(work)}</span>
-                  <span className="md:hidden">{workYear(work)}</span>
-                </span>
-                <TransitionLink
-                  href={`/work/${work.slug}`}
-                  // the work page mounts its own overlay, which would replay the first-visit intro
-                  onClick={skipIntro}
-                  className={cn(buttonVariants(), "group shrink-0")}
-                >
-                  Case study
-                  <ArrowRightIcon
-                    aria-hidden
-                    className="size-3.5 transition-transform duration-normal ease-out-expo group-hover:translate-x-0.5"
-                  />
-                </TransitionLink>
-              </>
-            }
-          />
+          <StackStrip work={work} action={<CaseStudyLink work={work} />} />
         ) : (
           <div style={{ height: STRIP_HEIGHT }} />
         )}

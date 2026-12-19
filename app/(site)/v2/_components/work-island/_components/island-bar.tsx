@@ -33,14 +33,18 @@ export function IslandBar({
   before,
   after,
   moveLensRef,
+  isOpen,
+  onOpenChange: setOpen,
 }: {
   works: readonly IslandWork[]
   currentSlug: string | null
   before: ReactNode
   after: ReactNode
   moveLensRef: RefObject<MoveLens | null>
+  // the whole island closes the preview, so moving on to the handle keeps it
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
 }) {
-  const [isOpen, setOpen] = useState(false)
   // kept after closing so the panel doesn't empty while it folds away
   const [recentSlugs, setRecentSlugs] = useState<readonly string[]>([])
   const [canSlide, setCanSlide] = useState(false)
@@ -84,7 +88,6 @@ export function IslandBar({
 
   return (
     <div
-      onPointerLeave={() => setOpen(false)}
       onBlur={handleBlur}
       onKeyDown={(event) => {
         if (event.key === "Escape") setOpen(false)
@@ -115,7 +118,7 @@ export function IslandBar({
                       className="basis-auto pl-0"
                     >
                       <a
-                        href={`#${work.slug}`}
+                        href={work.href}
                         draggable={false}
                         aria-label={work.title}
                         aria-current={isCurrent ? "location" : undefined}

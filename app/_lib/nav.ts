@@ -24,5 +24,6 @@ export const V2_PATH = "/v2"
 export const WORK_HOME_PATH = V2_PATH
 
 export function hasSidebar(pathname: string): boolean {
-  return pathname !== V2_PATH && workSlugFromPath(pathname) === null
+  const isV2 = pathname === V2_PATH || pathname.startsWith(`${V2_PATH}/`)
+  return !isV2 && workSlugFromPath(pathname) === null
 }

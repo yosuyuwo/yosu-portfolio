@@ -192,11 +192,10 @@ function NavButton({ item, isActive }: { item: FlatItem; isActive: boolean }) {
   )
 }
 
-function NextProjectLink({ next }: { next: WorkItem }) {
+function NextProjectLink({ next, href }: { next: WorkItem; href: string }) {
   const router = useRouter()
   const titleRef = useRef<HTMLSpanElement>(null)
   const isBusyRef = useRef(false)
-  const href = `/work/${next.slug}`
 
   return (
     <Link
@@ -229,9 +228,13 @@ function NextProjectLink({ next }: { next: WorkItem }) {
 export function CaseStudyAside({
   items,
   next,
+  nextHref = `/work/${next.slug}`,
+  isUnderIsland = false,
 }: {
   items: readonly NavItem[]
   next: WorkItem
+  nextHref?: string
+  isUnderIsland?: boolean
 }) {
   const { top, sub } = useActivePath(items)
   const listRef = useRef<HTMLOListElement>(null)
@@ -246,18 +249,23 @@ export function CaseStudyAside({
   return (
     <nav
       aria-label="On this page"
-      className="sticky top-16 flex flex-col gap-12"
+      className={cn(
+        "sticky flex flex-col gap-12",
+        isUnderIsland ? "top-28" : "top-16"
+      )}
     >
-      <TransitionLink
-        href={WORK_HOME_PATH}
-        className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
-      >
-        <ArrowLeftIcon
-          aria-hidden
-          className="size-3.5 transition-transform duration-normal ease-out-expo group-hover:-translate-x-0.5"
-        />
-        Back to home
-      </TransitionLink>
+      {isUnderIsland ? null : (
+        <TransitionLink
+          href={WORK_HOME_PATH}
+          className="group inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground"
+        >
+          <ArrowLeftIcon
+            aria-hidden
+            className="size-3.5 transition-transform duration-normal ease-out-expo group-hover:-translate-x-0.5"
+          />
+          Back to home
+        </TransitionLink>
+      )}
 
       <div className="relative">
         <svg
@@ -295,7 +303,7 @@ export function CaseStudyAside({
         </ol>
       </div>
 
-      <NextProjectLink next={next} />
+      <NextProjectLink next={next} href={nextHref} />
     </nav>
   )
 }

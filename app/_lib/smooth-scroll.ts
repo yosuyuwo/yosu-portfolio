@@ -32,6 +32,17 @@ export function startSmoothScroll(): () => void {
   }
 }
 
+const GLIDE_S = 1.2
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+
+// any scroll by the visitor takes over from it
+export function glideTo(top: number): void {
+  // right after a route change it still holds the old page's height, which would cap the glide
+  lenis?.resize()
+  lenis?.scrollTo(top, { duration: GLIDE_S, easing: easeInOutCubic })
+}
+
 export function scrollInstant(top: number): void {
   if (lenis) {
     lenis.scrollTo(top, { immediate: true, force: true })

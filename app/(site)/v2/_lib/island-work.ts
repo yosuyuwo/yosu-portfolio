@@ -1,9 +1,12 @@
 import type { WorkItem } from "@/app/_lib/work-item"
 
+import { previewPath } from "./preview-path"
 import { workMeta } from "./work-meta"
 
 export type IslandWork = {
   slug: string
+  // a panel on the deck, or a page of its own
+  href: string
   title: string
   shortTitle: string
   summary: string
@@ -33,13 +36,13 @@ const SHORT_SUMMARIES: Partial<Record<string, string>> = {
 export function toIslandWork(work: WorkItem): IslandWork {
   return {
     slug: work.slug,
+    href: `#${work.slug}`,
     title: work.title,
     shortTitle: SHORT_TITLES[work.slug] ?? work.title,
     summary: SHORT_SUMMARIES[work.slug] ?? work.summary,
     meta: workMeta(work),
     coverPath: work.coverPath,
-    // small enough to serve from the site itself, so a hover doesn't pull the full cover video
-    previewPath: `/works/${work.slug}/preview.webm`,
+    previewPath: previewPath(work.slug),
     isDark: DARK_HEROES.has(work.slug),
   }
 }

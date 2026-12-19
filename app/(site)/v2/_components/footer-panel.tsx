@@ -76,7 +76,10 @@ function Links() {
 
 export function FooterPanel({ isNear }: { isNear: boolean }) {
   return (
-    <footer className="h-full touch-pan-y overflow-y-auto overscroll-contain bg-background text-foreground slide-brand">
+    <footer
+      data-site-footer
+      className="h-full touch-pan-y overflow-y-auto overscroll-contain bg-background text-foreground slide-brand"
+    >
       <div className="relative flex min-h-full flex-col">
         {isNear ? (
           <Suspense>

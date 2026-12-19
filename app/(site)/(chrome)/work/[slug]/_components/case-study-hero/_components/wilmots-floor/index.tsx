@@ -53,9 +53,15 @@ function useFloorMetrics() {
       // a teaser can mount before it has a size; 0 / 0 cells would place everything at NaN
       if (rect.width === 0 || rect.height === 0) return
       setMetrics(metricsFor(rect.width, rect.height))
-      const label = floor
-        .closest("[data-hero-block]")
-        ?.querySelector<HTMLElement>("[data-intro-back], [data-handoff-fade]")
+      // the home deck's hero has no label, so a floor carried over from it blocks no cells either
+      const hasLabel = floor.closest("[data-from-deck]") === null
+      const label = hasLabel
+        ? floor
+            .closest("[data-hero-block]")
+            ?.querySelector<HTMLElement>(
+              "[data-intro-back], [data-handoff-fade]"
+            )
+        : null
       const row = label?.parentElement?.getBoundingClientRect()
       // offsets skip the label's entrance slide, and a fixed width covers both "Back to home" and "Next project", so page and teaser block the same cells
       setBlockedBox(
@@ -69,6 +75,8 @@ function useFloorMetrics() {
           : null
       )
     }
+    // before the first paint, so a floor carried over from another page never blinks
+    measure()
     const observer = new ResizeObserver(measure)
     observer.observe(floor)
     return () => observer.disconnect()
